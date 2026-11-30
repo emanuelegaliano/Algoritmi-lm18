@@ -1940,6 +1940,40 @@ Rispetto agli heap binari, quindi, l'unione passa da $\Theta(n)$ a $O(\lg n)$, a
     \item[(b)] Definizione~\ref{def:heap-binomiale} e corollario~\ref{cor:hb-grado-heap} (sezione~\ref{sec:hb-heap}).
 \end{itemize}
 
+\begin{esercizio}[Operazioni sugli heap binomiali]\label{es:hb-2021}
+Si indichino le operazioni supportate dagli heap binomiali e con quale complessità.
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Operazione & Heap binomiali & Heap di Fibonacci \\
+ & (caso peggiore) & (ammortizzato) \\
+\midrule
+\MakeHeap{} & $\Theta(1)$ & $\Theta(1)$ \\
+\Insert{} & $O(\lg n)$ & $\Theta(1)$ \\
+\Delete{} & $O(\lg n)$ & $O(\lg n)$ \\
+\DecreaseKey{} & $O(\lg n)$ & $\Theta(1)$ \\
+\Minimum{} & $O(\lg n)$ & $\Theta(1)$ \\
+\ExtractMin{} & $O(\lg n)$ & $O(\lg n)$ \\
+\Union{} & $O(\lg n)$ & $\Theta(1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+I costi degli heap binomiali nascono da due fatti: un heap con $n$ nodi ha al più $\lfloor \lg n \rfloor + 1$ alberi, e ogni albero ha altezza al più $\lfloor \lg n \rfloor$ (lemma~\ref{lem:hb-proprieta} e sezione~\ref{sec:hb-heap}).
+\begin{itemize}
+    \item \MakeHeap{}: alloca un heap con la lista delle radici vuota (sezione~\ref{sec:hb-make}).
+    \item \Insert{}: unisce l'heap con un heap che contiene soltanto il nuovo nodo (sezione~\ref{sec:hb-insert}).
+    \item \Delete{}: porta la chiave a $-\infty$ con \DecreaseKey{}, poi esegue \ExtractMin{}, ed entrambe costano $O(\lg n)$ (sezione~\ref{sec:hb-delete}).
+    \item \DecreaseKey{}: la chiave risale verso la radice, con al più uno scambio per livello (sezione~\ref{sec:hb-decrease}).
+    \item \Minimum{}: scorre la lista delle radici (sezione~\ref{sec:hb-minimum}).
+    \item \ExtractMin{}: cerca il minimo tra le radici, inverte la lista dei suoi al più $\lfloor \lg n \rfloor$ figli e la unisce all'heap (sezione~\ref{sec:hb-extract}).
+    \item \Union{}: fonde le due liste delle radici, che hanno in tutto $O(\lg n)$ radici, e collega quelle dello stesso grado, in tempo $O(1)$ per ogni collegamento (sezione~\ref{sec:hb-union}).
+\end{itemize}
+La colonna degli heap di Fibonacci è spiegata nell'esercizio~\ref{es:hf-2023}.
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -1947,4 +1981,5 @@ Il materiale visto in questo capitolo comprende:
     \item Capitolo 19 (\emph{Binomial Heaps}) della seconda edizione del libro \citetitle{Cormen-et-al-2001} \cite{Cormen-et-al-2001}.
     \item Introduzione del capitolo 19 (\emph{Fibonacci Heaps}) e problema 19-2 (\emph{Binomial trees and binomial heaps}) della terza edizione dello stesso libro \cite{Cormen-et-al-2009}.
     \item Esercizio~\ref{es:hb-2024}: prima prova in itinere del 4 dicembre 2024.
+    \item Esercizio~\ref{es:hb-2021}: appello del 23 settembre 2021 (esercizio 4, punto (c)).
 \end{itemize}

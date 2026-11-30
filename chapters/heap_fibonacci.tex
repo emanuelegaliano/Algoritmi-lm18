@@ -1498,10 +1498,45 @@ Rispetto agli heap binomiali, l'inserimento, la ricerca del minimo, l'unione e i
     \item[(b)] Lemma~\ref{lem:hf-figli} e la sua dimostrazione (sezione~\ref{sec:hf-figli}), che usa \Consolidate{} (sezione~\ref{sec:hf-extract}) e \CascadingCut{} (sezione~\ref{sec:hf-decrease}).
 \end{itemize}
 
+\begin{esercizio}[Operazioni sugli heap di Fibonacci]\label{es:hf-2023}
+Si indichino le operazioni supportate dagli heap di Fibonacci e con quale complessità.
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Operazione & Heap binomiali & Heap di Fibonacci \\
+ & (caso peggiore) & (ammortizzato) \\
+\midrule
+\MakeHeap{} & $\Theta(1)$ & $\Theta(1)$ \\
+\Insert{} & $O(\lg n)$ & $\Theta(1)$ \\
+\Delete{} & $O(\lg n)$ & $O(\lg n)$ \\
+\DecreaseKey{} & $O(\lg n)$ & $\Theta(1)$ \\
+\Minimum{} & $O(\lg n)$ & $\Theta(1)$ \\
+\ExtractMin{} & $O(\lg n)$ & $O(\lg n)$ \\
+\Union{} & $O(\lg n)$ & $\Theta(1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+I costi degli heap di Fibonacci sono ammortizzati, con il potenziale $\Phi(H) = t(H) + 2\,m(H)$ (sezione~\ref{sec:hf-potenziale}).
+\begin{itemize}
+    \item \MakeHeap{}: alloca un heap vuoto, e $\Delta\Phi = 0$ (sezione~\ref{sec:hf-make}).
+    \item \Insert{}: aggiunge il nodo alla lista delle radici come nuovo albero, senza consolidare, e $\Delta\Phi = 1$ (sezione~\ref{sec:hf-insert}).
+    \item \Delete{}: porta la chiave a $-\infty$ con \DecreaseKey{}, in tempo $O(1)$, poi esegue \ExtractMin{}, in tempo $O(\lg n)$ (sezione~\ref{sec:hf-delete}).
+    \item \DecreaseKey{}: taglia il nodo dal padre e, a cascata, gli antenati marcati. Con $d$ tagli il costo effettivo è $O(d)$, ma $\Delta\Phi \le 4 - d$, quindi i tagli sono pagati dal potenziale (sezione~\ref{sec:hf-decrease}).
+    \item \Minimum{}: legge $\mathit{min}[H]$ (sezione~\ref{sec:hf-minimum}).
+    \item \ExtractMin{}: svolge il lavoro rimandato dalle altre operazioni. Il costo effettivo è $O(D(n) + t(H))$, ma dopo \Consolidate{} restano al più $D(n) + 1$ radici, quindi il costo ammortizzato è $O(D(n))$ (sezione~\ref{sec:hf-extract}). Infine $D(n) \le \lfloor \log_\phi n \rfloor = O(\lg n)$ (corollario~\ref{cor:hf-grado}).
+    \item \Union{}: concatena le due liste delle radici, e $\Delta\Phi = 0$ (sezione~\ref{sec:hf-union}).
+\end{itemize}
+La colonna degli heap binomiali è spiegata nell'esercizio~\ref{es:hb-2021}.
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
     \item Materiale visto a lezione.
     \item Capitolo 19 (\emph{Fibonacci Heaps}) della terza edizione del libro \citetitle{Cormen-et-al-2009} \cite{Cormen-et-al-2009}.
     \item Esercizio~\ref{es:hf-2025}: appello del 25 giugno 2025.
+    \item Esercizio~\ref{es:hf-2023}: appello del 22 settembre 2023 (esercizio 2, punto (b)) e prima prova in itinere del 20 dicembre 2023 (esercizio 4, punto (b)).
 \end{itemize}
