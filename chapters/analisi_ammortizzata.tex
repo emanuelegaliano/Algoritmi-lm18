@@ -1108,10 +1108,127 @@ B_i = 15\left(i - 5^{\lfloor \log_5 i \rfloor}\right) \ge 0,
 \]
 che è proprio il potenziale $\Phi(D_i)$ scelto prima. Per il lemma~\ref{lem:accantonamenti} si ha allora $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 22n$. Anche con gli accantonamenti il costo ammortizzato per operazione è al più $22$, ovvero il costo $7$ di un'operazione ordinaria più la quota $15$ che accantona.
 
+\begin{esercizio}[Operazioni costose sulle potenze di $8$]\label{es:ammortizzata-2025}
+Utilizzando i tre metodi dell'analisi ammortizzata, determinare il costo ammortizzato per operazione di una sequenza di $n$ operazioni, dove il costo $c_i$ dell'$i$-esima operazione è definito come
+\[
+c_i =
+\begin{cases}
+    14 \cdot i & \text{se } i \text{ è potenza intera di } 8 \\
+    6 & \text{altrimenti.}
+\end{cases}
+\]
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+Indichiamo con $8^{\mathbb{N}} = \{8^j : j \in \mathbb{N}\} = \{1, 8, 64, 512, \dots\}$ l'insieme delle potenze di $8$, così che il costo si scrive
+\[
+c_i =
+\begin{cases}
+    14\,i & \text{se } i \in 8^{\mathbb{N}} \\
+    6 & \text{se } i \notin 8^{\mathbb{N}}.
+\end{cases}
+\]
+Anche $1 = 8^0$ è una potenza di $8$, quindi la prima operazione è costosa e costa $c_1 = 14$.
+
+\paragraph{Aggregazione.}
+Separiamo nella somma le operazioni che costano $6$ da quelle di indice potenza di $8$:
+\[
+T(n) = \sum_{i=1}^{n} c_i = \sum_{\substack{i=1 \\ i \notin 8^{\mathbb{N}}}}^{n} 6 + \sum_{\substack{i=1 \\ i \in 8^{\mathbb{N}}}}^{n} 14\,i.
+\]
+Le operazioni da $6$ sono al più $n$, quindi la prima somma vale al più $6n$. Le potenze di $8$ comprese tra $1$ e $n$ sono $8^0, 8^1, \dots, 8^{\lfloor \log_8 n \rfloor}$, quindi la seconda è una somma geometrica:
+\[
+\sum_{\substack{i=1 \\ i \in 8^{\mathbb{N}}}}^{n} 14\,i = 14 \sum_{j=0}^{\lfloor \log_8 n \rfloor} 8^j = 14 \cdot \frac{8^{\lfloor \log_8 n \rfloor + 1} - 1}{8 - 1} \le 14 \cdot \frac{8^{\lfloor \log_8 n \rfloor} \cdot 8}{7} \le 14 \cdot \frac{8}{7}\,n = 16n
+\]
+dove nell'ultimo passaggio abbiamo usato $8^{\lfloor \log_8 n \rfloor} \le 8^{\log_8 n} = n$. Sommando i due contributi si ottiene
+\[
+T(n) \le 6n + 16n = 22n
+\]
+e quindi
+\[
+\text{costo ammortizzato per operazione} = \frac{T(n)}{n} \le 22 = O(1).
+\]
+
+\paragraph{Potenziale.}
+Il potenziale deve accumulare, operazione dopo operazione, quanto serve per pagare la prossima potenza di $8$. L'operazione $8^k$, con $k \ge 1$, costa $14 \cdot 8^k$, e dalla potenza precedente $8^{k-1}$ (esclusa) fino a lei (inclusa) ci sono $8^k - 8^{k-1}$ operazioni. Se ognuna di queste mette da parte la stessa quota, la quota vale
+\[
+\frac{14 \cdot 8^k}{8^k - 8^{k-1}} = \frac{14 \cdot 8 \cdot 8^{k-1}}{8^{k-1}(8 - 1)} = \frac{112}{7} = 16
+\]
+e non dipende da $k$.
+
+Come potenziale prendiamo quindi la quota $16$ moltiplicata per il numero di operazioni eseguite dopo l'ultima potenza di $8$. Dopo $i$ operazioni l'ultima potenza di $8$ eseguita è $8^{\lfloor \log_8 i \rfloor}$, da cui
+\[
+\Phi(D_i) =
+\begin{cases}
+    0 & \text{se } i = 0 \\
+    16\left(i - 8^{\lfloor \log_8 i \rfloor}\right) & \text{se } i > 0.
+\end{cases}
+\]
+Il potenziale non scende mai sotto quello iniziale, infatti
+\[
+\Phi(D_i) \ge \Phi(D_0) = 0 \iff 8^{\lfloor \log_8 i \rfloor} \le 8^{\log_8 i} = i,
+\]
+che è vera perché $\lfloor \log_8 i \rfloor \le \log_8 i$ e $8^x$ è crescente.
+
+Calcoliamo i costi ammortizzati $\hat{c}_i = c_i + \Delta\Phi_i$ distinguendo tre casi:
+\begin{itemize}
+    \item \textbf{Caso $i = 1$}: $\hat{c}_1 = 14 + 16\,(1 - 8^0) - 0 = 14$.
+    \item \textbf{Caso $i \in 8^{\mathbb{N}}$ con $i > 1$}: sia $i = 8^k$. L'ultima potenza che non supera $i$ è $i$ stessa, quindi $\Phi(D_i) = 16\,(i - i) = 0$. Per $i - 1$ vale invece $8^{k-1} \le i - 1 < 8^k$, quindi la sua ultima potenza è quella precedente, $8^{k-1} = \frac{8^k}{8} = \frac{i}{8}$. Allora
+    \[
+    \hat{c}_i = 14\,i + 0 - 16\left(i - 1 - \frac{i}{8}\right) = 14\,i - 16\,i + 16 + 2\,i = 16.
+    \]
+    \item \textbf{Caso $i \notin 8^{\mathbb{N}}$}: poiché $i$ non è una potenza, l'ultima potenza che non supera $i$ non supera nemmeno $i - 1$. Quindi $\lfloor \log_8 i \rfloor = \lfloor \log_8 (i-1) \rfloor$, e i due termini con il logaritmo si semplificano:
+    \[
+    \hat{c}_i = 6 + 16\left(i - 8^{\lfloor \log_8 i \rfloor}\right) - 16\left(i - 1 - 8^{\lfloor \log_8 i \rfloor}\right) = 6 + 16 = 22.
+    \]
+\end{itemize}
+I costi ammortizzati sono quindi
+\[
+\hat{c}_i =
+\begin{cases}
+    14 & \text{se } i = 1 \\
+    16 & \text{se } i \in 8^{\mathbb{N}} \text{ e } i > 1 \\
+    22 & \text{se } i \notin 8^{\mathbb{N}}.
+\end{cases}
+\]
+Poiché $\Phi(D_n) \ge \Phi(D_0)$, per il lemma~\ref{lem:potenziale} vale
+\[
+T(n) = \sum_{i=1}^{n} c_i \le \sum_{i=1}^{n} \hat{c}_i \le 22n,
+\]
+e il costo ammortizzato per operazione è al più $22$, come con l'aggregazione.
+
+\paragraph{Accantonamenti.}
+Come costi ammortizzati scegliamo gli stessi trovati con il potenziale. Un'operazione ordinaria paga i $6$ del proprio costo e accantona le restanti $22 - 6 = 16$ unità come credito, mentre l'operazione $8^k$ paga soltanto $16$ e prende il resto dal credito. Per il lemma~\ref{lem:accantonamenti} basta verificare che il credito $B_i$ non diventi mai negativo. Vediamolo sulle prime operazioni:
+\begin{center}
+\small
+\begin{tabular}{lcccccccccc}
+\toprule
+$i$ & $1$ & $2$ & $3$ & $\cdots$ & $7$ & $8$ & $9$ & $\cdots$ & $63$ & $64$ \\
+\midrule
+$c_i$ & $14$ & $6$ & $6$ & $\cdots$ & $6$ & $14 \cdot 8$ & $6$ & $\cdots$ & $6$ & $14 \cdot 8^2$ \\
+$\hat{c}_i$ & $14$ & $22$ & $22$ & $\cdots$ & $22$ & $16$ & $22$ & $\cdots$ & $22$ & $16$ \\
+$B_i$ & $0$ & $16$ & $32$ & $\cdots$ & $96$ & $0$ & $16$ & $\cdots$ & $880$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Le operazioni da $2$ a $7$ accantonano $16$ ciascuna, e insieme ai $16$ pagati dall'operazione $8$ coprono esattamente il suo costo: $6 \cdot 16 + 16 = 112 = 14 \cdot 8$. Il credito torna quindi a $0$. Lo stesso succede con la potenza successiva: le $55$ operazioni ordinarie da $9$ a $63$ accantonano $55 \cdot 16 = 880$, e insieme ai $16$ dell'operazione $64$ pagano $896 = 14 \cdot 8^2$.
+
+In generale, supponiamo che il credito valga $0$ subito dopo la potenza $8^{k-1}$ (per $k = 1$ è vero, perché $B_1 = 14 - 14 = 0$). Fino alla potenza $8^k$ ci sono $8^k - 8^{k-1} - 1$ operazioni ordinarie, quindi il credito accumulato più i $16$ pagati dall'operazione $8^k$ valgono
+\[
+16\,(8^k - 8^{k-1} - 1) + 16 = 16 \cdot 8^{k-1}(8 - 1) = 112 \cdot 8^{k-1} = 14 \cdot 8^k,
+\]
+ovvero proprio il costo dell'operazione $8^k$.
+
+Il credito torna quindi a $0$ dopo ogni potenza di $8$, e tra due potenze cresce di $16$ a ogni operazione, quindi
+\[
+B_i = 16\left(i - 8^{\lfloor \log_8 i \rfloor}\right) \ge 0,
+\]
+che è proprio il potenziale $\Phi(D_i)$ scelto prima. Per il lemma~\ref{lem:accantonamenti} si ha allora $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 22n$. Anche con gli accantonamenti il costo ammortizzato per operazione è al più $22$, ovvero il costo $6$ di un'operazione ordinaria più la quota $16$ che accantona.
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
     \item Materiale visto a lezione.
     \item Capitolo 17 (\emph{Amortized Analysis}, sezioni 17.1--17.4) della terza edizione del libro \citetitle{Cormen-et-al-2009} \cite{Cormen-et-al-2009}.
     \item Esercizio~\ref{es:ammortizzata-2023}: prima prova in itinere del 20 dicembre 2023.
+    \item Esercizio~\ref{es:ammortizzata-2025}: prima prova in itinere di dicembre 2025.
 \end{itemize}
