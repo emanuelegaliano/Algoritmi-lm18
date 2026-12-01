@@ -3121,6 +3121,229 @@ Ricordando che $\log_4 x = \frac{1}{2}\log_2 x$, le due disuguaglianze si posson
 \]
 Il limite superiore viene dall'albero più vuoto, che con $t = 2$ ha $2^{h+1} - 1$ chiavi, mentre quello inferiore viene dall'albero più pieno, che ne ha $4^{h+1} - 1$ (sezione~\ref{sec:btree-altezza}). Ad esempio, l'albero costruito al punto (b) contiene $n = 13$ chiavi e ha altezza $2$, e infatti $\frac{1}{2}\log_2 14 - 1 \approx 0.90 \le 2 \le \log_2 14 - 1 \approx 2.81$.
 
+\begin{esercizio}[Albero di cinque nodi da tre chiavi]\label{es:btree-2024}
+\begin{itemize}
+    \item[(a)] Si definisca la struttura dati dei B-tree.
+    \item[(b)] Sia $T$ un B-tree di grado minimo dispari costituito da $5$ nodi, ciascuno dei quali contiene esattamente $3$ chiavi, e sia $\{4i : 1 \le i \le 15\}$ l'insieme delle $15$ chiavi contenute in $T$. Dopo aver determinato il grado minimo $t$ del B-tree $T$, si illustri l'esecuzione su $T$ delle operazioni $\Delete(60)$, $\Delete(56)$, $\Delete(52)$, $\Insert(38)$, $\Insert(41)$ e $\Delete(36)$, nell'ordine dato.
+\end{itemize}
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+
+\paragraph{La definizione.}
+La definizione è quella data nella soluzione dell'esercizio~\ref{es:btree-definizione}.
+
+\paragraph{Il grado minimo.}
+Come nell'esercizio~\ref{es:btree-2018}, il grado minimo si ricava con l'intervallo della sezione~\ref{par:btree-grado-forma}:
+\begin{itemize}
+    \item Ogni nodo contiene $3$ chiavi, quindi $3 \le 2t-1$, ovvero $t \ge 2$.
+    \item Anche i nodi diversi dalla radice contengono $3$ chiavi, quindi $t-1 \le 3$, ovvero $t \le 4$.
+\end{itemize}
+
+Ne segue $2 \le t \le 4$, e l'unico valore dispari è $t = 3$. Ogni nodo diverso dalla radice contiene quindi da $2$ a $5$ chiavi.
+
+\paragraph{La forma dell'albero.}
+La radice contiene $3$ chiavi, quindi ha $4$ figli, e insieme a loro forma già tutti e $5$ i nodi. I figli sono quindi foglie, e $T$ ha altezza $1$. Per la proprietà P3 di ricerca (definizione~\ref{def:btree}), leggendo l'albero da sinistra a destra si incontrano le chiavi in ordine crescente. Tra due chiavi consecutive della radice deve stare un'intera foglia, quindi nella radice vanno la quarta, l'ottava e la dodicesima chiave, ovvero 16, 32 e 48 (figura~\ref{fig:es-btree24-forma}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=15, rectangle split part fill={Accent!6, Accent!6, Accent!6, FigColor!20, Accent!6, Accent!6, Accent!6, FigColor!20, Accent!6, Accent!6, Accent!6, FigColor!20, Accent!6, Accent!6, Accent!6}] (riga) at (0,0) {4 \nodepart{two} 8 \nodepart{three} 12 \nodepart{four} 16 \nodepart{five} 20 \nodepart{six} 24 \nodepart{seven} 28 \nodepart{eight} 32 \nodepart{nine} 36 \nodepart{ten} 40 \nodepart{eleven} 44 \nodepart{twelve} 48 \nodepart{thirteen} 52 \nodepart{fourteen} 56 \nodepart{fifteen} 60};
+  \node[lab] at (0,-0.6) {(a)};
+  \node[bn, rectangle split parts=3] (br) at (0.00,-1.40) {16 \nodepart{two} 32 \nodepart{three} 48};
+  \node[bn, rectangle split parts=3] (b0) at (-2.42,-2.40) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (b1) at (-0.90,-2.40) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[bn, rectangle split parts=3] (b2) at (0.76,-2.40) {36 \nodepart{two} 40 \nodepart{three} 44};
+  \node[bn, rectangle split parts=3] (b3) at (2.42,-2.40) {52 \nodepart{two} 56 \nodepart{three} 60};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw (br.two split south) -- (b2.north);
+  \draw (br.south east) -- (b3.north);
+  \node[lab] at (0,-3.00) {(b)};
+\end{tikzpicture}
+\caption{La forma dell'albero $T$. Nella fila ordinata delle $15$ chiavi, la quarta, l'ottava e la dodicesima vanno nella radice, e le terne che restano tra l'una e l'altra sono le quattro foglie (a). Ne risulta il B-tree di altezza $1$ in cui ogni nodo contiene $3$ chiavi (b).}
+\label{fig:es-btree24-forma}
+\end{figure}
+
+\paragraph{$\Delete(60)$.}
+Le cancellazioni seguono l'algoritmo della sezione~\ref{sec:btree-delete}. Vale $60 > 48$, e l'ultimo figlio [52, 56, 60] ha $t$ chiavi, quindi si scende senza riparazioni e si elimina 60 dalla foglia (caso 1, figura~\ref{fig:es-btree24-D60}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=3] (ar) at (0.00,0.00) {16 \nodepart{two} 32 \nodepart{three} 48};
+  \node[bn, rectangle split parts=3] (a0) at (-2.42,-1.00) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (a1) at (-0.90,-1.00) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[bn, rectangle split parts=3] (a2) at (0.76,-1.00) {36 \nodepart{two} 40 \nodepart{three} 44};
+  \node[hl, rectangle split parts=3] (a3) at (2.42,-1.00) {52 \nodepart{two} 56 \nodepart{three} 60};
+  \draw (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw (ar.two split south) -- (a2.north);
+  \draw[path] (ar.south east) -- (a3.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[bn, rectangle split parts=3] (br) at (0.00,-2.25) {16 \nodepart{two} 32 \nodepart{three} 48};
+  \node[bn, rectangle split parts=3] (b0) at (-2.30,-3.25) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (b1) at (-0.78,-3.25) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[bn, rectangle split parts=3] (b2) at (0.88,-3.25) {36 \nodepart{two} 40 \nodepart{three} 44};
+  \node[hl, rectangle split parts=2] (b3) at (2.30,-3.25) {52 \nodepart{two} 56};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw (br.two split south) -- (b2.north);
+  \draw (br.south east) -- (b3.north);
+  \node[lab] at (0,-3.85) {(b)};
+\end{tikzpicture}
+\caption{$\Delete(60)$. La foglia [52, 56, 60] ha $t$ chiavi, quindi si scende senza riparazioni (a) e si elimina 60 (b).}
+\label{fig:es-btree24-D60}
+\end{figure}
+
+\paragraph{$\Delete(56)$.}
+L'ultimo figlio, ora [52, 56], è magro. Il suo unico fratello immediato, [36, 40, 44], ha $3 \ge t$ chiavi, quindi si esegue un prestito (caso 3a): 48 scende all'inizio di [52, 56], e al suo posto sale nella radice 44, la chiave del fratello più vicina al figlio. Poi si scende in [48, 52, 56] e si elimina 56 (figura~\ref{fig:es-btree24-D56}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=3] (ar) at (0.00,0.00) {16 \nodepart{two} 32 \nodepart{three} 48};
+  \node[bn, rectangle split parts=3] (a0) at (-2.30,-1.00) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (a1) at (-0.78,-1.00) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[bn, rectangle split parts=3] (a2) at (0.88,-1.00) {36 \nodepart{two} 40 \nodepart{three} 44};
+  \node[hl, rectangle split parts=2] (a3) at (2.30,-1.00) {52 \nodepart{two} 56};
+  \draw (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw (ar.two split south) -- (a2.north);
+  \draw[path] (ar.south east) -- (a3.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[hl, rectangle split parts=3] (br) at (0.00,-2.25) {16 \nodepart{two} 32 \nodepart{three} 44};
+  \node[bn, rectangle split parts=3] (b0) at (-2.06,-3.25) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (b1) at (-0.54,-3.25) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=2] (b2) at (0.88,-3.25) {36 \nodepart{two} 40};
+  \node[hl, rectangle split parts=2] (b3) at (2.06,-3.25) {48 \nodepart{two} 52};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw (br.two split south) -- (b2.north);
+  \draw[path] (br.south east) -- (b3.north);
+  \node[lab] at (0,-3.85) {(b)};
+\end{tikzpicture}
+\caption{$\Delete(56)$. La foglia [52, 56] ha $t-1$ chiavi, mentre il suo unico fratello [36, 40, 44] ne ha $t$ (a). Caso 3a: 48 scende nella foglia e 44 sale nella radice. Poi si elimina 56 (b).}
+\label{fig:es-btree24-D56}
+\end{figure}
+
+\paragraph{$\Delete(52)$.}
+L'ultimo figlio [48, 52] è di nuovo magro, e anche il fratello [36, 40] ha $t-1$ chiavi. Si esegue quindi una fusione (caso 3b): [36, 40], la chiave separatrice 44 e [48, 52] formano il nodo [36, 40, 44, 48, 52], e la radice diventa [16, 32]. Infine si elimina 52 dal nodo fuso (figura~\ref{fig:es-btree24-D52}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=3] (ar) at (0.00,0.00) {16 \nodepart{two} 32 \nodepart{three} 44};
+  \node[bn, rectangle split parts=3] (a0) at (-2.06,-1.00) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (a1) at (-0.54,-1.00) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[bn, rectangle split parts=2] (a2) at (0.88,-1.00) {36 \nodepart{two} 40};
+  \node[hl, rectangle split parts=2] (a3) at (2.06,-1.00) {48 \nodepart{two} 52};
+  \draw (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw (ar.two split south) -- (a2.north);
+  \draw[path] (ar.south east) -- (a3.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[hl, rectangle split parts=2] (br) at (0.00,-2.25) {16 \nodepart{two} 32};
+  \node[bn, rectangle split parts=3] (b0) at (-1.83,-3.25) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (b1) at (-0.31,-3.25) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=5] (b2) at (1.83,-3.25) {36 \nodepart{two} 40 \nodepart{three} 44 \nodepart{four} 48 \nodepart{five} 52};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw[path] (br.south east) -- (b2.north);
+  \node[lab] at (0,-3.85) {(b)};
+  \node[bn, rectangle split parts=2] (cr) at (0.00,-4.50) {16 \nodepart{two} 32};
+  \node[bn, rectangle split parts=3] (c0) at (-1.71,-5.50) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (c1) at (-0.19,-5.50) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=4] (c2) at (1.71,-5.50) {36 \nodepart{two} 40 \nodepart{three} 44 \nodepart{four} 48};
+  \draw (cr.south west) -- (c0.north);
+  \draw (cr.one split south) -- (c1.north);
+  \draw (cr.south east) -- (c2.north);
+  \node[lab] at (0,-6.10) {(c)};
+\end{tikzpicture}
+\caption{$\Delete(52)$. La foglia [48, 52] e il suo unico fratello [36, 40] hanno $t-1$ chiavi (a). Caso 3b: si fondono con 44 in [36, 40, 44, 48, 52], e la radice diventa [16, 32] (b). Nel nodo fuso si elimina 52 (c).}
+\label{fig:es-btree24-D52}
+\end{figure}
+
+\paragraph{$\Insert(38)$ e $\Insert(41)$.}
+Gli inserimenti seguono la strategia della sezione~\ref{sec:btree-insert}. La radice [16, 32] non è piena, e 38 deve finire nel terzo figlio, [36, 40, 44, 48], che ha $4$ chiavi: si inserisce direttamente e si ottiene [36, 38, 40, 44, 48].
+
+Anche 41 deve finire in quel figlio, che però ora ha $2t-1 = 5$ chiavi, e va diviso prima di scendere. La mediana 40 sale nella radice, che diventa [16, 32, 40], e restano [36, 38] e [44, 48]. Poiché $41 > 40$, si scende in [44, 48] e si ottiene [41, 44, 48] (figura~\ref{fig:es-btree24-I3841}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=2] (ar) at (0.00,0.00) {16 \nodepart{two} 32};
+  \node[bn, rectangle split parts=3] (a0) at (-1.71,-1.00) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (a1) at (-0.19,-1.00) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=4] (a2) at (1.71,-1.00) {36 \nodepart{two} 40 \nodepart{three} 44 \nodepart{four} 48};
+  \draw (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw[path] (ar.south east) -- (a2.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[bn, rectangle split parts=2] (br) at (0.00,-2.25) {16 \nodepart{two} 32};
+  \node[bn, rectangle split parts=3] (b0) at (-1.83,-3.25) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (b1) at (-0.31,-3.25) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=5] (b2) at (1.83,-3.25) {36 \nodepart{two} 38 \nodepart{three} 40 \nodepart{four} 44 \nodepart{five} 48};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw (br.south east) -- (b2.north);
+  \node[lab] at (0,-3.85) {(b)};
+  \node[hl, rectangle split parts=3] (cr) at (0.00,-4.50) {16 \nodepart{two} 32 \nodepart{three} 40};
+  \node[bn, rectangle split parts=3] (c0) at (-2.06,-5.50) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (c1) at (-0.54,-5.50) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=2] (c2) at (0.88,-5.50) {36 \nodepart{two} 38};
+  \node[hl, rectangle split parts=2] (c3) at (2.06,-5.50) {44 \nodepart{two} 48};
+  \draw (cr.south west) -- (c0.north);
+  \draw (cr.one split south) -- (c1.north);
+  \draw (cr.two split south) -- (c2.north);
+  \draw[path] (cr.south east) -- (c3.north);
+  \node[lab] at (0,-6.10) {(c)};
+  \node[bn, rectangle split parts=3] (dr) at (0.00,-6.75) {16 \nodepart{two} 32 \nodepart{three} 40};
+  \node[bn, rectangle split parts=3] (d0) at (-2.18,-7.75) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (d1) at (-0.66,-7.75) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[bn, rectangle split parts=2] (d2) at (0.76,-7.75) {36 \nodepart{two} 38};
+  \node[hl, rectangle split parts=3] (d3) at (2.18,-7.75) {41 \nodepart{two} 44 \nodepart{three} 48};
+  \draw (dr.south west) -- (d0.north);
+  \draw (dr.one split south) -- (d1.north);
+  \draw (dr.two split south) -- (d2.north);
+  \draw (dr.south east) -- (d3.north);
+  \node[lab] at (0,-8.35) {(d)};
+\end{tikzpicture}
+\caption{$\Insert(38)$ e $\Insert(41)$. La foglia [36, 40, 44, 48] non è piena (a), e 38 si inserisce direttamente (b). In $\Insert(41)$ la foglia, ora piena, si divide: la mediana 40 sale nella radice e restano [36, 38] e [44, 48]. Poiché $41 > 40$, si scende in [44, 48] (c). Nella foglia si inserisce 41 (d).}
+\label{fig:es-btree24-I3841}
+\end{figure}
+
+\paragraph{$\Delete(36)$.}
+Vale $32 < 36 < 40$, e il figlio [36, 38] è magro. Entrambi i fratelli, [20, 24, 28] e [41, 44, 48], hanno $3 \ge t$ chiavi, e come nell'esempio del caso 3a della sezione~\ref{sec:btree-delete} si sceglie il fratello destro: 40 scende in fondo a [36, 38], e al suo posto sale nella radice 41. Infine si scende in [36, 38, 40] e si elimina 36 (figura~\ref{fig:es-btree24-D36}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=3] (ar) at (0.00,0.00) {16 \nodepart{two} 32 \nodepart{three} 40};
+  \node[bn, rectangle split parts=3] (a0) at (-2.18,-1.00) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (a1) at (-0.66,-1.00) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=2] (a2) at (0.76,-1.00) {36 \nodepart{two} 38};
+  \node[bn, rectangle split parts=3] (a3) at (2.18,-1.00) {41 \nodepart{two} 44 \nodepart{three} 48};
+  \draw (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw[path] (ar.two split south) -- (a2.north);
+  \draw (ar.south east) -- (a3.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[hl, rectangle split parts=3] (br) at (0.00,-2.25) {16 \nodepart{two} 32 \nodepart{three} 41};
+  \node[bn, rectangle split parts=3] (b0) at (-2.06,-3.25) {4 \nodepart{two} 8 \nodepart{three} 12};
+  \node[bn, rectangle split parts=3] (b1) at (-0.54,-3.25) {20 \nodepart{two} 24 \nodepart{three} 28};
+  \node[hl, rectangle split parts=2] (b2) at (0.88,-3.25) {38 \nodepart{two} 40};
+  \node[hl, rectangle split parts=2] (b3) at (2.06,-3.25) {44 \nodepart{two} 48};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw[path] (br.two split south) -- (b2.north);
+  \draw (br.south east) -- (b3.north);
+  \node[lab] at (0,-3.85) {(b)};
+\end{tikzpicture}
+\caption{$\Delete(36)$. La foglia [36, 38] ha $t-1$ chiavi, ed entrambi i fratelli ne hanno $t$ (a). Caso 3a con il fratello destro: 40 scende nella foglia e 41 sale nella radice. Poi si elimina 36 (b).}
+\label{fig:es-btree24-D36}
+\end{figure}
+
 % le figure dell'ultimo esercizio escono prima dei riferimenti
 \clearpage
 
@@ -3136,4 +3359,5 @@ Il materiale visto in questo capitolo comprende:
     \item Esercizio~\ref{es:btree-2023}: prima prova in itinere del 20 dicembre 2023.
     \item Esercizio~\ref{es:btree-2020}: prima prova in itinere del 22 dicembre 2020.
     \item Esercizio~\ref{es:btree-2021-09}: appello del 23 settembre 2021.
+    \item Esercizio~\ref{es:btree-2024}: prima prova in itinere del 4 dicembre 2024.
 \end{itemize}
