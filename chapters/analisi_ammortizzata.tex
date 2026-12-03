@@ -1224,6 +1224,218 @@ B_i = 16\left(i - 8^{\lfloor \log_8 i \rfloor}\right) \ge 0,
 \]
 che è proprio il potenziale $\Phi(D_i)$ scelto prima. Per il lemma~\ref{lem:accantonamenti} si ha allora $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 22n$. Anche con gli accantonamenti il costo ammortizzato per operazione è al più $22$, ovvero il costo $6$ di un'operazione ordinaria più la quota $16$ che accantona.
 
+\begin{esercizio}[Potenze di $4$ con un costo frazionario]\label{es:ammortizzata-2020}
+Utilizzando i metodi dell'aggregazione, del potenziale e degli accantonamenti, si determini il costo ammortizzato per operazione di una sequenza di $n$ operazioni, ove il costo $c_i$ dell'$i$-esima operazione sia dato da
+\[
+c_i =
+\begin{cases}
+    10 \cdot i & \text{se } i \text{ è potenza esatta di } 4 \\
+    \frac{8}{3} & \text{altrimenti.}
+\end{cases}
+\]
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+Indichiamo con $4^{\mathbb{N}} = \{4^j : j \in \mathbb{N}\} = \{1, 4, 16, 64, \dots\}$ l'insieme delle potenze di $4$, così che il costo si scrive
+\[
+c_i =
+\begin{cases}
+    10\,i & \text{se } i \in 4^{\mathbb{N}} \\
+    \frac{8}{3} & \text{se } i \notin 4^{\mathbb{N}}.
+\end{cases}
+\]
+Anche $1 = 4^0$ è una potenza di $4$, quindi la prima operazione è costosa e costa $c_1 = 10$. Il costo delle operazioni ordinarie non è intero, ma i tre metodi si applicano allo stesso modo.
+
+\paragraph{Aggregazione.}
+Separiamo nella somma le operazioni di indice potenza di $4$ da quelle che costano $\frac{8}{3}$:
+\[
+T(n) = \sum_{i=1}^{n} c_i = \sum_{\substack{i=1 \\ i \in 4^{\mathbb{N}}}}^{n} 10\,i + \sum_{\substack{i=1 \\ i \notin 4^{\mathbb{N}}}}^{n} \frac{8}{3}.
+\]
+Le potenze di $4$ comprese tra $1$ e $n$ sono $4^0, 4^1, \dots, 4^{\lfloor \log_4 n \rfloor}$, mentre le operazioni da $\frac{8}{3}$ sono al più $n$. Quindi:
+\begin{align*}
+T(n) &\le 10 \sum_{j=0}^{\lfloor \log_4 n \rfloor} 4^j + \frac{8}{3}\,n
+      = 10 \cdot \frac{4^{\lfloor \log_4 n \rfloor + 1} - 1}{3} + \frac{8}{3}\,n \\
+     &< 10 \cdot \frac{4n}{3} + \frac{8}{3}\,n = \frac{40}{3}\,n + \frac{8}{3}\,n = \frac{48}{3}\,n = 16n,
+\end{align*}
+dove abbiamo usato $4^{\lfloor \log_4 n \rfloor + 1} = 4 \cdot 4^{\lfloor \log_4 n \rfloor} \le 4n$. Ne segue
+\[
+\text{costo ammortizzato per operazione} = \frac{T(n)}{n} \le \frac{16n}{n} = 16 = O(1).
+\]
+
+\paragraph{Potenziale.}
+Il potenziale deve accumulare, operazione dopo operazione, quanto serve per pagare la prossima potenza di $4$. L'operazione $4^k$, con $k \ge 1$, costa $10 \cdot 4^k$, e dalla potenza precedente $4^{k-1}$ (esclusa) fino a lei (inclusa) ci sono $4^k - 4^{k-1}$ operazioni. Se ognuna di queste mette da parte la stessa quota, la quota vale
+\[
+\frac{10 \cdot 4^k}{4^k - 4^{k-1}} = \frac{10 \cdot 4^k}{4^{k-1}(4 - 1)} = \frac{10 \cdot 4^k}{3 \cdot 4^{k-1}} = \frac{40}{3}
+\]
+e non dipende da $k$. Come potenziale prendiamo quindi la quota $\frac{40}{3}$ moltiplicata per il numero di operazioni eseguite dopo l'ultima potenza di $4$:
+\[
+\Phi(D_i) =
+\begin{cases}
+    0 & \text{se } i = 0 \\
+    \frac{40}{3}\left(i - 4^{\lfloor \log_4 i \rfloor}\right) & \text{se } i > 0.
+\end{cases}
+\]
+Il potenziale non scende mai sotto quello iniziale. Infatti $\lfloor \log_4 i \rfloor \le \log_4 i$, quindi
+\[
+4^{\lfloor \log_4 i \rfloor} \le 4^{\log_4 i} = i \implies i - 4^{\lfloor \log_4 i \rfloor} \ge 0 \implies \Phi(D_i) \ge 0 = \Phi(D_0).
+\]
+
+Calcoliamo i costi ammortizzati $\hat{c}_i = c_i + \Phi(D_i) - \Phi(D_{i-1})$ distinguendo tre casi:
+\begin{itemize}
+    \item \textbf{Caso $i = 1$}: $\hat{c}_1 = 10 + 0 - 0 = 10$.
+    \item \textbf{Caso $i \in 4^{\mathbb{N}}$ con $i \ne 1$}: sia $i = 4^k$. L'ultima potenza che non supera $i$ è $i$ stessa, mentre per $i - 1$ è quella precedente, ovvero $4^{\lfloor \log_4 (i-1) \rfloor} = 4^{k-1} = 4^k \cdot 4^{-1} = \frac{i}{4}$. Allora
+    \[
+    \hat{c}_i = 10\,i + \frac{40}{3}\,(i - i) - \frac{40}{3}\left(i - 1 - \frac{i}{4}\right) = 10\,i - \frac{40}{3}\,i + \frac{40}{3} + \frac{10}{3}\,i = \frac{40}{3}.
+    \]
+    \item \textbf{Caso $i \notin 4^{\mathbb{N}}$}: poiché $i$ non è una potenza, l'ultima potenza che non supera $i$ non supera nemmeno $i - 1$. Prendendo la parte intera, quindi, $\lfloor \log_4 i \rfloor = \lfloor \log_4 (i-1) \rfloor$, e i due termini con il logaritmo si semplificano:
+    \[
+    \hat{c}_i = \frac{8}{3} + \frac{40}{3}\left(i - 4^{\lfloor \log_4 i \rfloor}\right) - \frac{40}{3}\left(i - 1 - 4^{\lfloor \log_4 (i-1) \rfloor}\right) = \frac{8}{3} + \frac{40}{3} = \frac{48}{3} = 16.
+    \]
+\end{itemize}
+I costi ammortizzati sono quindi
+\[
+\hat{c}_i =
+\begin{cases}
+    10 & \text{se } i = 1 \\
+    \frac{40}{3} & \text{se } i \in 4^{\mathbb{N}} \setminus \{1\} \\
+    16 & \text{se } i \notin 4^{\mathbb{N}}.
+\end{cases}
+\]
+Poiché $\Phi(D_n) \ge \Phi(D_0)$, per il lemma~\ref{lem:potenziale} vale
+\[
+T(n) = \sum_{i=1}^{n} c_i \le \sum_{i=1}^{n} \hat{c}_i \le 16n,
+\]
+e il costo ammortizzato per operazione è al più $16$, come con l'aggregazione.
+
+\paragraph{Accantonamenti.}
+Come costi ammortizzati scegliamo gli stessi trovati con il potenziale, e verifichiamo sulle prime operazioni che il credito $B_i$ non diventi mai negativo (lemma~\ref{lem:accantonamenti}):
+\begin{center}
+\small
+\begin{tabular}{cccc}
+\toprule
+$i$ & $c_i$ & $\hat{c}_i$ & $B_i$ \\
+\midrule
+$1$ & $10$ & $10$ & $0$ \\
+$2$ & $\frac{8}{3}$ & $\frac{8}{3} + \frac{40}{3}$ & $\frac{40}{3}$ \\
+$3$ & $\frac{8}{3}$ & $\frac{8}{3} + \frac{40}{3}$ & $\frac{80}{3}$ \\
+$4$ & $10 \cdot 4$ & $\frac{40}{3}$ & $0$ \\
+$5$ & $\frac{8}{3}$ & $\frac{8}{3} + \frac{40}{3}$ & $\frac{40}{3}$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+$15$ & $\frac{8}{3}$ & $\frac{8}{3} + \frac{40}{3}$ & $\frac{440}{3}$ \\
+$16$ & $10 \cdot 4^2$ & $\frac{40}{3}$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ogni operazione ordinaria paga gli $\frac{8}{3}$ del proprio costo e mette da parte $\frac{40}{3}$ per la prossima operazione costosa. Le operazioni $2$ e $3$ mettono da parte $\frac{40}{3} + \frac{40}{3} = \frac{80}{3}$, e l'operazione $4$, che paga soltanto $\frac{40}{3}$, arriva così a $\frac{80}{3} + \frac{40}{3} = 40 = 10 \cdot 4$. Il credito torna a $0$, e da qui le operazioni ordinarie mettono da parte per $4^2$. Da $5$ a $15$ ce ne sono $15 - 5 + 1 = 11$, che accantonano $11 \cdot \frac{40}{3} = \frac{440}{3}$, e insieme ai $\frac{40}{3}$ pagati dall'operazione $16$ si arriva a $\frac{480}{3} = 160 = 10 \cdot 4^2$.
+
+In generale, se il credito vale $0$ subito dopo la potenza $4^{k-1}$ (per $k = 1$ è vero, perché $B_1 = 10 - 10 = 0$), fino alla potenza $4^k$ ci sono $4^k - 4^{k-1} - 1$ operazioni ordinarie. Il credito accumulato più i $\frac{40}{3}$ pagati dall'operazione $4^k$ valgono quindi
+\[
+\frac{40}{3}\left(4^k - 4^{k-1} - 1\right) + \frac{40}{3} = \frac{40}{3} \cdot 4^{k-1}(4 - 1) = 40 \cdot 4^{k-1} = 10 \cdot 4^k,
+\]
+ovvero proprio il costo dell'operazione $4^k$. Il credito torna a $0$ dopo ogni potenza di $4$ e non diventa mai negativo, quindi per il lemma~\ref{lem:accantonamenti} si ha $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 16n$. Anche con gli accantonamenti il costo ammortizzato per operazione è al più $16$.
+
+\begin{esercizio}[Operazioni costose sulle potenze di $4$]\label{es:ammortizzata-2022}
+Utilizzando i tre metodi dell'analisi ammortizzata, si determini il costo ammortizzato per operazione di una sequenza di $n$ operazioni, ove il costo $c_i$ dell'$i$-esima operazione sia dato da
+\[
+c_i =
+\begin{cases}
+    6 \cdot i & \text{se } i \text{ è potenza esatta di } 4 \\
+    5 & \text{altrimenti.}
+\end{cases}
+\]
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+Come nell'esercizio~\ref{es:ammortizzata-2020}, indichiamo con $4^{\mathbb{N}}$ l'insieme delle potenze di $4$, così che il costo si scrive
+\[
+c_i =
+\begin{cases}
+    6\,i & \text{se } i \in 4^{\mathbb{N}} \\
+    5 & \text{se } i \notin 4^{\mathbb{N}}.
+\end{cases}
+\]
+Anche qui la prima operazione è costosa, e costa $c_1 = 6$.
+
+\paragraph{Aggregazione.}
+Separiamo di nuovo le operazioni di indice potenza di $4$ da quelle che costano $5$:
+\[
+T(n) = \sum_{i=1}^{n} c_i = \sum_{\substack{i=1 \\ i \in 4^{\mathbb{N}}}}^{n} 6\,i + \sum_{\substack{i=1 \\ i \notin 4^{\mathbb{N}}}}^{n} 5 = 6 \sum_{j=0}^{\lfloor \log_4 n \rfloor} 4^j + \sum_{\substack{i=1 \\ i \notin 4^{\mathbb{N}}}}^{n} 5.
+\]
+La seconda somma vale al più $5n$, quindi:
+\[
+T(n) \le 6 \cdot \frac{4^{\lfloor \log_4 n \rfloor + 1} - 1}{4 - 1} + 5n < 6 \cdot \frac{4n}{3} + 5n = 8n + 5n = 13n,
+\]
+dove, come nell'esercizio precedente, abbiamo usato $4^{\lfloor \log_4 n \rfloor + 1} \le 4n$. Ne segue
+\[
+\text{costo ammortizzato per operazione} = \frac{T(n)}{n} < \frac{13n}{n} = 13,
+\]
+ovvero il costo ammortizzato per operazione è $O(1)$.
+
+\paragraph{Potenziale.}
+La quota da mettere da parte a ogni operazione si calcola come nell'esercizio~\ref{es:ammortizzata-2020}. L'operazione $4^k$ costa $6 \cdot 4^k$, quindi
+\[
+\frac{6 \cdot 4^k}{4^k - 4^{k-1}} = \frac{6 \cdot 4^k}{4^{k-1}(4 - 1)} = \frac{6 \cdot 4}{3} = 8.
+\]
+Come potenziale prendiamo quindi
+\[
+\Phi(D_i) =
+\begin{cases}
+    0 & \text{se } i = 0 \\
+    8\left(i - 4^{\lfloor \log_4 i \rfloor}\right) & \text{se } i > 0,
+\end{cases}
+\]
+che non scende mai sotto quello iniziale per lo stesso motivo: $4^{\lfloor \log_4 i \rfloor} \le 4^{\log_4 i} = i$, quindi $i - 4^{\lfloor \log_4 i \rfloor} \ge 0$ e $\Phi(D_i) \ge 0 = \Phi(D_0)$.
+
+Calcoliamo i costi ammortizzati $\hat{c}_i = c_i + \Phi(D_i) - \Phi(D_{i-1})$, questa volta partendo dalle operazioni ordinarie:
+\begin{itemize}
+    \item \textbf{Caso $i \notin 4^{\mathbb{N}}$}: come nell'esercizio precedente, $\lfloor \log_4 i \rfloor = \lfloor \log_4 (i-1) \rfloor$, e i termini con il logaritmo si semplificano:
+    \[
+    \hat{c}_i = 5 + 8\left(i - 4^{\lfloor \log_4 i \rfloor}\right) - 8\left(i - 1 - 4^{\lfloor \log_4 (i-1) \rfloor}\right) = 5 + 8 = 13.
+    \]
+    \item \textbf{Caso $i = 1$}: $\hat{c}_1 = 6 + 0 - 0 = 6$.
+    \item \textbf{Caso $i \in 4^{\mathbb{N}}$ con $i \ne 1$}: come nell'esercizio precedente, $4^{\lfloor \log_4 i \rfloor} = i$ e $4^{\lfloor \log_4 (i-1) \rfloor} = \frac{i}{4}$, quindi
+    \[
+    \hat{c}_i = 6\,i + 8\,(i - i) - 8\left(i - 1 - \frac{i}{4}\right) = 6\,i - 8\,i + 8 + 2\,i = 8.
+    \]
+\end{itemize}
+I costi ammortizzati sono quindi
+\[
+\hat{c}_i =
+\begin{cases}
+    6 & \text{se } i = 1 \\
+    8 & \text{se } i \in 4^{\mathbb{N}} \setminus \{1\} \\
+    13 & \text{se } i \notin 4^{\mathbb{N}}.
+\end{cases}
+\]
+Poiché $\Phi(D_n) \ge \Phi(D_0)$, per il lemma~\ref{lem:potenziale} vale $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 13n$, come con l'aggregazione.
+
+\paragraph{Accantonamenti.}
+Come costi ammortizzati scegliamo gli stessi trovati con il potenziale, e verifichiamo sulle prime operazioni che il credito $B_i$ non diventi mai negativo (lemma~\ref{lem:accantonamenti}):
+\begin{center}
+\small
+\begin{tabular}{cccc}
+\toprule
+$i$ & $c_i$ & $\hat{c}_i$ & $B_i$ \\
+\midrule
+$1$ & $6$ & $6$ & $0$ \\
+$2$ & $5$ & $5 + 8$ & $8$ \\
+$3$ & $5$ & $5 + 8$ & $16$ \\
+$4$ & $6 \cdot 4$ & $8$ & $0$ \\
+$5$ & $5$ & $5 + 8$ & $8$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+$15$ & $5$ & $5 + 8$ & $88$ \\
+$16$ & $6 \cdot 4^2$ & $8$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ogni operazione ordinaria paga i $5$ del proprio costo e mette da parte $8$ per la prossima operazione costosa. Le operazioni $2$ e $3$ mettono da parte $8 + 8 = 16$, e l'operazione $4$, che paga soltanto $8$, arriva così a $16 + 8 = 24 = 6 \cdot 4$. Il credito torna a $0$, e da qui le operazioni ordinarie mettono da parte per $4^2$. Da $5$ a $15$ ce ne sono $15 - 5 + 1 = 11$, che accantonano $11 \cdot 8 = 88$, e insieme agli $8$ pagati dall'operazione $16$ si arriva a $96 = 6 \cdot 4^2$.
+
+In generale, se il credito vale $0$ subito dopo la potenza $4^{k-1}$ (per $k = 1$ è vero, perché $B_1 = 6 - 6 = 0$), fino alla potenza $4^k$ ci sono $4^k - 4^{k-1} - 1$ operazioni ordinarie. Il credito accumulato più gli $8$ pagati dall'operazione $4^k$ valgono quindi
+\[
+8\left(4^k - 4^{k-1} - 1\right) + 8 = 8 \cdot 4^{k-1}(4 - 1) = 24 \cdot 4^{k-1} = 6 \cdot 4^k,
+\]
+ovvero proprio il costo dell'operazione $4^k$. Il credito torna a $0$ dopo ogni potenza di $4$ e non diventa mai negativo, quindi per il lemma~\ref{lem:accantonamenti} si ha $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 13n$. I costi ammortizzati sono gli stessi trovati con il potenziale: $6$ per $i = 1$, $8$ per le altre potenze di $4$ e $13$ per le operazioni ordinarie.
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -1231,4 +1443,6 @@ Il materiale visto in questo capitolo comprende:
     \item Capitolo 17 (\emph{Amortized Analysis}, sezioni 17.1--17.4) della terza edizione del libro \citetitle{Cormen-et-al-2009} \cite{Cormen-et-al-2009}.
     \item Esercizio~\ref{es:ammortizzata-2023}: prima prova in itinere del 20 dicembre 2023.
     \item Esercizio~\ref{es:ammortizzata-2025}: prima prova in itinere di dicembre 2025.
+    \item Esercizio~\ref{es:ammortizzata-2020}: prima prova in itinere del 22 dicembre 2020.
+    \item Esercizio~\ref{es:ammortizzata-2022}: prima prova in itinere del 21 dicembre 2022.
 \end{itemize}
