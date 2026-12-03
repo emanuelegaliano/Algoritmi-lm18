@@ -2535,56 +2535,56 @@ Nella radice [25, 43] vale $25 < 37 < 43$, quindi si deve scendere in [31, 37], 
 \end{figure}
 
 \paragraph{$\Delete(43)$.}
-Nella radice [25, 51] vale $25 < 43 < 51$, quindi si deve scendere in [31, 43], che è magro. Questa volta entrambi i fratelli, [5, 19] e [57, 63], sono magri, e si esegue una fusione (caso 3b) con il fratello destro. [31, 43], la chiave separatrice 51 e [57, 63] formano il nodo [31, 43, 51, 57, 63], e la radice, che perde 51, diventa [25]. Infine si scende nel nodo fuso e si elimina 43 (figura~\ref{fig:es-btree23-D43}). Fondendo con il fratello sinistro sarebbe scesa 25, e si otterrebbe un albero diverso.
+Nella radice [25, 51] vale $25 < 43 < 51$, quindi si deve scendere in [31, 43], che è magro. Questa volta entrambi i fratelli, [5, 19] e [57, 63], sono magri, e si esegue una fusione (caso 3b) con il fratello sinistro. [5, 19], la chiave separatrice 25 e [31, 43] formano il nodo [5, 19, 25, 31, 43], e la radice, che perde 25, diventa [51]. Infine si scende nel nodo fuso e si elimina 43 (figura~\ref{fig:es-btree23-D43}). Fondendo con il fratello destro sarebbe scesa 51, e si otterrebbe un albero diverso.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
   \node[bn, rectangle split parts=2] (ar) at (0.00,0.00) {25 \nodepart{two} 51};
   \node[bn, rectangle split parts=2] (a0) at (-1.15,-1.00) {5 \nodepart{two} 19};
-  \node[hl, rectangle split parts=2] (a1) at (-0.04,-1.00) {31 \nodepart{two} 43};
+  \node[hl, rectangle split parts=2] (a1) at (-0.03,-1.00) {31 \nodepart{two} 43};
   \node[bn, rectangle split parts=2] (a2) at (1.15,-1.00) {57 \nodepart{two} 63};
   \draw (ar.south west) -- (a0.north);
   \draw[path] (ar.one split south) -- (a1.north);
   \draw (ar.south east) -- (a2.north);
   \node[lab] at (0,-1.60) {(a)};
-  \node[hl, rectangle split parts=1] (br) at (0.00,-2.25) {25};
-  \node[bn, rectangle split parts=2] (b0) at (-0.92,-3.25) {5 \nodepart{two} 19};
-  \node[hl, rectangle split parts=5] (b1) at (0.92,-3.25) {31 \nodepart{two} 43 \nodepart{three} 51 \nodepart{four} 57 \nodepart{five} 63};
-  \draw (br.south west) -- (b0.north);
-  \draw[path] (br.south east) -- (b1.north);
+  \node[hl, rectangle split parts=1] (br) at (0.00,-2.25) {51};
+  \node[hl, rectangle split parts=5] (b0) at (-0.92,-3.25) {5 \nodepart{two} 19 \nodepart{three} 25 \nodepart{four} 31 \nodepart{five} 43};
+  \node[bn, rectangle split parts=2] (b1) at (0.92,-3.25) {57 \nodepart{two} 63};
+  \draw[path] (br.south west) -- (b0.north);
+  \draw (br.south east) -- (b1.north);
   \node[lab] at (0,-3.85) {(b)};
-  \node[bn, rectangle split parts=1] (cr) at (0.00,-4.50) {25};
-  \node[bn, rectangle split parts=2] (c0) at (-0.80,-5.50) {5 \nodepart{two} 19};
-  \node[hl, rectangle split parts=4] (c1) at (0.79,-5.50) {31 \nodepart{two} 51 \nodepart{three} 57 \nodepart{four} 63};
+  \node[bn, rectangle split parts=1] (cr) at (0.00,-4.50) {51};
+  \node[hl, rectangle split parts=4] (c0) at (-0.80,-5.50) {5 \nodepart{two} 19 \nodepart{three} 25 \nodepart{four} 31};
+  \node[bn, rectangle split parts=2] (c1) at (0.80,-5.50) {57 \nodepart{two} 63};
   \draw (cr.south west) -- (c0.north);
   \draw (cr.south east) -- (c1.north);
   \node[lab] at (0,-6.10) {(c)};
 \end{tikzpicture}
-\caption{$\Delete(43)$ con $t = 3$. Il figlio [31, 43] e i suoi due fratelli hanno $t-1$ chiavi (a). Caso 3b: [31, 43] si fonde con il fratello destro e con 51 in [31, 43, 51, 57, 63], e la radice diventa [25] (b). Nel nodo fuso si elimina 43 (c).}
+\caption{$\Delete(43)$ con $t = 3$. Il figlio [31, 43] e i suoi due fratelli hanno $t-1$ chiavi (a). Caso 3b: [31, 43] si fonde con il fratello sinistro e con 25 in [5, 19, 25, 31, 43], e la radice diventa [51] (b). Nel nodo fuso si elimina 43 (c).}
 \label{fig:es-btree23-D43}
 \end{figure}
 
 \paragraph{$\Delete(57)$.}
-Nella radice [25] vale $57 > 25$, e il figlio [31, 51, 57, 63] ha $4 \ge t$ chiavi, quindi si scende senza riparazioni. Nella foglia si elimina 57 (caso 1), e resta [31, 51, 63] (figura~\ref{fig:es-btree23-D57}).
+Nella radice [51] vale $57 > 51$, quindi si deve scendere in [57, 63], che è magro. Il suo unico fratello immediato è quello sinistro, [5, 19, 25, 31], con $4 \ge t$ chiavi, quindi si esegue un prestito (caso 3a), come in $\Delete(19)$ dell'esercizio~\ref{es:btree-2019}. Questa volta 51 scende all'inizio di [57, 63], e sale nella radice 31, il massimo del fratello. Infine si scende nella foglia [51, 57, 63] e si elimina 57 (figura~\ref{fig:es-btree23-D57}).
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
-  \node[bn, rectangle split parts=1] (ar) at (0.00,0.00) {25};
-  \node[bn, rectangle split parts=2] (a0) at (-0.80,-1.00) {5 \nodepart{two} 19};
-  \node[hl, rectangle split parts=4] (a1) at (0.79,-1.00) {31 \nodepart{two} 51 \nodepart{three} 57 \nodepart{four} 63};
+  \node[bn, rectangle split parts=1] (ar) at (0.00,0.00) {51};
+  \node[bn, rectangle split parts=4] (a0) at (-0.80,-1.00) {5 \nodepart{two} 19 \nodepart{three} 25 \nodepart{four} 31};
+  \node[hl, rectangle split parts=2] (a1) at (0.80,-1.00) {57 \nodepart{two} 63};
   \draw (ar.south west) -- (a0.north);
   \draw[path] (ar.south east) -- (a1.north);
   \node[lab] at (0,-1.60) {(a)};
-  \node[bn, rectangle split parts=1] (br) at (0.00,-2.25) {25};
-  \node[bn, rectangle split parts=2] (b0) at (-0.68,-3.25) {5 \nodepart{two} 19};
-  \node[hl, rectangle split parts=3] (b1) at (0.68,-3.25) {31 \nodepart{two} 51 \nodepart{three} 63};
+  \node[hl, rectangle split parts=1] (br) at (0.00,-2.25) {31};
+  \node[hl, rectangle split parts=3] (b0) at (-0.68,-3.25) {5 \nodepart{two} 19 \nodepart{three} 25};
+  \node[hl, rectangle split parts=2] (b1) at (0.68,-3.25) {51 \nodepart{two} 63};
   \draw (br.south west) -- (b0.north);
-  \draw (br.south east) -- (b1.north);
+  \draw[path] (br.south east) -- (b1.north);
   \node[lab] at (0,-3.85) {(b)};
 \end{tikzpicture}
-\caption{$\Delete(57)$ con $t = 3$. Il figlio [31, 51, 57, 63] ha $4 \ge t$ chiavi, quindi si scende senza riparazioni (a). Nella foglia si elimina 57 (b).}
+\caption{$\Delete(57)$ con $t = 3$. Il figlio [57, 63] ha $t-1$ chiavi, mentre il fratello sinistro [5, 19, 25, 31] ne ha $4 \ge t$ (a). Caso 3a: 51 scende in [57, 63] e 31 sale nella radice. Poi si elimina 57 dalla foglia (b).}
 \label{fig:es-btree23-D57}
 \end{figure}
 
@@ -3344,6 +3344,315 @@ Vale $32 < 36 < 40$, e il figlio [36, 38] è magro. Entrambi i fratelli, [20, 24
 \label{fig:es-btree24-D36}
 \end{figure}
 
+\begin{esercizio}[Rapporto tra il numero massimo e il numero minimo di nodi]\label{es:btree-rapporto}
+Dopo aver definito la struttura dati dei B-tree, si determini il rapporto
+\[
+\frac{N_{2,h} + 1}{n_{4,h} + 1},
+\]
+dove $n_{t,h}$ e $N_{t,h}$ sono rispettivamente il numero minimo e il numero massimo di nodi in un B-tree di altezza $h$, avente grado minimo $t$.
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+
+\paragraph{La definizione.}
+La definizione è quella data nella soluzione dell'esercizio~\ref{es:btree-definizione}.
+
+\paragraph{Il numero minimo e il numero massimo di nodi.}
+Consideriamo l'albero più magro e quello più pieno di altezza $h$, gli stessi della dimostrazione del teorema~\ref{thm:btree-altezza}. Questa volta, però, non contiamo le chiavi, ma soltanto i nodi di ogni livello (tabella~\ref{tab:es-btree-rapporto}):
+\begin{itemize}
+    \item Nell'albero più magro la radice ha una sola chiave, e quindi due figli. Ogni altro nodo ha $t-1$ chiavi e, se è interno, $t$ figli, quindi dalla profondità $1$ in poi il numero di nodi viene moltiplicato per $t$ a ogni livello.
+    \item Nell'albero più pieno ogni nodo, radice compresa, ha $2t-1$ chiavi e, se è interno, $2t$ figli, quindi il numero di nodi viene moltiplicato per $2t$ a ogni livello.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{ccc}
+\toprule
+Profondità & Nodi dell'albero più magro & Nodi dell'albero più pieno \\
+\midrule
+$0$ & $1$ & $1$ \\
+$1$ & $2$ & $2t$ \\
+$2$ & $2t$ & $(2t)^2$ \\
+$3$ & $2t^2$ & $(2t)^3$ \\
+$\vdots$ & $\vdots$ & $\vdots$ \\
+$i$ & $2t^{i-1}$ & $(2t)^i$ \\
+$\vdots$ & $\vdots$ & $\vdots$ \\
+$h$ & $2t^{h-1}$ & $(2t)^h$ \\
+\bottomrule
+\end{tabular}
+\caption{Il numero di nodi a ogni profondità nel B-tree di altezza $h$ e grado minimo $t$ più magro e in quello più pieno. Dalla profondità $1$ in poi, il primo si moltiplica per $t$ e il secondo per $2t$.}
+\label{tab:es-btree-rapporto}
+\end{table}
+
+Sommando la colonna dell'albero più magro si ottiene il numero minimo di nodi:
+\[
+n_{t,h} = 1 + 2 \sum_{i=1}^{h} t^{i-1} = 1 + 2 \sum_{j=0}^{h-1} t^j = 1 + 2 \cdot \frac{t^h - 1}{t - 1},
+\]
+mentre sommando quella dell'albero più pieno si ottiene il numero massimo:
+\[
+N_{t,h} = \sum_{i=0}^{h} (2t)^i = \frac{(2t)^{h+1} - 1}{2t - 1}.
+\]
+In entrambi i casi l'ultimo passaggio è la somma di una serie geometrica.
+
+\paragraph{Il rapporto.}
+Con $t = 2$ le potenze dell'albero più pieno hanno base $2t = 4$, e con $t = 4$ anche quelle dell'albero più magro hanno base $4$. Sostituendo si ottiene:
+\[
+N_{2,h} = \frac{4^{h+1} - 1}{3}, \qquad n_{4,h} = 1 + 2 \cdot \frac{4^h - 1}{3},
+\]
+da cui:
+\begin{align*}
+\frac{N_{2,h} + 1}{n_{4,h} + 1}
+&= \frac{\frac{4^{h+1} - 1}{3} + 1}{1 + 2 \cdot \frac{4^h - 1}{3} + 1}
+ = \frac{\frac{1}{3}\left(4^{h+1} - 1 + 3\right)}{\frac{1}{3}\left(3 + 2 \cdot 4^h - 2 + 3\right)} \\
+&= \frac{4^{h+1} + 2}{2 \cdot 4^h + 4}
+ = \frac{2\left(2 \cdot 4^h + 1\right)}{2\left(4^h + 2\right)}
+ = \frac{2 \cdot 4^h + 1}{4^h + 2}.
+\end{align*}
+Ad esempio, per $h = 1$ l'albero più pieno con $t = 2$ ha $1 + 4 = 5$ nodi, e quello più magro con $t = 4$ ne ha $1 + 2 = 3$. Il rapporto vale $\frac{5 + 1}{3 + 1} = \frac{3}{2}$, e infatti $\frac{2 \cdot 4 + 1}{4 + 2} = \frac{9}{6} = \frac{3}{2}$.
+
+\begin{esercizio}[Un altro albero da ricostruire]\label{es:btree-2022}
+\begin{itemize}
+    \item[(a)] Si definisca la struttura dati dei B-tree.
+    \item[(b)] Sia $T$ un B-tree contenente le chiavi 5, 7, 10, 13, 14, 16, 18, 20, 23, 25, 29 e tale che la sua radice contenga le chiavi 16 e 23. Si determini il grado minimo di $T$ e si illustri l'esecuzione su $T$ delle operazioni $\Insert(4)$, $\Delete(14)$, $\Delete(29)$, $\Insert(3)$, $\Insert(2)$, $\Insert(1)$, $\Delete(23)$ e $\Delete(20)$, nell'ordine dato.
+    \item[(c)] Sia $T'$ un B-tree con $999$ chiavi, il cui grado minimo è uguale a quello di $T$. Quali sono i possibili valori per l'altezza di $T'$?
+\end{itemize}
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+
+\paragraph{La definizione.}
+La definizione è quella data nella soluzione dell'esercizio~\ref{es:btree-definizione}.
+
+\paragraph{La forma dell'albero.}
+Come nell'esercizio~\ref{es:btree-2020}, l'albero non è disegnato, e bisogna ricostruirlo. Le due chiavi della radice dividono le altre in tre gruppi, uno per ogni figlio:
+\begin{itemize}
+    \item Le chiavi minori di 16: 5, 7, 10, 13 e 14.
+    \item Le chiavi comprese tra 16 e 23: soltanto 18 e 20.
+    \item Le chiavi maggiori di 23: soltanto 25 e 29.
+\end{itemize}
+
+Il secondo e il terzo sottoalbero contengono soltanto $2$ chiavi, quindi, per lo stesso motivo visto nell'esercizio~\ref{es:btree-2020}, sono foglie. Per la proprietà P3 anche il primo figlio della radice è una foglia, e $T$ ha altezza $1$:
+
+\begin{center}
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=2] (tr) at (0.00,0.00) {16 \nodepart{two} 23};
+  \node[bn, rectangle split parts=5] (t0) at (-1.47,-1.00) {5 \nodepart{two} 7 \nodepart{three} 10 \nodepart{four} 13 \nodepart{five} 14};
+  \node[bn, rectangle split parts=2] (t1) at (0.29,-1.00) {18 \nodepart{two} 20};
+  \node[bn, rectangle split parts=2] (t2) at (1.47,-1.00) {25 \nodepart{two} 29};
+  \draw (tr.south west) -- (t0.north);
+  \draw (tr.one split south) -- (t1.north);
+  \draw (tr.south east) -- (t2.north);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Il grado minimo.}
+Come nell'esercizio~\ref{es:btree-2020}, il grado minimo si ricava con l'intervallo della sezione~\ref{par:btree-grado-forma}:
+\begin{itemize}
+    \item La foglia [5, 7, 10, 13, 14] contiene $5$ chiavi, quindi $5 \le 2t-1$, ovvero $t \ge 3$.
+    \item Le foglie [18, 20] e [25, 29] contengono $2$ chiavi, quindi $t-1 \le 2$, ovvero $t \le 3$.
+\end{itemize}
+
+Ne segue $t = 3$: ogni nodo diverso dalla radice contiene da $2$ a $5$ chiavi.
+
+\paragraph{$\Insert(4)$.}
+La radice [16, 23] non è piena. Vale $4 < 16$, quindi 4 deve finire nel primo figlio, [5, 7, 10, 13, 14], che invece è pieno. Lo si divide prima di scendere: la mediana 10 sale nella radice, che diventa [10, 16, 23], e restano [5, 7] e [13, 14]. Poiché $4 < 10$, si scende in [5, 7] e si ottiene [4, 5, 7] (figura~\ref{fig:es-btree22-I4}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=2] (ar) at (0.00,0.00) {16 \nodepart{two} 23};
+  \node[hl, rectangle split parts=5] (a0) at (-1.47,-1.00) {5 \nodepart{two} 7 \nodepart{three} 10 \nodepart{four} 13 \nodepart{five} 14};
+  \node[bn, rectangle split parts=2] (a1) at (0.29,-1.00) {18 \nodepart{two} 20};
+  \node[bn, rectangle split parts=2] (a2) at (1.47,-1.00) {25 \nodepart{two} 29};
+  \draw[path] (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw (ar.south east) -- (a2.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[hl, rectangle split parts=3] (br) at (0.00,-2.25) {10 \nodepart{two} 16 \nodepart{three} 23};
+  \node[hl, rectangle split parts=2] (b0) at (-1.70,-3.25) {5 \nodepart{two} 7};
+  \node[hl, rectangle split parts=2] (b1) at (-0.66,-3.25) {13 \nodepart{two} 14};
+  \node[bn, rectangle split parts=2] (b2) at (0.52,-3.25) {18 \nodepart{two} 20};
+  \node[bn, rectangle split parts=2] (b3) at (1.70,-3.25) {25 \nodepart{two} 29};
+  \draw[path] (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw (br.two split south) -- (b2.north);
+  \draw (br.south east) -- (b3.north);
+  \node[lab] at (0,-3.85) {(b)};
+  \node[bn, rectangle split parts=3] (cr) at (0.00,-4.50) {10 \nodepart{two} 16 \nodepart{three} 23};
+  \node[hl, rectangle split parts=3] (c0) at (-1.79,-5.50) {4 \nodepart{two} 5 \nodepart{three} 7};
+  \node[bn, rectangle split parts=2] (c1) at (-0.58,-5.50) {13 \nodepart{two} 14};
+  \node[bn, rectangle split parts=2] (c2) at (0.60,-5.50) {18 \nodepart{two} 20};
+  \node[bn, rectangle split parts=2] (c3) at (1.79,-5.50) {25 \nodepart{two} 29};
+  \draw (cr.south west) -- (c0.north);
+  \draw (cr.one split south) -- (c1.north);
+  \draw (cr.two split south) -- (c2.north);
+  \draw (cr.south east) -- (c3.north);
+  \node[lab] at (0,-6.10) {(c)};
+\end{tikzpicture}
+\caption{$\Insert(4)$. Il figlio [5, 7, 10, 13, 14] in cui deve scendere 4 è pieno (a). Lo split porta la mediana 10 nella radice e lascia [5, 7] e [13, 14]. Poiché $4 < 10$, si scende in [5, 7] (b). Nella foglia si inserisce 4 (c).}
+\label{fig:es-btree22-I4}
+\end{figure}
+
+\paragraph{$\Delete(14)$.}
+Nella radice [10, 16, 23] vale $10 < 14 < 16$, quindi si deve scendere in [13, 14], che è magro. Il fratello destro [18, 20] è anch'esso magro, mentre il fratello sinistro [4, 5, 7] ha $3 \ge t$ chiavi. Si esegue quindi un prestito (caso 3a) dal fratello sinistro, come in $\Delete(19)$ dell'esercizio~\ref{es:btree-2019}: 10 scende all'inizio di [13, 14], e sale nella radice 7, il massimo del fratello. Infine si scende nella foglia [10, 13, 14] e si elimina 14 (figura~\ref{fig:es-btree22-D14}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=3] (ar) at (0.00,0.00) {10 \nodepart{two} 16 \nodepart{three} 23};
+  \node[bn, rectangle split parts=3] (a0) at (-1.79,-1.00) {4 \nodepart{two} 5 \nodepart{three} 7};
+  \node[hl, rectangle split parts=2] (a1) at (-0.58,-1.00) {13 \nodepart{two} 14};
+  \node[bn, rectangle split parts=2] (a2) at (0.60,-1.00) {18 \nodepart{two} 20};
+  \node[bn, rectangle split parts=2] (a3) at (1.79,-1.00) {25 \nodepart{two} 29};
+  \draw (ar.south west) -- (a0.north);
+  \draw[path] (ar.one split south) -- (a1.north);
+  \draw (ar.two split south) -- (a2.north);
+  \draw (ar.south east) -- (a3.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[hl, rectangle split parts=3] (br) at (0.00,-2.25) {7 \nodepart{two} 16 \nodepart{three} 23};
+  \node[hl, rectangle split parts=2] (b0) at (-1.70,-3.25) {4 \nodepart{two} 5};
+  \node[hl, rectangle split parts=2] (b1) at (-0.66,-3.25) {10 \nodepart{two} 13};
+  \node[bn, rectangle split parts=2] (b2) at (0.52,-3.25) {18 \nodepart{two} 20};
+  \node[bn, rectangle split parts=2] (b3) at (1.70,-3.25) {25 \nodepart{two} 29};
+  \draw (br.south west) -- (b0.north);
+  \draw[path] (br.one split south) -- (b1.north);
+  \draw (br.two split south) -- (b2.north);
+  \draw (br.south east) -- (b3.north);
+  \node[lab] at (0,-3.85) {(b)};
+\end{tikzpicture}
+\caption{$\Delete(14)$. Il figlio [13, 14] ha $t-1$ chiavi, come il fratello destro, mentre il fratello sinistro [4, 5, 7] ne ha $t$ (a). Caso 3a: 10 scende in [13, 14] e 7 sale nella radice. Poi si elimina 14 dalla foglia (b).}
+\label{fig:es-btree22-D14}
+\end{figure}
+
+\paragraph{$\Delete(29)$.}
+Nella radice [7, 16, 23] vale $29 > 23$, quindi si deve scendere nell'ultimo figlio, [25, 29], che è magro. Il suo unico fratello immediato, [18, 20], è anch'esso magro, e si esegue una fusione (caso 3b). [18, 20], la chiave separatrice 23 e [25, 29] formano il nodo [18, 20, 23, 25, 29], e la radice, che perde 23, diventa [7, 16]. Infine si scende nel nodo fuso e si elimina 29 (figura~\ref{fig:es-btree22-D29}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=3] (ar) at (0.00,0.00) {7 \nodepart{two} 16 \nodepart{three} 23};
+  \node[bn, rectangle split parts=2] (a0) at (-1.70,-1.00) {4 \nodepart{two} 5};
+  \node[bn, rectangle split parts=2] (a1) at (-0.66,-1.00) {10 \nodepart{two} 13};
+  \node[bn, rectangle split parts=2] (a2) at (0.52,-1.00) {18 \nodepart{two} 20};
+  \node[hl, rectangle split parts=2] (a3) at (1.70,-1.00) {25 \nodepart{two} 29};
+  \draw (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw (ar.two split south) -- (a2.north);
+  \draw[path] (ar.south east) -- (a3.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[hl, rectangle split parts=2] (br) at (0.00,-2.25) {7 \nodepart{two} 16};
+  \node[bn, rectangle split parts=2] (b0) at (-1.47,-3.25) {4 \nodepart{two} 5};
+  \node[bn, rectangle split parts=2] (b1) at (-0.43,-3.25) {10 \nodepart{two} 13};
+  \node[hl, rectangle split parts=5] (b2) at (1.47,-3.25) {18 \nodepart{two} 20 \nodepart{three} 23 \nodepart{four} 25 \nodepart{five} 29};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw[path] (br.south east) -- (b2.north);
+  \node[lab] at (0,-3.85) {(b)};
+  \node[bn, rectangle split parts=2] (cr) at (0.00,-4.50) {7 \nodepart{two} 16};
+  \node[bn, rectangle split parts=2] (c0) at (-1.35,-5.50) {4 \nodepart{two} 5};
+  \node[bn, rectangle split parts=2] (c1) at (-0.31,-5.50) {10 \nodepart{two} 13};
+  \node[hl, rectangle split parts=4] (c2) at (1.35,-5.50) {18 \nodepart{two} 20 \nodepart{three} 23 \nodepart{four} 25};
+  \draw (cr.south west) -- (c0.north);
+  \draw (cr.one split south) -- (c1.north);
+  \draw (cr.south east) -- (c2.north);
+  \node[lab] at (0,-6.10) {(c)};
+\end{tikzpicture}
+\caption{$\Delete(29)$. Il figlio [25, 29] e il suo unico fratello [18, 20] hanno $t-1$ chiavi (a). Caso 3b: si fondono con 23 in [18, 20, 23, 25, 29], e la radice diventa [7, 16] (b). Nel nodo fuso si elimina 29 (c).}
+\label{fig:es-btree22-D29}
+\end{figure}
+
+\paragraph{$\Insert(3)$, $\Insert(2)$ e $\Insert(1)$.}
+La radice [7, 16] non è piena, e le tre chiavi devono finire nel primo figlio, [4, 5]. Questo figlio ha $2$, poi $3$ e poi $4$ chiavi, quindi non è mai pieno al momento dell'inserimento, e ogni chiave si inserisce direttamente nella foglia. Alla fine la foglia è [1, 2, 3, 4, 5], piena ma valida, come in $\Insert(37)$ dell'esercizio~\ref{es:btree-2020} (figura~\ref{fig:es-btree22-I321}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=2] (ar) at (0.00,0.00) {7 \nodepart{two} 16};
+  \node[hl, rectangle split parts=2] (a0) at (-1.35,-1.00) {4 \nodepart{two} 5};
+  \node[bn, rectangle split parts=2] (a1) at (-0.31,-1.00) {10 \nodepart{two} 13};
+  \node[bn, rectangle split parts=4] (a2) at (1.35,-1.00) {18 \nodepart{two} 20 \nodepart{three} 23 \nodepart{four} 25};
+  \draw[path] (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw (ar.south east) -- (a2.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[bn, rectangle split parts=2] (br) at (0.00,-2.25) {7 \nodepart{two} 16};
+  \node[hl, rectangle split parts=3] (b0) at (-1.44,-3.25) {3 \nodepart{two} 4 \nodepart{three} 5};
+  \node[bn, rectangle split parts=2] (b1) at (-0.23,-3.25) {10 \nodepart{two} 13};
+  \node[bn, rectangle split parts=4] (b2) at (1.44,-3.25) {18 \nodepart{two} 20 \nodepart{three} 23 \nodepart{four} 25};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw (br.south east) -- (b2.north);
+  \node[lab] at (0,-3.85) {(b)};
+  \node[bn, rectangle split parts=2] (cr) at (0.00,-4.50) {7 \nodepart{two} 16};
+  \node[hl, rectangle split parts=4] (c0) at (-1.52,-5.50) {2 \nodepart{two} 3 \nodepart{three} 4 \nodepart{four} 5};
+  \node[bn, rectangle split parts=2] (c1) at (-0.14,-5.50) {10 \nodepart{two} 13};
+  \node[bn, rectangle split parts=4] (c2) at (1.52,-5.50) {18 \nodepart{two} 20 \nodepart{three} 23 \nodepart{four} 25};
+  \draw (cr.south west) -- (c0.north);
+  \draw (cr.one split south) -- (c1.north);
+  \draw (cr.south east) -- (c2.north);
+  \node[lab] at (0,-6.10) {(c)};
+  \node[bn, rectangle split parts=2] (dr) at (0.00,-6.75) {7 \nodepart{two} 16};
+  \node[hl, rectangle split parts=5] (d0) at (-1.61,-7.75) {1 \nodepart{two} 2 \nodepart{three} 3 \nodepart{four} 4 \nodepart{five} 5};
+  \node[bn, rectangle split parts=2] (d1) at (-0.06,-7.75) {10 \nodepart{two} 13};
+  \node[bn, rectangle split parts=4] (d2) at (1.61,-7.75) {18 \nodepart{two} 20 \nodepart{three} 23 \nodepart{four} 25};
+  \draw (dr.south west) -- (d0.north);
+  \draw (dr.one split south) -- (d1.north);
+  \draw (dr.south east) -- (d2.north);
+  \node[lab] at (0,-8.35) {(d)};
+\end{tikzpicture}
+\caption{$\Insert(3)$, $\Insert(2)$ e $\Insert(1)$. Le tre chiavi finiscono nella foglia [4, 5], e nessun nodo lungo il cammino è pieno (a). Dopo i tre inserimenti la foglia contiene $5 = 2t-1$ chiavi (b, c, d).}
+\label{fig:es-btree22-I321}
+\end{figure}
+
+\paragraph{$\Delete(23)$ e $\Delete(20)$.}
+Le due chiavi si trovano nell'ultimo figlio, [18, 20, 23, 25]. Per $\Delete(23)$ il figlio ha $4 \ge t$ chiavi, quindi si scende senza riparazioni e si elimina 23 dalla foglia (caso 1). Per $\Delete(20)$ il figlio, ora [18, 20, 25], ha esattamente $t$ chiavi, e anche in questo caso non va rinforzato. Si elimina 20, e resta [18, 25] (figura~\ref{fig:es-btree22-D2320}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=2] (ar) at (0.00,0.00) {7 \nodepart{two} 16};
+  \node[bn, rectangle split parts=5] (a0) at (-1.61,-1.00) {1 \nodepart{two} 2 \nodepart{three} 3 \nodepart{four} 4 \nodepart{five} 5};
+  \node[bn, rectangle split parts=2] (a1) at (-0.06,-1.00) {10 \nodepart{two} 13};
+  \node[hl, rectangle split parts=4] (a2) at (1.61,-1.00) {18 \nodepart{two} 20 \nodepart{three} 23 \nodepart{four} 25};
+  \draw (ar.south west) -- (a0.north);
+  \draw (ar.one split south) -- (a1.north);
+  \draw[path] (ar.south east) -- (a2.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[bn, rectangle split parts=2] (br) at (0.00,-2.25) {7 \nodepart{two} 16};
+  \node[bn, rectangle split parts=5] (b0) at (-1.49,-3.25) {1 \nodepart{two} 2 \nodepart{three} 3 \nodepart{four} 4 \nodepart{five} 5};
+  \node[bn, rectangle split parts=2] (b1) at (0.06,-3.25) {10 \nodepart{two} 13};
+  \node[hl, rectangle split parts=3] (b2) at (1.49,-3.25) {18 \nodepart{two} 20 \nodepart{three} 25};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw[path] (br.south east) -- (b2.north);
+  \node[lab] at (0,-3.85) {(b)};
+  \node[bn, rectangle split parts=2] (cr) at (0.00,-4.50) {7 \nodepart{two} 16};
+  \node[bn, rectangle split parts=5] (c0) at (-1.37,-5.50) {1 \nodepart{two} 2 \nodepart{three} 3 \nodepart{four} 4 \nodepart{five} 5};
+  \node[bn, rectangle split parts=2] (c1) at (0.18,-5.50) {10 \nodepart{two} 13};
+  \node[hl, rectangle split parts=2] (c2) at (1.37,-5.50) {18 \nodepart{two} 25};
+  \draw (cr.south west) -- (c0.north);
+  \draw (cr.one split south) -- (c1.north);
+  \draw (cr.south east) -- (c2.north);
+  \node[lab] at (0,-6.10) {(c)};
+\end{tikzpicture}
+\caption{$\Delete(23)$ e $\Delete(20)$. Il figlio [18, 20, 23, 25] ha $4 \ge t$ chiavi (a), e dopo la cancellazione di 23 ne ha ancora $t$ (b). In entrambi i casi si scende senza riparazioni e si elimina la chiave dalla foglia (c).}
+\label{fig:es-btree22-D2320}
+\end{figure}
+
+\paragraph{Le altezze possibili.}
+È la stessa domanda del punto (3) dell'esercizio~\ref{es:btree-2020}, con lo stesso numero di chiavi e lo stesso grado minimo. Per il teorema~\ref{thm:btree-altezza}, con $n = 999$ e $t = 3$ l'altezza di $T'$ soddisfa:
+\[
+\log_6 1000 - 1 \le h \le \lfloor \log_3 500 \rfloor.
+\]
+Per stimare i due logaritmi bastano le potenze di $6$ e di $3$:
+\begin{itemize}
+    \item Vale $6^3 = 216 < 1000 < 1296 = 6^4$, quindi $3 < \log_6 1000 < 4$, e il limite inferiore è compreso tra $2$ e $3$. Poiché $h$ è un intero, $h \ge 3$.
+    \item Vale $3^5 = 243 \le 500 < 729 = 3^6$, quindi $\lfloor \log_3 500 \rfloor = 5$.
+\end{itemize}
+
+Ne segue $3 \le h \le 5$, ovvero $h \in \{3, 4, 5\}$.
+
 % le figure dell'ultimo esercizio escono prima dei riferimenti
 \clearpage
 
@@ -3360,4 +3669,6 @@ Il materiale visto in questo capitolo comprende:
     \item Esercizio~\ref{es:btree-2020}: prima prova in itinere del 22 dicembre 2020.
     \item Esercizio~\ref{es:btree-2021-09}: appello del 23 settembre 2021.
     \item Esercizio~\ref{es:btree-2024}: prima prova in itinere del 4 dicembre 2024.
+    \item Esercizio~\ref{es:btree-rapporto}: esercitazione sui B-tree del 10 novembre 2020.
+    \item Esercizio~\ref{es:btree-2022}: prima prova in itinere del 21 dicembre 2022.
 \end{itemize}
