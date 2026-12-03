@@ -1940,39 +1940,117 @@ Rispetto agli heap binari, quindi, l'unione passa da $\Theta(n)$ a $O(\lg n)$, a
     \item[(b)] Definizione~\ref{def:heap-binomiale} e corollario~\ref{cor:hb-grado-heap} (sezione~\ref{sec:hb-heap}).
 \end{itemize}
 
-\begin{esercizio}[Operazioni sugli heap binomiali]\label{es:hb-2021}
-Si indichino le operazioni supportate dagli heap binomiali e con quale complessità.
+\begin{esercizio}[Heap binomiali, operazioni e numero di alberi]\label{es:hb-2021}
+\begin{itemize}
+    \item[(a)] Si definiscano gli alberi binomiali, enunciando e dimostrando le loro più importanti proprietà.
+    \item[(b)] Si definiscano gli heap binomiali, esibendo un esempio di heap binomiale con $29$ chiavi.
+    \item[(c)] Si indichino le operazioni supportate dagli heap binomiali e con quale complessità.
+    \item[(d)] Si dimostri che un heap binomiale con $n$ elementi è costituito da al più $\bigl(\lfloor \log_2 n \rfloor + 1\bigr)$ alberi binomiali.
+\end{itemize}
 \end{esercizio}
 
 \subsubsection*{Soluzione}
-\begin{center}
-\small
-\begin{tabular}{lcc}
-\toprule
-Operazione & Heap binomiali & Heap di Fibonacci \\
- & (caso peggiore) & (ammortizzato) \\
-\midrule
-\MakeHeap{} & $\Theta(1)$ & $\Theta(1)$ \\
-\Insert{} & $O(\lg n)$ & $\Theta(1)$ \\
-\Delete{} & $O(\lg n)$ & $O(\lg n)$ \\
-\DecreaseKey{} & $O(\lg n)$ & $\Theta(1)$ \\
-\Minimum{} & $O(\lg n)$ & $\Theta(1)$ \\
-\ExtractMin{} & $O(\lg n)$ & $O(\lg n)$ \\
-\Union{} & $O(\lg n)$ & $\Theta(1)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-I costi degli heap binomiali nascono da due fatti: un heap con $n$ nodi ha al più $\lfloor \lg n \rfloor + 1$ alberi, e ogni albero ha altezza al più $\lfloor \lg n \rfloor$ (lemma~\ref{lem:hb-proprieta} e sezione~\ref{sec:hb-heap}).
 \begin{itemize}
-    \item \MakeHeap{}: alloca un heap con la lista delle radici vuota (sezione~\ref{sec:hb-make}).
-    \item \Insert{}: unisce l'heap con un heap che contiene soltanto il nuovo nodo (sezione~\ref{sec:hb-insert}).
-    \item \Delete{}: porta la chiave a $-\infty$ con \DecreaseKey{}, poi esegue \ExtractMin{}, ed entrambe costano $O(\lg n)$ (sezione~\ref{sec:hb-delete}).
-    \item \DecreaseKey{}: la chiave risale verso la radice, con al più uno scambio per livello (sezione~\ref{sec:hb-decrease}).
-    \item \Minimum{}: scorre la lista delle radici (sezione~\ref{sec:hb-minimum}).
-    \item \ExtractMin{}: cerca il minimo tra le radici, inverte la lista dei suoi al più $\lfloor \lg n \rfloor$ figli e la unisce all'heap (sezione~\ref{sec:hb-extract}).
-    \item \Union{}: fonde le due liste delle radici, che hanno in tutto $O(\lg n)$ radici, e collega quelle dello stesso grado, in tempo $O(1)$ per ogni collegamento (sezione~\ref{sec:hb-union}).
+    \item[(a)] Definizione~\ref{def:albero-binomiale}, lemma~\ref{lem:hb-proprieta} e la sua dimostrazione (sezione~\ref{sec:hb-proprieta}).
+    \item[(b)] Definizione~\ref{def:heap-binomiale} (sezione~\ref{sec:hb-heap}). Per l'esempio, gli alberi corrispondono alle cifre uguali a $1$ di $29 = (11101)_2$ (osservazione~\ref{oss:hb-stretta}), quindi l'heap è formato da $B_4$, $B_3$, $B_2$ e $B_0$ (figura~\ref{fig:hb-29-chiavi}).
+    \item[(c)] Le operazioni sono quelle dei mergeable heap (sezione~\ref{sec:hb-mergeable}), con i seguenti costi:
+    \begin{center}
+    \small
+    \begin{tabular}{lcc}
+    \toprule
+    Operazione & Heap binomiali & Heap di Fibonacci \\
+     & (caso peggiore) & (ammortizzato) \\
+    \midrule
+    \MakeHeap{} & $\Theta(1)$ & $\Theta(1)$ \\
+    \Insert{} & $O(\lg n)$ & $\Theta(1)$ \\
+    \Delete{} & $O(\lg n)$ & $O(\lg n)$ \\
+    \DecreaseKey{} & $O(\lg n)$ & $\Theta(1)$ \\
+    \Minimum{} & $O(\lg n)$ & $\Theta(1)$ \\
+    \ExtractMin{} & $O(\lg n)$ & $O(\lg n)$ \\
+    \Union{} & $O(\lg n)$ & $\Theta(1)$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    I costi degli heap binomiali nascono da due fatti: un heap con $n$ nodi ha al più $\lfloor \lg n \rfloor + 1$ alberi, e ogni albero ha altezza al più $\lfloor \lg n \rfloor$ (lemma~\ref{lem:hb-proprieta} e sezione~\ref{sec:hb-heap}).
+    \begin{itemize}
+        \item \MakeHeap{}: alloca un heap con la lista delle radici vuota (sezione~\ref{sec:hb-make}).
+        \item \Insert{}: unisce l'heap con un heap che contiene soltanto il nuovo nodo (sezione~\ref{sec:hb-insert}).
+        \item \Delete{}: porta la chiave a $-\infty$ con \DecreaseKey{}, poi esegue \ExtractMin{}, ed entrambe costano $O(\lg n)$ (sezione~\ref{sec:hb-delete}).
+        \item \DecreaseKey{}: la chiave risale verso la radice, con al più uno scambio per livello (sezione~\ref{sec:hb-decrease}).
+        \item \Minimum{}: scorre la lista delle radici (sezione~\ref{sec:hb-minimum}).
+        \item \ExtractMin{}: cerca il minimo tra le radici, inverte la lista dei suoi al più $\lfloor \lg n \rfloor$ figli e la unisce all'heap (sezione~\ref{sec:hb-extract}).
+        \item \Union{}: fonde le due liste delle radici, che hanno in tutto $O(\lg n)$ radici, e collega quelle dello stesso grado, in tempo $O(1)$ per ogni collegamento (sezione~\ref{sec:hb-union}).
+    \end{itemize}
+    La colonna degli heap di Fibonacci è spiegata nell'esercizio~\ref{es:hf-2023}.
+    \item[(d)] Il secondo dei due fatti del paragrafo \emph{Conseguenze} e la sua dimostrazione (sezione~\ref{sec:hb-heap}).
 \end{itemize}
-La colonna degli heap di Fibonacci è spiegata nell'esercizio~\ref{es:hf-2023}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[binheap, >=Stealth]
+  \node[hn] (n41) at (1.530,0.000) {41};
+  \node[hn] (n22) at (2.510,-1.200) {22};
+  \node[hn] (n13) at (2.510,-0.600) {13};
+  \draw (n13) -- (n22);
+  \node[hn] (n19) at (3.070,-0.600) {19};
+  \node[hn] (n7) at (3.070,0.000) {7};
+  \draw (n7) -- (n13);
+  \draw (n7) -- (n19);
+  \node[hn] (n31) at (4.050,-1.800) {31};
+  \node[hn] (n9) at (4.050,-1.200) {9};
+  \draw (n9) -- (n31);
+  \node[hn] (n16) at (4.610,-1.200) {16};
+  \node[hn] (n5) at (4.610,-0.600) {5};
+  \draw (n5) -- (n9);
+  \draw (n5) -- (n16);
+  \node[hn] (n27) at (5.170,-1.200) {27};
+  \node[hn] (n12) at (5.170,-0.600) {12};
+  \draw (n12) -- (n27);
+  \node[hn] (n35) at (5.730,-0.600) {35};
+  \node[hn] (n3) at (5.730,0.000) {3};
+  \draw (n3) -- (n5);
+  \draw (n3) -- (n12);
+  \draw (n3) -- (n35);
+  \node[hn] (n33) at (6.710,-2.400) {33};
+  \node[hn] (n11) at (6.710,-1.800) {11};
+  \draw (n11) -- (n33);
+  \node[hn] (n24) at (7.270,-1.800) {24};
+  \node[hn] (n8) at (7.270,-1.200) {8};
+  \draw (n8) -- (n11);
+  \draw (n8) -- (n24);
+  \node[hn] (n29) at (7.830,-1.800) {29};
+  \node[hn] (n10) at (7.830,-1.200) {10};
+  \draw (n10) -- (n29);
+  \node[hn] (n37) at (8.390,-1.200) {37};
+  \node[hn] (n4) at (8.390,-0.600) {4};
+  \draw (n4) -- (n8);
+  \draw (n4) -- (n10);
+  \draw (n4) -- (n37);
+  \node[hn] (n26) at (8.950,-1.800) {26};
+  \node[hn] (n14) at (8.950,-1.200) {14};
+  \draw (n14) -- (n26);
+  \node[hn] (n30) at (9.510,-1.200) {30};
+  \node[hn] (n6) at (9.510,-0.600) {6};
+  \draw (n6) -- (n14);
+  \draw (n6) -- (n30);
+  \node[hn] (n21) at (10.070,-1.200) {21};
+  \node[hn] (n17) at (10.070,-0.600) {17};
+  \draw (n17) -- (n21);
+  \node[hn] (n25) at (10.630,-0.600) {25};
+  \node[hn] (n2) at (10.630,0.000) {2};
+  \draw (n2) -- (n4);
+  \draw (n2) -- (n6);
+  \draw (n2) -- (n17);
+  \draw (n2) -- (n25);
+  \draw[->] (n41) -- (n7);
+  \draw[->] (n7) -- (n3);
+  \draw[->] (n3) -- (n2);
+  \node[head, anchor=east] (h) at (1.094,0.000) {$\mathit{head}[H]$};
+  \draw[->] (h) -- (n41);
+\end{tikzpicture}
+\caption{Un heap binomiale con $29$ chiavi, formato dagli alberi binomiali $B_0$, $B_2$, $B_3$ e $B_4$, uno per ogni cifra uguale a $1$ di $29 = (11101)_2$.}
+\label{fig:hb-29-chiavi}
+\end{figure}
 
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
@@ -1981,5 +2059,5 @@ Il materiale visto in questo capitolo comprende:
     \item Capitolo 19 (\emph{Binomial Heaps}) della seconda edizione del libro \citetitle{Cormen-et-al-2001} \cite{Cormen-et-al-2001}.
     \item Introduzione del capitolo 19 (\emph{Fibonacci Heaps}) e problema 19-2 (\emph{Binomial trees and binomial heaps}) della terza edizione dello stesso libro \cite{Cormen-et-al-2009}.
     \item Esercizio~\ref{es:hb-2024}: prima prova in itinere del 4 dicembre 2024.
-    \item Esercizio~\ref{es:hb-2021}: appello del 23 settembre 2021 (esercizio 4, punto (c)).
+    \item Esercizio~\ref{es:hb-2021}: appello del 23 settembre 2021.
 \end{itemize}

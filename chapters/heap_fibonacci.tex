@@ -1530,7 +1530,7 @@ I costi degli heap di Fibonacci sono ammortizzati, con il potenziale $\Phi(H) = 
     \item \ExtractMin{}: svolge il lavoro rimandato dalle altre operazioni. Il costo effettivo è $O(D(n) + t(H))$, ma dopo \Consolidate{} restano al più $D(n) + 1$ radici, quindi il costo ammortizzato è $O(D(n))$ (sezione~\ref{sec:hf-extract}). Infine $D(n) \le \lfloor \log_\phi n \rfloor = O(\lg n)$ (corollario~\ref{cor:hf-grado}).
     \item \Union{}: concatena le due liste delle radici, e $\Delta\Phi = 0$ (sezione~\ref{sec:hf-union}).
 \end{itemize}
-La colonna degli heap binomiali è spiegata nell'esercizio~\ref{es:hb-2021}.
+La colonna degli heap binomiali è spiegata nel punto (c) dell'esercizio~\ref{es:hb-2021}.
 
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
