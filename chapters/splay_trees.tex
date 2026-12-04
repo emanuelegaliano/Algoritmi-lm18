@@ -1129,6 +1129,476 @@ Ripetendo lo stesso calcolo con le sole rotazioni singole, ogni rotazione si com
 e il termine $d$ può essere $\Theta(N)$, come nella sequenza della sezione~\ref{sec:controesempio}. Nello zig-zig e nello zig-zag, invece, il $-2$ del lemma tecnico compensa le due rotazioni, e ogni passo non lascia alcuna costante additiva.
 \end{osservazione}
 
+\section{Splay tree top-down}\label{sec:splay-topdown}
+Lo Splay della sezione~\ref{sec:splay} percorre il cammino due volte. Prima scende dalla radice per cercare il nodo, poi risale fino alla radice eseguendo zig, zig-zig e zig-zag. Per questo motivo si parla di splay tree \textbf{bottom-up}: le rotazioni avvengono dal basso verso l'alto.
+
+Torniamo all'esempio di $\Insert(19)$ (figura~\ref{fig:insert-19}). La ricerca si ferma su $18$, e per portarlo alla radice lo Splay deve ripercorrere all'indietro il cammino $18, 15, 20, 25, 12$. Per risalire ci sono due possibilità:
+\begin{itemize}
+    \item \textbf{Memorizzare il cammino}: durante la discesa si salvano i nodi visitati, ad esempio in una pila, e poi li si riprende in ordine inverso.
+    \item \textbf{Puntatore al padre}: ogni nodo memorizza anche il proprio padre, e ogni rotazione deve aggiornarlo.
+\end{itemize}
+Entrambe le soluzioni funzionano, ma hanno un costo. La prima richiede memoria proporzionale alla profondità del nodo, la seconda un campo in più in ogni nodo e più puntatori da aggiornare. In entrambi i casi, inoltre, il cammino viene percorso due volte.
+
+La variante \textbf{top-down} risolve il problema ristrutturando l'albero durante la discesa stessa, in un'unica passata dalla radice verso il basso. Il costo ammortizzato dello Splay resta $O(\lg N)$, anche se l'analisi è più complessa di quella della sezione~\ref{sec:splay-analisi}.
+
+\subsection{I tre alberi $L$, $T'$ e $R$}
+Mentre si scende alla ricerca del nodo, i nodi superati vengono staccati dal cammino e spostati, insieme a uno dei loro sottoalberi, in uno di due alberi laterali. Durante lo Splay l'albero è diviso in tre parti:
+\begin{itemize}
+    \item \textbf{$L$}: i nodi già superati con chiave minore della chiave cercata, ovvero quelli da cui la ricerca è scesa a destra.
+    \item \textbf{$T'$}: l'albero in cui la ricerca deve ancora scendere. La sua radice è il nodo da cui riparte la discesa.
+    \item \textbf{$R$}: i nodi già superati con chiave maggiore della chiave cercata, ovvero quelli da cui la ricerca è scesa a sinistra.
+\end{itemize}
+Le tre parti rispettano sempre l'invariante:
+\[
+L \le T' \le R,
+\]
+dove la disuguaglianza va letta sulle chiavi: ogni chiave di $L$ è minore di ogni chiave di $T'$, che a sua volta è minore di ogni chiave di $R$. All'inizio $T'$ è tutto l'albero, mentre $L$ e $R$ sono vuoti.
+
+Un nodo che passa in $R$ diventa il figlio sinistro del \textbf{minimo} di $R$: tutte le chiavi rimaste in $T'$ sono infatti minori di quelle già in $R$. Allo stesso modo, un nodo che passa in $L$ diventa il figlio destro del \textbf{massimo} di $L$. Di conseguenza, durante lo Splay basta ricordare due nodi: il massimo di $L$ e il minimo di $R$.
+
+A ogni passo si scende di \textbf{due livelli} alla volta, se possibile, con uno zig-zig o uno zig-zag. Se manca un solo livello per arrivare al nodo cercato si esegue invece uno zig.\footnote{Come nella versione bottom-up, se la chiave non è nell'albero il nodo cercato è l'ultimo nodo visitato dalla ricerca.} Alla fine i tre alberi vengono riassemblati in un unico albero.
+
+\subsection{Le operazioni zig, zig-zig e zig-zag}\label{sec:topdown-op}
+Vediamo le operazioni nel caso in cui la ricerca prosegua a sinistra della radice $X$ di $T'$. Quando prosegue a destra i casi sono simmetrici, scambiando sinistra con destra e $L$ con $R$. Nelle figure $L$ e $R$ sono i due triangoli colorati, e i sottoalberi $A$, $B$ e $C$ seguono i nodi a cui sono attaccati.
+
+\begin{casofig}[Zig]
+Il nodo cercato è $Y$, figlio sinistro di $X$, quindi manca un solo livello. Non serve alcuna rotazione: $X$ passa in $R$ con il suo sottoalbero destro $B$, come figlio sinistro del minimo di $R$, e $T'$ diventa l'albero di radice $Y$.
+\tcblower
+\begin{widget}{splay-topdown}[case=zig]
+\begin{tikzpicture}[topdown]
+\coordinate (a-big-L) at (0.25,0);
+\draw[bigL] (a-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-0.438) {$L$};
+\coordinate (a-corner-L) at (0.725,-0.644);
+\coordinate (a-s-A) at (1.65,-1.12);
+\draw[sub] (a-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1.65,-1.46) {$A$};
+\coordinate (a-s-B) at (2.65,-0.56);
+\draw[sub] (a-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (2.65,-0.9) {$B$};
+\coordinate (a-big-R) at (4.05,0);
+\draw[bigR] (a-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (4.05,-0.438) {$R$};
+\coordinate (a-corner-R) at (3.575,-0.644);
+\node[nd] (a-n-Y) at (1.65,-0.56) {$Y$};
+\node[nd] (a-n-X) at (2.15,0) {$X$};
+\node[head] at (2.15,0.476) {$T'$};
+\draw[path] (a-n-X) -- (a-n-Y);
+\draw (a-n-Y) -- (a-s-A);
+\draw (a-n-X) -- (a-s-B);
+\draw[->, thick] (2.15,-1.772) -- (2.15,-2.482);
+\coordinate (b-big-L) at (0.25,-3.328);
+\draw[bigL] (b-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-3.766) {$L$};
+\coordinate (b-corner-L) at (0.725,-3.972);
+\coordinate (b-s-A) at (1.65,-3.888);
+\draw[sub] (b-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1.65,-4.228) {$A$};
+\coordinate (b-s-B) at (3.3,-4.924);
+\draw[subR] (b-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (3.3,-5.264) {$B$};
+\coordinate (b-big-R) at (4.05,-3.328);
+\draw[bigR] (b-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (4.05,-3.766) {$R$};
+\coordinate (b-corner-R) at (3.575,-3.972);
+\node[nd] (b-n-Y) at (1.65,-3.328) {$Y$};
+\node[head] at (1.65,-2.852) {$T'$};
+\node[ndR] (b-n-X) at (2.8,-4.364) {$X$};
+\draw (b-n-Y) -- (b-s-A);
+\draw[link] (b-corner-R) -- (b-n-X);
+\draw (b-n-X) -- (b-s-B);
+\end{tikzpicture}
+\end{widget}
+\end{casofig}
+
+\begin{casofig}[Zig-zig]
+La ricerca scende due volte a sinistra, da $X$ a $Y$ e da $Y$ a $Z$. Prima si ruota $Y$ con $X$, come nel primo passo dello zig-zig bottom-up. Poi $Y$ passa in $R$ con il suo nuovo sottoalbero destro, che contiene $X$, $B$ e $C$, e $T'$ diventa l'albero di radice $Z$.
+\tcblower
+\begin{widget}{splay-topdown}[case=zigzig]
+\begin{tikzpicture}[topdown]
+\coordinate (a-big-L) at (0.25,0);
+\draw[bigL] (a-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-0.438) {$L$};
+\coordinate (a-corner-L) at (0.725,-0.644);
+\coordinate (a-s-A) at (1.65,-1.68);
+\draw[sub] (a-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1.65,-2.02) {$A$};
+\coordinate (a-s-B) at (2.65,-1.12);
+\draw[sub] (a-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (2.65,-1.46) {$B$};
+\coordinate (a-s-C) at (3.65,-0.56);
+\draw[sub] (a-s-C) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (3.65,-0.9) {$C$};
+\coordinate (a-big-R) at (5.05,0);
+\draw[bigR] (a-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (5.05,-0.438) {$R$};
+\coordinate (a-corner-R) at (4.575,-0.644);
+\node[nd] (a-n-Z) at (1.65,-1.12) {$Z$};
+\node[nd] (a-n-Y) at (2.15,-0.56) {$Y$};
+\node[nd] (a-n-X) at (3.15,0) {$X$};
+\node[head] at (2.65,0.476) {$T'$};
+\draw[path] (a-n-Y) -- (a-n-Z);
+\draw (a-n-Z) -- (a-s-A);
+\draw[path] (a-n-X) -- (a-n-Y);
+\draw (a-n-Y) -- (a-s-B);
+\draw (a-n-X) -- (a-s-C);
+\draw[->, thick] (2.65,-2.332) -- (2.65,-3.042);
+\coordinate (b-big-L) at (0.25,-3.888);
+\draw[bigL] (b-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-4.326) {$L$};
+\coordinate (b-corner-L) at (0.725,-4.532);
+\coordinate (b-s-A) at (1.65,-4.448);
+\draw[sub] (b-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1.65,-4.788) {$A$};
+\coordinate (b-s-B) at (3.3,-6.044);
+\draw[subR] (b-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (3.3,-6.384) {$B$};
+\coordinate (b-s-C) at (4.3,-6.044);
+\draw[subR] (b-s-C) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (4.3,-6.384) {$C$};
+\coordinate (b-big-R) at (5.05,-3.888);
+\draw[bigR] (b-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (5.05,-4.326) {$R$};
+\coordinate (b-corner-R) at (4.575,-4.532);
+\node[nd] (b-n-Z) at (1.65,-3.888) {$Z$};
+\node[head] at (1.65,-3.412) {$T'$};
+\node[ndR] (b-n-Y) at (2.8,-4.924) {$Y$};
+\node[ndR] (b-n-X) at (3.8,-5.484) {$X$};
+\draw (b-n-Z) -- (b-s-A);
+\draw[link] (b-corner-R) -- (b-n-Y);
+\draw (b-n-X) -- (b-s-B);
+\draw (b-n-Y) -- (b-n-X);
+\draw (b-n-X) -- (b-s-C);
+\end{tikzpicture}
+\end{widget}
+\end{casofig}
+
+\begin{casofig}[Zig-zag]
+La ricerca scende a sinistra da $X$ a $Y$, e poi a destra da $Y$ a $Z$. Anche qui non serve alcuna rotazione: $X$ passa in $R$ con il sottoalbero $C$, $Y$ passa in $L$ con il sottoalbero $A$, e $T'$ diventa l'albero di radice $Z$.
+\tcblower
+\begin{widget}{splay-topdown}[case=zigzag]
+\begin{tikzpicture}[topdown]
+\coordinate (a-big-L) at (0.25,0);
+\draw[bigL] (a-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-0.438) {$L$};
+\coordinate (a-corner-L) at (0.725,-0.644);
+\coordinate (a-s-A) at (1.65,-1.12);
+\draw[sub] (a-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1.65,-1.46) {$A$};
+\coordinate (a-s-B) at (2.65,-1.68);
+\draw[sub] (a-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (2.65,-2.02) {$B$};
+\coordinate (a-s-C) at (3.65,-0.56);
+\draw[sub] (a-s-C) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (3.65,-0.9) {$C$};
+\coordinate (a-big-R) at (5.05,0);
+\draw[bigR] (a-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (5.05,-0.438) {$R$};
+\coordinate (a-corner-R) at (4.575,-0.644);
+\node[nd] (a-n-Y) at (2.15,-0.56) {$Y$};
+\node[nd] (a-n-Z) at (2.65,-1.12) {$Z$};
+\node[nd] (a-n-X) at (3.15,0) {$X$};
+\node[head] at (2.65,0.476) {$T'$};
+\draw (a-n-Y) -- (a-s-A);
+\draw[path] (a-n-X) -- (a-n-Y);
+\draw[path] (a-n-Y) -- (a-n-Z);
+\draw (a-n-Z) -- (a-s-B);
+\draw (a-n-X) -- (a-s-C);
+\draw[->, thick] (2.65,-2.332) -- (2.65,-3.042);
+\coordinate (b-big-L) at (0.25,-3.888);
+\draw[bigL] (b-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-4.326) {$L$};
+\coordinate (b-corner-L) at (0.725,-4.532);
+\coordinate (b-s-A) at (1,-5.484);
+\draw[subL] (b-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1,-5.824) {$A$};
+\coordinate (b-s-B) at (2.65,-4.448);
+\draw[sub] (b-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (2.65,-4.788) {$B$};
+\coordinate (b-s-C) at (4.3,-5.484);
+\draw[subR] (b-s-C) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (4.3,-5.824) {$C$};
+\coordinate (b-big-R) at (5.05,-3.888);
+\draw[bigR] (b-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (5.05,-4.326) {$R$};
+\coordinate (b-corner-R) at (4.575,-4.532);
+\node[ndL] (b-n-Y) at (1.5,-4.924) {$Y$};
+\node[nd] (b-n-Z) at (2.65,-3.888) {$Z$};
+\node[head] at (2.65,-3.412) {$T'$};
+\node[ndR] (b-n-X) at (3.8,-4.924) {$X$};
+\draw (b-n-Y) -- (b-s-A);
+\draw[link] (b-corner-L) -- (b-n-Y);
+\draw (b-n-Z) -- (b-s-B);
+\draw[link] (b-corner-R) -- (b-n-X);
+\draw (b-n-X) -- (b-s-C);
+\end{tikzpicture}
+\end{widget}
+\end{casofig}
+
+\begin{casofig}[Zig-zag semplificato]
+Si esegue solo la prima metà dello zig-zag: $X$ passa in $R$ con il sottoalbero $C$, e $T'$ riparte da $Y$. Il passo successivo parte da $Y$ e scende di nuovo di uno o due livelli. In pratica lo zig-zag semplificato coincide con uno zig: il caso in cui il cammino cambia direzione non richiede codice a parte.
+\tcblower
+\begin{widget}{splay-topdown}[case=zigzag-simple]
+\begin{tikzpicture}[topdown]
+\coordinate (a-big-L) at (0.25,0);
+\draw[bigL] (a-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-0.438) {$L$};
+\coordinate (a-corner-L) at (0.725,-0.644);
+\coordinate (a-s-A) at (1.65,-1.12);
+\draw[sub] (a-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1.65,-1.46) {$A$};
+\coordinate (a-s-B) at (2.65,-1.68);
+\draw[sub] (a-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (2.65,-2.02) {$B$};
+\coordinate (a-s-C) at (3.65,-0.56);
+\draw[sub] (a-s-C) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (3.65,-0.9) {$C$};
+\coordinate (a-big-R) at (5.05,0);
+\draw[bigR] (a-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (5.05,-0.438) {$R$};
+\coordinate (a-corner-R) at (4.575,-0.644);
+\node[nd] (a-n-Y) at (2.15,-0.56) {$Y$};
+\node[nd] (a-n-Z) at (2.65,-1.12) {$Z$};
+\node[nd] (a-n-X) at (3.15,0) {$X$};
+\node[head] at (2.65,0.476) {$T'$};
+\draw (a-n-Y) -- (a-s-A);
+\draw[path] (a-n-X) -- (a-n-Y);
+\draw[path] (a-n-Y) -- (a-n-Z);
+\draw (a-n-Z) -- (a-s-B);
+\draw (a-n-X) -- (a-s-C);
+\draw[->, thick] (2.65,-2.332) -- (2.65,-3.042);
+\coordinate (b-big-L) at (0.25,-3.888);
+\draw[bigL] (b-big-L) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.25,-4.326) {$L$};
+\coordinate (b-corner-L) at (0.725,-4.532);
+\coordinate (b-s-A) at (1.65,-4.448);
+\draw[sub] (b-s-A) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (1.65,-4.788) {$A$};
+\coordinate (b-s-B) at (2.65,-5.008);
+\draw[sub] (b-s-B) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (2.65,-5.348) {$B$};
+\coordinate (b-s-C) at (4.3,-5.484);
+\draw[subR] (b-s-C) -- ++(-0.21,-0.532) -- ++(0.42,0) -- cycle;
+\node[subt] at (4.3,-5.824) {$C$};
+\coordinate (b-big-R) at (5.05,-3.888);
+\draw[bigR] (b-big-R) -- ++(-0.475,-0.644) -- ++(0.95,0) -- cycle;
+\node[bigt, text=ObsColor] at (5.05,-4.326) {$R$};
+\coordinate (b-corner-R) at (4.575,-4.532);
+\node[nd] (b-n-Y) at (2.15,-3.888) {$Y$};
+\node[nd] (b-n-Z) at (2.65,-4.448) {$Z$};
+\node[head] at (2.15,-3.412) {$T'$};
+\node[ndR] (b-n-X) at (3.8,-4.924) {$X$};
+\draw (b-n-Y) -- (b-s-A);
+\draw (b-n-Y) -- (b-n-Z);
+\draw (b-n-Z) -- (b-s-B);
+\draw[link] (b-corner-R) -- (b-n-X);
+\draw (b-n-X) -- (b-s-C);
+\end{tikzpicture}
+\end{widget}
+\end{casofig}
+
+Nello zig e nello zig-zag i nodi superati vengono semplicemente staccati da $T'$ e agganciati a $L$ o a $R$. L'unica rotazione è quella dello zig-zig, e non è un dettaglio. Senza di essa, scendendo lungo una catena, i nodi finirebbero in $R$ (o in $L$) di nuovo in catena, come accadeva con le rotazioni singole della sezione~\ref{sec:rotate-to-root}.
+
+\subsection{Il riassemblaggio}
+Quando la radice di $T'$ è il nodo cercato $X$, la discesa è finita e i tre alberi vanno riassemblati (figura~\ref{fig:td-assembly}). Siano $A$ e $B$ i sottoalberi sinistro e destro di $X$:
+\begin{enumerate}
+    \item $A$ diventa il figlio destro del massimo di $L$. Le chiavi di $A$ sono infatti maggiori di tutte quelle di $L$ e minori di $X$.
+    \item $B$ diventa il figlio sinistro del minimo di $R$, per lo stesso motivo.
+    \item $L$ e $R$ diventano i sottoalberi sinistro e destro di $X$, che è la nuova radice.
+\end{enumerate}
+Se $L$ è vuoto, $A$ resta semplicemente il figlio sinistro di $X$, e allo stesso modo $B$ se $R$ è vuoto.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{splay-topdown}[case=assembly]
+\begin{tikzpicture}[topdown]
+\coordinate (a-big-L) at (0.275,0);
+\draw[bigL] (a-big-L) -- ++(-0.522,-0.69) -- ++(1.045,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.275,-0.469) {$L$};
+\coordinate (a-corner-L) at (0.797,-0.69);
+\coordinate (a-s-A) at (1.815,-0.6);
+\draw[sub] (a-s-A) -- ++(-0.231,-0.57) -- ++(0.462,0) -- cycle;
+\node[subt] at (1.815,-0.965) {$A$};
+\coordinate (a-s-B) at (2.915,-0.6);
+\draw[sub] (a-s-B) -- ++(-0.231,-0.57) -- ++(0.462,0) -- cycle;
+\node[subt] at (2.915,-0.965) {$B$};
+\coordinate (a-big-R) at (4.455,0);
+\draw[bigR] (a-big-R) -- ++(-0.522,-0.69) -- ++(1.045,0) -- cycle;
+\node[bigt, text=ObsColor] at (4.455,-0.469) {$R$};
+\coordinate (a-corner-R) at (3.933,-0.69);
+\node[nd] (a-n-X) at (2.365,0) {$X$};
+\node[head] at (2.365,0.51) {$T'$};
+\draw (a-n-X) -- (a-s-A);
+\draw (a-n-X) -- (a-s-B);
+\draw[->, thick] (5.43,-0.9) -- node[above, font=\scriptsize] {riassemblaggio} (6.43,-0.9);
+\coordinate (b-big-L) at (7.605,-0.6);
+\draw[bigL] (b-big-L) -- ++(-0.522,-0.69) -- ++(1.045,0) -- cycle;
+\node[bigt, text=LemmaColor] at (7.605,-1.069) {$L$};
+\coordinate (b-corner-L) at (8.127,-1.29);
+\coordinate (b-s-A) at (8.43,-1.71);
+\draw[subL] (b-s-A) -- ++(-0.231,-0.57) -- ++(0.462,0) -- cycle;
+\node[subt] at (8.43,-2.075) {$A$};
+\coordinate (b-s-B) at (9.53,-1.71);
+\draw[subR] (b-s-B) -- ++(-0.231,-0.57) -- ++(0.462,0) -- cycle;
+\node[subt] at (9.53,-2.075) {$B$};
+\coordinate (b-big-R) at (10.355,-0.6);
+\draw[bigR] (b-big-R) -- ++(-0.522,-0.69) -- ++(1.045,0) -- cycle;
+\node[bigt, text=ObsColor] at (10.355,-1.069) {$R$};
+\coordinate (b-corner-R) at (9.832,-1.29);
+\node[nd] (b-n-X) at (8.98,0) {$X$};
+\draw (b-n-X) -- (b-big-L);
+\draw[link] (b-corner-L) -- (b-s-A);
+\draw[link] (b-corner-R) -- (b-s-B);
+\draw (b-n-X) -- (b-big-R);
+\end{tikzpicture}
+\end{widget}
+\caption{Il riassemblaggio finale. A sinistra i tre alberi alla fine della discesa, con il nodo cercato $X$ alla radice di $T'$. A destra l'albero finale: $A$ è appeso al massimo di $L$, $B$ al minimo di $R$, e $L$ e $R$ sono i sottoalberi di $X$.}
+\label{fig:td-assembly}
+\end{figure}
+
+\paragraph{Esempio.}
+Torniamo all'albero dell'esempio di $\Insert(19)$ ed eseguiamo $\Splay(19)$ nella versione top-down (figura~\ref{fig:td-esempio}). La ricerca percorre il cammino $12, 25, 20, 15, 18$ e si ferma su $18$, perché $19$ non è nell'albero. I passi sono tre:
+\begin{enumerate}
+    \item $19 > 12$ e $19 < 25$: il cammino cambia direzione, quindi zig-zag. Nella versione semplificata $12$ passa in $L$ con il sottoalbero sinistro $5$, e $T'$ riparte da $25$ (b).
+    \item $19 < 25$ e $19 < 20$: zig-zig. Si ruota $20$ con $25$, poi $20$ passa in $R$ con il suo sottoalbero destro, che ora contiene $25$, $24$ e $30$ (c).
+    \item Da $15$ manca un solo livello per arrivare a $18$: zig. $15$ passa in $L$ con il sottoalbero sinistro $13$, come figlio destro del massimo di $L$, ovvero $12$ (d).
+\end{enumerate}
+Nel riassemblaggio il sottoalbero sinistro di $18$, ovvero $16$, diventa il figlio destro di $15$, il massimo di $L$, mentre il sottoalbero destro è vuoto. Infine $L$ e $R$ diventano i sottoalberi di $18$ (e).
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{splay-topdown}[tree={12,5,25,20,30,15,24,13,18,16}, key=19]
+\begin{tikzpicture}[topdown]
+\node[empty] at (0.284,-0.112) {vuoto};
+\node[head, text=LemmaColor] at (0.284,0.476) {$L$};
+\node[nd] (e0-n-5) at (1.46,-0.56) {5};
+\node[nd] (e0-n-12) at (1.88,0) {12};
+\node[nd] (e0-n-13) at (2.3,-2.24) {13};
+\node[nd] (e0-n-15) at (2.72,-1.68) {15};
+\node[nd] (e0-n-16) at (3.14,-2.8) {16};
+\node[hl] (e0-n-18) at (3.56,-2.24) {18};
+\node[nd] (e0-n-20) at (3.98,-1.12) {20};
+\node[nd] (e0-n-24) at (4.4,-1.68) {24};
+\node[nd] (e0-n-25) at (4.82,-0.56) {25};
+\node[nd] (e0-n-30) at (5.24,-1.12) {30};
+\node[head] at (3.35,0.476) {$T'$};
+\node[empty] at (6.416,-0.112) {vuoto};
+\node[head, text=ObsColor] at (6.416,0.476) {$R$};
+\draw (e0-n-12) -- (e0-n-5);
+\draw (e0-n-15) -- (e0-n-13);
+\draw[path] (e0-n-20) -- (e0-n-15);
+\draw (e0-n-18) -- (e0-n-16);
+\draw[path] (e0-n-15) -- (e0-n-18);
+\draw[path] (e0-n-25) -- (e0-n-20);
+\draw (e0-n-20) -- (e0-n-24);
+\draw[path] (e0-n-12) -- (e0-n-25);
+\draw (e0-n-25) -- (e0-n-30);
+\node[lab] at (3.35,-3.42) {(a)};
+\node[ndL] (e1-n-5) at (8.094,-0.56) {5};
+\node[ndL] (e1-n-12) at (8.514,0) {12};
+\node[head, text=LemmaColor] at (8.304,0.476) {$L$};
+\node[nd] (e1-n-13) at (9.48,-1.68) {13};
+\node[nd] (e1-n-15) at (9.9,-1.12) {15};
+\node[nd] (e1-n-16) at (10.32,-2.24) {16};
+\node[hl] (e1-n-18) at (10.74,-1.68) {18};
+\node[nd] (e1-n-20) at (11.16,-0.56) {20};
+\node[nd] (e1-n-24) at (11.58,-1.12) {24};
+\node[nd] (e1-n-25) at (12,0) {25};
+\node[nd] (e1-n-30) at (12.42,-0.56) {30};
+\node[head] at (10.95,0.476) {$T'$};
+\node[empty] at (13.596,-0.112) {vuoto};
+\node[head, text=ObsColor] at (13.596,0.476) {$R$};
+\draw (e1-n-12) -- (e1-n-5);
+\draw (e1-n-15) -- (e1-n-13);
+\draw (e1-n-20) -- (e1-n-15);
+\draw (e1-n-18) -- (e1-n-16);
+\draw (e1-n-15) -- (e1-n-18);
+\draw (e1-n-25) -- (e1-n-20);
+\draw (e1-n-20) -- (e1-n-24);
+\draw (e1-n-25) -- (e1-n-30);
+\node[lab] at (10.95,-3.42) {(b)};
+\node[ndL] (e2-n-5) at (0.914,-5.16) {5};
+\node[ndL] (e2-n-12) at (1.334,-4.6) {12};
+\node[head, text=LemmaColor] at (1.124,-4.124) {$L$};
+\node[nd] (e2-n-13) at (2.3,-5.16) {13};
+\node[nd] (e2-n-15) at (2.72,-4.6) {15};
+\node[nd] (e2-n-16) at (3.14,-5.72) {16};
+\node[hl] (e2-n-18) at (3.56,-5.16) {18};
+\node[head] at (2.93,-4.124) {$T'$};
+\node[ndR] (e2-n-20) at (4.526,-4.6) {20};
+\node[ndR] (e2-n-24) at (4.946,-5.72) {24};
+\node[ndR] (e2-n-25) at (5.366,-5.16) {25};
+\node[ndR] (e2-n-30) at (5.786,-5.72) {30};
+\node[head, text=ObsColor] at (5.156,-4.124) {$R$};
+\draw (e2-n-12) -- (e2-n-5);
+\draw (e2-n-15) -- (e2-n-13);
+\draw (e2-n-18) -- (e2-n-16);
+\draw (e2-n-15) -- (e2-n-18);
+\draw (e2-n-25) -- (e2-n-24);
+\draw (e2-n-20) -- (e2-n-25);
+\draw (e2-n-25) -- (e2-n-30);
+\node[lab] at (3.35,-6.34) {(c)};
+\node[ndL] (e3-n-5) at (8.514,-5.16) {5};
+\node[ndL] (e3-n-12) at (8.934,-4.6) {12};
+\node[ndL] (e3-n-13) at (9.354,-5.72) {13};
+\node[ndL] (e3-n-15) at (9.774,-5.16) {15};
+\node[head, text=LemmaColor] at (9.144,-4.124) {$L$};
+\node[nd] (e3-n-16) at (10.74,-5.16) {16};
+\node[hl] (e3-n-18) at (11.16,-4.6) {18};
+\node[head] at (10.95,-4.124) {$T'$};
+\node[ndR] (e3-n-20) at (12.126,-4.6) {20};
+\node[ndR] (e3-n-24) at (12.546,-5.72) {24};
+\node[ndR] (e3-n-25) at (12.966,-5.16) {25};
+\node[ndR] (e3-n-30) at (13.386,-5.72) {30};
+\node[head, text=ObsColor] at (12.756,-4.124) {$R$};
+\draw (e3-n-12) -- (e3-n-5);
+\draw (e3-n-15) -- (e3-n-13);
+\draw (e3-n-12) -- (e3-n-15);
+\draw (e3-n-18) -- (e3-n-16);
+\draw (e3-n-25) -- (e3-n-24);
+\draw (e3-n-20) -- (e3-n-25);
+\draw (e3-n-25) -- (e3-n-30);
+\node[lab] at (10.95,-6.34) {(d)};
+\node[ndL] (e4-n-5) at (5.26,-9.72) {5};
+\node[ndL] (e4-n-12) at (5.68,-9.16) {12};
+\node[ndL] (e4-n-13) at (6.1,-10.28) {13};
+\node[ndL] (e4-n-15) at (6.52,-9.72) {15};
+\node[nd] (e4-n-16) at (6.94,-10.28) {16};
+\node[hl] (e4-n-18) at (7.36,-8.6) {18};
+\node[ndR] (e4-n-20) at (7.78,-9.16) {20};
+\node[ndR] (e4-n-24) at (8.2,-10.28) {24};
+\node[ndR] (e4-n-25) at (8.62,-9.72) {25};
+\node[ndR] (e4-n-30) at (9.04,-10.28) {30};
+\draw (e4-n-12) -- (e4-n-5);
+\draw (e4-n-18) -- (e4-n-12);
+\draw (e4-n-15) -- (e4-n-13);
+\draw (e4-n-12) -- (e4-n-15);
+\draw (e4-n-15) -- (e4-n-16);
+\draw (e4-n-18) -- (e4-n-20);
+\draw (e4-n-25) -- (e4-n-24);
+\draw (e4-n-20) -- (e4-n-25);
+\draw (e4-n-25) -- (e4-n-30);
+\node[lab] at (7.15,-10.9) {(e)};
+\end{tikzpicture}
+\end{widget}
+\caption{$\Splay(19)$ top-down sull'albero di figura~\ref{fig:insert-19}(a). In verde i nodi passati in $L$, in ocra quelli passati in $R$, e in evidenza il nodo $18$, in cui si ferma la ricerca. All'inizio (a) $L$ e $R$ sono vuoti e $T'$ è tutto l'albero, con il cammino della ricerca in evidenza. Seguono lo zig-zag semplificato (b), lo zig-zig (c), lo zig (d) e il riassemblaggio (e).}
+\label{fig:td-esempio}
+\end{figure}
+
+Anche lo Splay bottom-up porta $18$ alla radice (figura~\ref{fig:insert-19}(b)), ma il sottoalbero destro è diverso: $25$ con figli $20$ e $30$, invece di $20$ con figlio destro $25$. In generale le due varianti producono alberi diversi, anche quando portano alla radice lo stesso nodo.
+
+\subsection{Vantaggi e svantaggi}
+Rispetto alla versione bottom-up, lo Splay top-down ha due vantaggi:
+\begin{itemize}
+    \item \textbf{Una sola passata}: il cammino si percorre una volta, dalla radice verso il basso, e non si deve mai risalire.
+    \item \textbf{Memoria aggiuntiva costante}: non servono né il puntatore al padre né una pila con il cammino. Oltre ai tre alberi basta ricordare il massimo di $L$ e il minimo di $R$.
+\end{itemize}
+Per questo motivo, in pratica, la versione top-down è di solito più efficiente. Tuttavia ha anche due svantaggi:
+\begin{itemize}
+    \item \textbf{Analisi più complessa}: i nodi non salgono più verso la radice uno alla volta, ma vengono distribuiti tra tre alberi, e la dimostrazione del costo ammortizzato $O(\lg N)$ è meno diretta di quella della sezione~\ref{sec:splay-analisi}.
+    \item \textbf{Alberi diversi}: a parità di operazioni, l'albero ottenuto è in generale diverso da quello della versione bottom-up, come abbiamo visto nell'esempio. Quando si esegue a mano una sequenza di operazioni bisogna quindi sapere quale delle due varianti viene richiesta.
+\end{itemize}
+
 \section{Esercizi}\label{sec:splay-esercizi}
 Gli esercizi sugli splay tree chiedono di solito di descrivere le tre operazioni elementari, e poi di eseguire una sequenza di operazioni su un albero dato, mostrando come cambia l'albero a ogni passo.
 

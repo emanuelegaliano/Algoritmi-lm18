@@ -41,6 +41,23 @@
   path/.style={very thick, FigColor},
   lab/.style={font=\small}}}
 
+% stili per le figure dello Splay top-down: i nodi passati in L e in R hanno un colore ciascuno, i sottoalberi
+% generici (sub) e i due alberi laterali L e R (bigL, bigR) sono triangoli, e gli archi tratteggiati (link)
+% collegano L e R ai nodi appena agganciati
+\tikzset{topdown/.style={splaytree,
+  ndL/.style={nd, draw=LemmaColor, fill=LemmaColor!15},
+  ndR/.style={nd, draw=ObsColor, fill=ObsColor!15},
+  sub/.style={draw=Accent, fill=Accent!5},
+  subL/.style={draw=LemmaColor, fill=Accent!5},
+  subR/.style={draw=ObsColor, fill=Accent!5},
+  bigL/.style={draw=LemmaColor, fill=LemmaColor!9, thick},
+  bigR/.style={draw=ObsColor, fill=ObsColor!9, thick},
+  subt/.style={font=\scriptsize, inner sep=0pt},
+  bigt/.style={font=\small, inner sep=0pt},
+  head/.style={font=\small},
+  empty/.style={font=\scriptsize, text=TextGray},
+  link/.style={densely dashed}}}
+
 % stili comuni per le figure dei B-tree: un nodo è un rettangolo diviso in tante parti quante sono le chiavi,
 % da usare con rectangle split parts=<numero di chiavi> e \nodepart{two}, \nodepart{three}, ...
 % lo sfondo si dà con rectangle split part fill e non con fill: con il driver dvisvgm della versione web

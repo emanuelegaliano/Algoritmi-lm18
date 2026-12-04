@@ -1,0 +1,34 @@
+/* i tre alberi dello Splay top-down: L ha il colore dei lemmi, R quello delle osservazioni, T′ quello di sempre */
+.w-topdown .fv-node.c-L .fv-circle { fill: color-mix(in oklab, var(--lemma) 18%, var(--surface)); stroke: var(--lemma); }
+.w-topdown .fv-node.c-R .fv-circle { fill: color-mix(in oklab, var(--obs) 16%, var(--surface)); stroke: var(--obs); }
+.w-topdown .fv-node.fv-hl .fv-circle { fill: color-mix(in oklab, var(--fig) 28%, var(--surface)); stroke: var(--fig); stroke-width: 2.4; }
+.w-topdown .td-var .fv-label { font-style: italic; font-size: 15px; }
+
+/* i sottoalberi A, B, C e i due alberi laterali disegnati come triangoli */
+.w-topdown .fv-shape.td-sub { fill: color-mix(in oklab, var(--accent) 5%, var(--surface)); stroke: var(--accent); stroke-width: 1.3; stroke-linejoin: round; }
+.w-topdown .fv-shape.td-sub.c-L { stroke: var(--lemma); }
+.w-topdown .fv-shape.td-sub.c-R { stroke: var(--obs); }
+.w-topdown .fv-shape.td-big { stroke-width: 1.8; stroke-linejoin: round; }
+.w-topdown .fv-shape.td-big.c-L { fill: color-mix(in oklab, var(--lemma) 9%, var(--surface)); stroke: var(--lemma); }
+.w-topdown .fv-shape.td-big.c-R { fill: color-mix(in oklab, var(--obs) 9%, var(--surface)); stroke: var(--obs); }
+.w-topdown .fv-text.td-sub-t { font-style: italic; font-size: 14px; fill: var(--ink); stroke: none; }
+.w-topdown .fv-text.td-big-t { font-style: italic; font-size: 16px; font-weight: 600; stroke: none; }
+
+/* le intestazioni L, T′, R sopra i tre alberi */
+.w-topdown .fv-text.td-head { font-style: italic; font-size: 17px; font-weight: 600; fill: var(--ink); }
+.w-topdown .fv-text.c-L { fill: var(--lemma); }
+.w-topdown .fv-text.c-R { fill: var(--obs); }
+.w-topdown .fv-text.td-empty { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.03em; }
+
+/* il cammino della ricerca, la rotazione dello zig-zig e gli archi verso L e R */
+.w-topdown .fv-edge.e-path { stroke: var(--fig); stroke-width: 3.2; stroke-linecap: round; }
+.w-topdown .fv-edge.e-rot { stroke: var(--hot); stroke-width: 3; stroke-dasharray: 5 4; }
+.w-topdown .fv-edge.e-link { stroke-dasharray: 4 3; }
+
+.w-topdown .key-in {
+  width: 5.2rem; border: 0; border-right: 1px solid var(--rule); background: transparent; color: var(--ink);
+  font: inherit; font-family: var(--font-mono); font-size: 0.88rem; padding: 0.35rem 0.6rem;
+}
+.w-topdown .key-in:focus { outline: 2px solid var(--accent-soft); outline-offset: -2px; }
+.w-topdown .sc { font-variant: small-caps; letter-spacing: 0.03em; }
+.w-topdown .hint { font-size: 0.8rem; margin-top: 0.3rem; }
