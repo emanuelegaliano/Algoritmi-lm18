@@ -1399,7 +1399,7 @@ Si esegue solo la prima metà dello zig-zag: $X$ passa in $R$ con il sottoalbero
 
 Nello zig e nello zig-zag i nodi superati vengono semplicemente staccati da $T'$ e agganciati a $L$ o a $R$. L'unica rotazione è quella dello zig-zig, e non è un dettaglio. Senza di essa, scendendo lungo una catena, i nodi finirebbero in $R$ (o in $L$) di nuovo in catena, come accadeva con le rotazioni singole della sezione~\ref{sec:rotate-to-root}.
 
-\subsection{Il riassemblaggio}
+\subsection{Il riassemblaggio}\label{sec:topdown-assembly}
 Quando la radice di $T'$ è il nodo cercato $X$, la discesa è finita e i tre alberi vanno riassemblati (figura~\ref{fig:td-assembly}). Siano $A$ e $B$ i sottoalberi sinistro e destro di $X$:
 \begin{enumerate}
     \item $A$ diventa il figlio destro del massimo di $L$. Le chiavi di $A$ sono infatti maggiori di tutte quelle di $L$ e minori di $X$.
@@ -3239,6 +3239,187 @@ Nell'esercizio~\ref{es:splay-completo} la stessa ricerca partiva da profondità 
 \label{fig:es-splay23-search27}
 \end{figure}
 
+\begin{esercizio}[Bottom-up e top-down sull'albero con $9$ chiavi]\label{es:splay-2025}
+\begin{itemize}
+    \item[(a)] Si descrivano le operazioni di zig-zag, zig-zig e zig in uno splay tree di tipo bottom-up.
+    \item[(b)] Si eseguano nell'ordine dato le seguenti operazioni su uno splay tree la cui configurazione iniziale è quella di un albero binario completo contenente le $9$ chiavi $\{4i + 1 : 1 \le i \le 9\}$:
+    \begin{itemize}
+        \item $\Search(5)$, $\Search(13)$, $\Search(29)$.
+        \item $\Insert(22)$.
+        \item $\Delete(17)$.
+        \item $\Search(37)$.
+    \end{itemize}
+    \item[(c)] Si descrivano le operazioni di zig-zag, zig-zig e zig, nonché l'operazione di assemblaggio finale, in uno splay tree di tipo top-down.
+\end{itemize}
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+
+\paragraph{Zig, zig-zag e zig-zig.}
+Le tre operazioni sono quelle della sezione~\ref{sec:zig}, riassunte nella soluzione dell'esercizio~\ref{es:splay-completo}.
+
+\paragraph{L'albero di partenza.}
+L'albero si costruisce come nell'esercizio~\ref{es:splay-completo}: la forma è quella dell'albero completo con $9$ nodi, e al nodo in posizione $i$ della visita simmetrica si assegna la chiave $4i + 1$. La radice è il nodo in posizione $6$, quindi contiene $25$:
+\begin{center}
+\begin{tikzpicture}[>=Stealth, splaytree]
+\node[nd] (s5) at (0.00,-1.86) {5};
+\node[nd] (s9) at (0.40,-1.24) {9};
+\node[nd] (s13) at (0.80,-1.86) {13};
+\node[nd] (s17) at (1.20,-0.62) {17};
+\node[nd] (s21) at (1.60,-1.24) {21};
+\node[nd] (s25) at (2.00,0.00) {25};
+\node[nd] (s29) at (2.40,-1.24) {29};
+\node[nd] (s33) at (2.80,-0.62) {33};
+\node[nd] (s37) at (3.20,-1.24) {37};
+\draw (s25) -- (s17);
+\draw (s17) -- (s9);
+\draw (s9) -- (s5);
+\draw (s9) -- (s13);
+\draw (s17) -- (s21);
+\draw (s25) -- (s33);
+\draw (s33) -- (s29);
+\draw (s33) -- (s37);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Le operazioni.}
+Le chiavi sono diverse da quelle dell'esercizio~\ref{es:splay-2023}, ma la sequenza è la stessa. Lì la chiave in posizione $i$ è $3i$, qui è $4i + 1$, e le operazioni coinvolgono le chiavi nelle stesse posizioni:
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \Search{} & \Search{} & \Search{} & \Insert{} & \Delete{} & \Search{} \\
+\midrule
+Esercizio~\ref{es:splay-2023} & $3$ & $9$ & $21$ & $16$ & $12$ & $27$ \\
+Questo esercizio & $5$ & $13$ & $29$ & $22$ & $17$ & $37$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Anche la chiave inserita occupa la stessa posizione: $16$ cade tra $15$ e $18$, ovvero tra le chiavi in posizione $5$ e $6$, e $22$ cade tra $21$ e $25$.
+
+Le operazioni di uno splay tree confrontano soltanto le chiavi tra loro, e la corrispondenza tra le due sequenze conserva l'ordine. Ogni Splay esegue quindi le stesse rotazioni dell'esercizio~\ref{es:splay-2023}, e ogni albero si ottiene da quello corrispondente sostituendo $3i$ con $4i + 1$ e $16$ con $22$. Ad esempio, $\Search(5)$ esegue uno zig-zig e uno zig, come $\Search(3)$, e $\Delete(17)$ lascia alla radice $13$, come $\Delete(12)$ lasciava $9$. La figura~\ref{fig:es-splay25} riporta l'albero dopo ciascuna operazione.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, splaytree]
+\node[hl] (a5) at (0.00,0.00) {5};
+\node[nd] (a9) at (0.40,-1.24) {9};
+\node[nd] (a13) at (0.80,-2.48) {13};
+\node[nd] (a17) at (1.20,-1.86) {17};
+\node[nd] (a21) at (1.60,-2.48) {21};
+\node[nd] (a25) at (2.00,-0.62) {25};
+\node[nd] (a29) at (2.40,-1.86) {29};
+\node[nd] (a33) at (2.80,-1.24) {33};
+\node[nd] (a37) at (3.20,-1.86) {37};
+\draw (a5) -- (a25);
+\draw (a25) -- (a9);
+\draw (a9) -- (a17);
+\draw (a17) -- (a13);
+\draw (a17) -- (a21);
+\draw (a25) -- (a33);
+\draw (a33) -- (a29);
+\draw (a33) -- (a37);
+\node[lab] at (1.60,-3.23) {(a) $\Search(5)$};
+\node[nd] (b5) at (4.90,-0.62) {5};
+\node[nd] (b9) at (5.30,-1.24) {9};
+\node[hl] (b13) at (5.70,0.00) {13};
+\node[nd] (b17) at (6.10,-1.24) {17};
+\node[nd] (b21) at (6.50,-1.86) {21};
+\node[nd] (b25) at (6.90,-0.62) {25};
+\node[nd] (b29) at (7.30,-1.86) {29};
+\node[nd] (b33) at (7.70,-1.24) {33};
+\node[nd] (b37) at (8.10,-1.86) {37};
+\draw (b13) -- (b5);
+\draw (b5) -- (b9);
+\draw (b13) -- (b25);
+\draw (b25) -- (b17);
+\draw (b17) -- (b21);
+\draw (b25) -- (b33);
+\draw (b33) -- (b29);
+\draw (b33) -- (b37);
+\node[lab] at (6.50,-3.23) {(b) $\Search(13)$};
+\node[nd] (c5) at (9.80,-1.24) {5};
+\node[nd] (c9) at (10.20,-1.86) {9};
+\node[nd] (c13) at (10.60,-0.62) {13};
+\node[nd] (c17) at (11.00,-1.86) {17};
+\node[nd] (c21) at (11.40,-2.48) {21};
+\node[nd] (c25) at (11.80,-1.24) {25};
+\node[hl] (c29) at (12.20,0.00) {29};
+\node[nd] (c33) at (12.60,-0.62) {33};
+\node[nd] (c37) at (13.00,-1.24) {37};
+\draw (c29) -- (c13);
+\draw (c13) -- (c5);
+\draw (c5) -- (c9);
+\draw (c13) -- (c25);
+\draw (c25) -- (c17);
+\draw (c17) -- (c21);
+\draw (c29) -- (c33);
+\draw (c33) -- (c37);
+\node[lab] at (11.40,-3.23) {(c) $\Search(29)$};
+\node[nd] (d5) at (0.00,-5.94) {5};
+\node[nd] (d9) at (0.40,-6.56) {9};
+\node[nd] (d13) at (0.80,-5.32) {13};
+\node[nd] (d17) at (1.20,-5.94) {17};
+\node[nd] (d21) at (1.60,-4.70) {21};
+\node[hl] (d22) at (2.00,-4.08) {22};
+\node[nd] (d25) at (2.40,-5.32) {25};
+\node[nd] (d29) at (2.80,-4.70) {29};
+\node[nd] (d33) at (3.20,-5.32) {33};
+\node[nd] (d37) at (3.60,-5.94) {37};
+\draw (d22) -- (d21);
+\draw (d21) -- (d13);
+\draw (d13) -- (d5);
+\draw (d5) -- (d9);
+\draw (d13) -- (d17);
+\draw (d22) -- (d29);
+\draw (d29) -- (d25);
+\draw (d29) -- (d33);
+\draw (d33) -- (d37);
+\node[lab] at (1.80,-7.31) {(d) $\Insert(22)$};
+\node[nd] (e5) at (4.90,-4.70) {5};
+\node[nd] (e9) at (5.30,-5.32) {9};
+\node[hl] (e13) at (5.70,-4.08) {13};
+\node[nd] (e21) at (6.10,-5.32) {21};
+\node[nd] (e22) at (6.50,-4.70) {22};
+\node[nd] (e25) at (6.90,-5.94) {25};
+\node[nd] (e29) at (7.30,-5.32) {29};
+\node[nd] (e33) at (7.70,-5.94) {33};
+\node[nd] (e37) at (8.10,-6.56) {37};
+\draw (e13) -- (e5);
+\draw (e5) -- (e9);
+\draw (e13) -- (e22);
+\draw (e22) -- (e21);
+\draw (e22) -- (e29);
+\draw (e29) -- (e25);
+\draw (e29) -- (e33);
+\draw (e33) -- (e37);
+\node[lab] at (6.50,-7.31) {(e) $\Delete(17)$};
+\node[nd] (f5) at (9.80,-5.94) {5};
+\node[nd] (f9) at (10.20,-6.56) {9};
+\node[nd] (f13) at (10.60,-5.32) {13};
+\node[nd] (f21) at (11.00,-5.94) {21};
+\node[nd] (f22) at (11.40,-4.70) {22};
+\node[nd] (f25) at (11.80,-6.56) {25};
+\node[nd] (f29) at (12.20,-5.94) {29};
+\node[nd] (f33) at (12.60,-5.32) {33};
+\node[hl] (f37) at (13.00,-4.08) {37};
+\draw (f37) -- (f22);
+\draw (f22) -- (f13);
+\draw (f13) -- (f5);
+\draw (f5) -- (f9);
+\draw (f13) -- (f21);
+\draw (f22) -- (f33);
+\draw (f33) -- (f29);
+\draw (f29) -- (f25);
+\node[lab] at (11.40,-7.31) {(f) $\Search(37)$};
+\end{tikzpicture}
+\caption{L'albero dopo ciascuna operazione: $\Search(5)$ (a), $\Search(13)$ (b), $\Search(29)$ (c), $\Insert(22)$ (d), $\Delete(17)$ (e) e $\Search(37)$ (f). In evidenza la radice, ovvero il nodo portato in cima dall'ultimo Splay. I passi intermedi sono quelli delle figure dell'esercizio~\ref{es:splay-2023}, con le chiavi rinominate.}
+\label{fig:es-splay25}
+\end{figure}
+
+\paragraph{Lo splay top-down.}
+I tre alberi $L$, $T'$ e $R$ (sezione~\ref{sec:splay-topdown}), le operazioni zig, zig-zig e zig-zag (sezione~\ref{sec:topdown-op}) e il riassemblaggio (sezione~\ref{sec:topdown-assembly}).
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -3246,5 +3427,6 @@ Il materiale visto in questo capitolo comprende:
     \item Esercizio~\ref{es:splay-completo}: prima prova in itinere dell'11 dicembre 2019.
     \item Esercizio~\ref{es:splay-completo-12}: appello del 27 febbraio 2025.
     \item Esercizio~\ref{es:splay-2023}: prima prova in itinere del 20 dicembre 2023.
+    \item Esercizio~\ref{es:splay-2025}: prima prova in itinere del 17 dicembre 2025.
     \item Figura~\ref{fig:zing}: fotogramma tratto da \emph{Hotel Transylvania} (Sony Pictures Animation, 2012), escluso dalla licenza di questo documento.
 \end{itemize}

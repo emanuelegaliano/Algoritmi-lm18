@@ -3653,6 +3653,401 @@ Per stimare i due logaritmi bastano le potenze di $6$ e di $3$:
 
 Ne segue $3 \le h \le 5$, ovvero $h \in \{3, 4, 5\}$.
 
+\begin{esercizio}[Cancellazioni che abbassano l'albero]\label{es:btree-2025-12}
+\begin{itemize}
+    \item[(a)] Si definisca la struttura dati dei B-tree.
+    \item[(b)] Si determini il grado minimo del B-tree $T$ seguente, quindi si illustri l'esecuzione su $T$ delle operazioni $\Delete(\mathrm{J})$, $\Delete(\mathrm{F})$, $\Delete(\mathrm{R})$, $\Delete(\mathrm{I})$, $\Insert(\mathrm{E})$ e $\Insert(\mathrm{I})$, nell'ordine dato.
+    \item[(c)] Sia $T'$ un B-tree con $N$ chiavi e grado minimo uguale a quello di $T$. Quali sono i possibili valori per l'altezza di $T'$?
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=1] (tr) at (0.00,0.00) {M};
+  \node[bn, rectangle split parts=2] (t0) at (-2.16,-1.00) {D \nodepart{two} H};
+  \node[bn, rectangle split parts=2] (t0x0) at (-3.30,-2.00) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (t0x1) at (-2.30,-2.00) {F \nodepart{two} G};
+  \node[bn, rectangle split parts=4] (t0x2) at (-1.01,-2.00) {I \nodepart{two} J \nodepart{three} K \nodepart{four} L};
+  \node[bn, rectangle split parts=3] (t1) at (2.16,-1.00) {Q \nodepart{two} T \nodepart{three} X};
+  \node[bn, rectangle split parts=2] (t1x0) at (0.61,-2.00) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=2] (t1x1) at (1.60,-2.00) {R \nodepart{two} S};
+  \node[bn, rectangle split parts=2] (t1x2) at (2.64,-2.00) {V \nodepart{two} W};
+  \node[bn, rectangle split parts=2] (t1x3) at (3.70,-2.00) {Y \nodepart{two} Z};
+  \draw (tr.south west) -- (t0.north);
+  \draw (t0.south west) -- (t0x0.north);
+  \draw (t0.one split south) -- (t0x1.north);
+  \draw (t0.south east) -- (t0x2.north);
+  \draw (tr.south east) -- (t1.north);
+  \draw (t1.south west) -- (t1x0.north);
+  \draw (t1.one split south) -- (t1x1.north);
+  \draw (t1.two split south) -- (t1x2.north);
+  \draw (t1.south east) -- (t1x3.north);
+\end{tikzpicture}
+\end{center}
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+
+\paragraph{La definizione.}
+La definizione è quella data nella soluzione dell'esercizio~\ref{es:btree-definizione}.
+
+\paragraph{Il grado minimo.}
+Come nell'esercizio~\ref{es:btree-2018}, il grado minimo si ricava con l'intervallo della sezione~\ref{par:btree-grado-forma}:
+\begin{itemize}
+    \item La foglia [I, J, K, L] contiene $4$ chiavi, quindi $4 \le 2t-1$, ovvero $t \ge \frac{5}{2}$. Poiché $t$ è intero, ne segue $t \ge 3$.
+    \item Le foglie come [B, C] contengono $2$ chiavi, quindi $t-1 \le 2$, ovvero $t \le 3$.
+\end{itemize}
+
+Ne segue $t = 3$: ogni nodo diverso dalla radice contiene da $2$ a $5$ chiavi. Come nell'esercizio~\ref{es:btree-2019}, la radice [M] si esclude dal secondo vincolo, perché alla radice basta una sola chiave.
+
+\paragraph{$\Delete(\mathrm{J})$.}
+Nella radice [M] vale J $<$ M, quindi si deve scendere nel primo figlio, [D, H], che è magro. La foglia che contiene J, [I, J, K, L], ha più chiavi del minimo, ma questo non basta: la cancellazione rinforza ogni nodo magro lungo il cammino, prima di scendere, e non guarda soltanto la foglia.
+
+Il fratello immediato di [D, H] è [Q, T, X], con $3 \ge t$ chiavi, quindi si esegue un prestito (caso 3a): M scende in fondo a [D, H], e al suo posto sale nella radice Q, il minimo del fratello. Come nell'esercizio~\ref{es:btree-2019}, i due fratelli sono nodi interni, e insieme alle chiavi si sposta un sottoalbero. Il primo figlio del fratello, [N, P], le cui chiavi stanno tra M e Q, diventa l'ultimo figlio di [D, H, M].
+
+Si scende poi in [D, H, M]. Vale H $<$ J $<$ M, quindi si scende in [I, J, K, L], che ha $4 \ge t$ chiavi e non va rinforzato, e si elimina J dalla foglia (caso 1). L'esecuzione è in figura~\ref{fig:es-btree25-DJ}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=1] (ar) at (0.00,0.00) {M};
+  \node[hl, rectangle split parts=2] (a0) at (-2.16,-1.00) {D \nodepart{two} H};
+  \node[bn, rectangle split parts=2] (a0x0) at (-3.30,-2.00) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (a0x1) at (-2.30,-2.00) {F \nodepart{two} G};
+  \node[bn, rectangle split parts=4] (a0x2) at (-1.01,-2.00) {I \nodepart{two} J \nodepart{three} K \nodepart{four} L};
+  \node[bn, rectangle split parts=3] (a1) at (2.16,-1.00) {Q \nodepart{two} T \nodepart{three} X};
+  \node[bn, rectangle split parts=2] (a1x0) at (0.61,-2.00) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=2] (a1x1) at (1.60,-2.00) {R \nodepart{two} S};
+  \node[bn, rectangle split parts=2] (a1x2) at (2.64,-2.00) {V \nodepart{two} W};
+  \node[bn, rectangle split parts=2] (a1x3) at (3.70,-2.00) {Y \nodepart{two} Z};
+  \draw[path] (ar.south west) -- (a0.north);
+  \draw (a0.south west) -- (a0x0.north);
+  \draw (a0.one split south) -- (a0x1.north);
+  \draw (a0.south east) -- (a0x2.north);
+  \draw (ar.south east) -- (a1.north);
+  \draw (a1.south west) -- (a1x0.north);
+  \draw (a1.one split south) -- (a1x1.north);
+  \draw (a1.two split south) -- (a1x2.north);
+  \draw (a1.south east) -- (a1x3.north);
+  \node[lab] at (0,-2.60) {(a)};
+  \node[hl, rectangle split parts=1] (br) at (0.00,-3.25) {Q};
+  \node[hl, rectangle split parts=3] (b0) at (-2.00,-4.25) {D \nodepart{two} H \nodepart{three} M};
+  \node[bn, rectangle split parts=2] (b0x0) at (-3.65,-5.25) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (b0x1) at (-2.65,-5.25) {F \nodepart{two} G};
+  \node[hl, rectangle split parts=3] (b0x2) at (-1.51,-5.25) {I \nodepart{two} K \nodepart{three} L};
+  \node[hl, rectangle split parts=2] (b0x3) at (-0.36,-5.25) {N \nodepart{two} P};
+  \node[hl, rectangle split parts=2] (b1) at (2.00,-4.25) {T \nodepart{two} X};
+  \node[bn, rectangle split parts=2] (b1x0) at (0.95,-5.25) {R \nodepart{two} S};
+  \node[bn, rectangle split parts=2] (b1x1) at (2.00,-5.25) {V \nodepart{two} W};
+  \node[bn, rectangle split parts=2] (b1x2) at (3.06,-5.25) {Y \nodepart{two} Z};
+  \draw[path] (br.south west) -- (b0.north);
+  \draw (b0.south west) -- (b0x0.north);
+  \draw (b0.one split south) -- (b0x1.north);
+  \draw[path] (b0.two split south) -- (b0x2.north);
+  \draw (b0.south east) -- (b0x3.north);
+  \draw (br.south east) -- (b1.north);
+  \draw (b1.south west) -- (b1x0.north);
+  \draw (b1.one split south) -- (b1x1.north);
+  \draw (b1.south east) -- (b1x2.north);
+  \node[lab] at (0,-5.85) {(b)};
+\end{tikzpicture}
+\caption{$\Delete(\mathrm{J})$. Il cammino deve scendere in [D, H], che ha $t-1 = 2$ chiavi (a). Caso 3a con il fratello destro: M scende in [D, H], Q sale nella radice e il sottoalbero [N, P] diventa l'ultimo figlio di [D, H, M]. Poi si scende in [I, J, K, L], che ha $4$ chiavi, e si elimina J (b).}
+\label{fig:es-btree25-DJ}
+\end{figure}
+
+\paragraph{$\Delete(\mathrm{F})$.}
+Nella radice [Q] vale F $<$ Q, quindi si scende in [D, H, M], che ha $3 = t$ chiavi e non va rinforzato. Qui vale D $<$ F $<$ H, e il figlio in cui scendere, [F, G], è magro.
+
+Il fratello sinistro [B, C] è anch'esso magro, mentre il fratello destro [I, K, L] ha $3 \ge t$ chiavi. Si esegue quindi un prestito (caso 3a): H scende in fondo a [F, G], e al suo posto sale I, il minimo del fratello. Questa volta i fratelli sono foglie, quindi non si sposta alcun sottoalbero. Infine si elimina F dalla foglia [F, G, H] (figura~\ref{fig:es-btree25-DF}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=1] (ar) at (0.00,0.00) {Q};
+  \node[bn, rectangle split parts=3] (a0) at (-2.00,-1.00) {D \nodepart{two} H \nodepart{three} M};
+  \node[bn, rectangle split parts=2] (a0x0) at (-3.65,-2.00) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=2] (a0x1) at (-2.65,-2.00) {F \nodepart{two} G};
+  \node[bn, rectangle split parts=3] (a0x2) at (-1.51,-2.00) {I \nodepart{two} K \nodepart{three} L};
+  \node[bn, rectangle split parts=2] (a0x3) at (-0.36,-2.00) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=2] (a1) at (2.00,-1.00) {T \nodepart{two} X};
+  \node[bn, rectangle split parts=2] (a1x0) at (0.95,-2.00) {R \nodepart{two} S};
+  \node[bn, rectangle split parts=2] (a1x1) at (2.00,-2.00) {V \nodepart{two} W};
+  \node[bn, rectangle split parts=2] (a1x2) at (3.06,-2.00) {Y \nodepart{two} Z};
+  \draw[path] (ar.south west) -- (a0.north);
+  \draw (a0.south west) -- (a0x0.north);
+  \draw[path] (a0.one split south) -- (a0x1.north);
+  \draw (a0.two split south) -- (a0x2.north);
+  \draw (a0.south east) -- (a0x3.north);
+  \draw (ar.south east) -- (a1.north);
+  \draw (a1.south west) -- (a1x0.north);
+  \draw (a1.one split south) -- (a1x1.north);
+  \draw (a1.south east) -- (a1x2.north);
+  \node[lab] at (0,-2.60) {(a)};
+  \node[bn, rectangle split parts=1] (br) at (0.00,-3.25) {Q};
+  \node[hl, rectangle split parts=3] (b0) at (-1.95,-4.25) {D \nodepart{two} I \nodepart{three} M};
+  \node[bn, rectangle split parts=2] (b0x0) at (-3.48,-5.25) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=2] (b0x1) at (-2.45,-5.25) {G \nodepart{two} H};
+  \node[hl, rectangle split parts=2] (b0x2) at (-1.42,-5.25) {K \nodepart{two} L};
+  \node[bn, rectangle split parts=2] (b0x3) at (-0.42,-5.25) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=2] (b1) at (1.95,-4.25) {T \nodepart{two} X};
+  \node[bn, rectangle split parts=2] (b1x0) at (0.90,-5.25) {R \nodepart{two} S};
+  \node[bn, rectangle split parts=2] (b1x1) at (1.94,-5.25) {V \nodepart{two} W};
+  \node[bn, rectangle split parts=2] (b1x2) at (3.00,-5.25) {Y \nodepart{two} Z};
+  \draw[path] (br.south west) -- (b0.north);
+  \draw (b0.south west) -- (b0x0.north);
+  \draw[path] (b0.one split south) -- (b0x1.north);
+  \draw (b0.two split south) -- (b0x2.north);
+  \draw (b0.south east) -- (b0x3.north);
+  \draw (br.south east) -- (b1.north);
+  \draw (b1.south west) -- (b1x0.north);
+  \draw (b1.one split south) -- (b1x1.north);
+  \draw (b1.south east) -- (b1x2.north);
+  \node[lab] at (0,-5.85) {(b)};
+\end{tikzpicture}
+\caption{$\Delete(\mathrm{F})$. In [D, H, M] il cammino deve scendere in [F, G], che ha $t-1$ chiavi, come il fratello sinistro [B, C] (a). Caso 3a con il fratello destro: H scende in [F, G] e I sale nel padre, che diventa [D, I, M]. Poi si elimina F dalla foglia (b).}
+\label{fig:es-btree25-DF}
+\end{figure}
+
+\paragraph{$\Delete(\mathrm{R})$.}
+Nella radice [Q] vale R $>$ Q, quindi si deve scendere in [T, X], che è magro. Il suo unico fratello immediato è quello sinistro, [D, I, M], con $3 \ge t$ chiavi, e si esegue un prestito (caso 3a) simmetrico a quello di $\Delete(\mathrm{J})$. Q scende all'inizio di [T, X], e sale nella radice M, il massimo del fratello. L'ultimo figlio del fratello, [N, P], diventa il primo figlio di [Q, T, X]. È lo stesso sottoalbero spostato in $\Delete(\mathrm{J})$: la radice torna [M], e il suo figlio destro torna quello di partenza.
+
+Si scende poi in [Q, T, X]. Vale Q $<$ R $<$ T, e il figlio in cui scendere, [R, S], è magro, così come entrambi i fratelli, [N, P] e [V, W]. Non è possibile un prestito, e si esegue una fusione (caso 3b) con il fratello destro: [R, S], la chiave separatrice T e [V, W] formano il nodo [R, S, T, V, W], e il padre diventa [Q, X]. Infine si scende nel nodo fuso, che è una foglia, e si elimina R (figura~\ref{fig:es-btree25-DR}).
+
+Come nell'esempio del caso 3b della sezione~\ref{sec:btree-delete}, la fusione avviene con il fratello destro. Anche la fusione con il fratello sinistro sarebbe corretta: scenderebbe Q al posto di T, la foglia diventerebbe [N, P, Q, S] e il padre [T, X]. Da qui in poi, però, si otterrebbero alberi diversi.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=1] (ar) at (0.00,0.00) {Q};
+  \node[bn, rectangle split parts=3] (a0) at (-1.95,-1.00) {D \nodepart{two} I \nodepart{three} M};
+  \node[bn, rectangle split parts=2] (a0x0) at (-3.48,-2.00) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (a0x1) at (-2.45,-2.00) {G \nodepart{two} H};
+  \node[bn, rectangle split parts=2] (a0x2) at (-1.42,-2.00) {K \nodepart{two} L};
+  \node[bn, rectangle split parts=2] (a0x3) at (-0.42,-2.00) {N \nodepart{two} P};
+  \node[hl, rectangle split parts=2] (a1) at (1.95,-1.00) {T \nodepart{two} X};
+  \node[bn, rectangle split parts=2] (a1x0) at (0.90,-2.00) {R \nodepart{two} S};
+  \node[bn, rectangle split parts=2] (a1x1) at (1.94,-2.00) {V \nodepart{two} W};
+  \node[bn, rectangle split parts=2] (a1x2) at (3.00,-2.00) {Y \nodepart{two} Z};
+  \draw (ar.south west) -- (a0.north);
+  \draw (a0.south west) -- (a0x0.north);
+  \draw (a0.one split south) -- (a0x1.north);
+  \draw (a0.two split south) -- (a0x2.north);
+  \draw (a0.south east) -- (a0x3.north);
+  \draw[path] (ar.south east) -- (a1.north);
+  \draw (a1.south west) -- (a1x0.north);
+  \draw (a1.one split south) -- (a1x1.north);
+  \draw (a1.south east) -- (a1x2.north);
+  \node[lab] at (0,-2.60) {(a)};
+  \node[hl, rectangle split parts=1] (br) at (0.00,-3.25) {M};
+  \node[hl, rectangle split parts=2] (b0) at (-1.95,-4.25) {D \nodepart{two} I};
+  \node[bn, rectangle split parts=2] (b0x0) at (-2.99,-5.25) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (b0x1) at (-1.95,-5.25) {G \nodepart{two} H};
+  \node[bn, rectangle split parts=2] (b0x2) at (-0.92,-5.25) {K \nodepart{two} L};
+  \node[hl, rectangle split parts=3] (b1) at (1.95,-4.25) {Q \nodepart{two} T \nodepart{three} X};
+  \node[hl, rectangle split parts=2] (b1x0) at (0.41,-5.25) {N \nodepart{two} P};
+  \node[hl, rectangle split parts=2] (b1x1) at (1.40,-5.25) {R \nodepart{two} S};
+  \node[bn, rectangle split parts=2] (b1x2) at (2.44,-5.25) {V \nodepart{two} W};
+  \node[bn, rectangle split parts=2] (b1x3) at (3.50,-5.25) {Y \nodepart{two} Z};
+  \draw (br.south west) -- (b0.north);
+  \draw (b0.south west) -- (b0x0.north);
+  \draw (b0.one split south) -- (b0x1.north);
+  \draw (b0.south east) -- (b0x2.north);
+  \draw[path] (br.south east) -- (b1.north);
+  \draw (b1.south west) -- (b1x0.north);
+  \draw[path] (b1.one split south) -- (b1x1.north);
+  \draw (b1.two split south) -- (b1x2.north);
+  \draw (b1.south east) -- (b1x3.north);
+  \node[lab] at (0,-5.85) {(b)};
+  \node[bn, rectangle split parts=1] (cr) at (0.00,-6.50) {M};
+  \node[bn, rectangle split parts=2] (c0) at (-2.00,-7.50) {D \nodepart{two} I};
+  \node[bn, rectangle split parts=2] (c0x0) at (-3.03,-8.50) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (c0x1) at (-1.99,-8.50) {G \nodepart{two} H};
+  \node[bn, rectangle split parts=2] (c0x2) at (-0.96,-8.50) {K \nodepart{two} L};
+  \node[hl, rectangle split parts=2] (c1) at (2.00,-7.50) {Q \nodepart{two} X};
+  \node[bn, rectangle split parts=2] (c1x0) at (0.37,-8.50) {N \nodepart{two} P};
+  \node[hl, rectangle split parts=5] (c1x1) at (2.00,-8.50) {R \nodepart{two} S \nodepart{three} T \nodepart{four} V \nodepart{five} W};
+  \node[bn, rectangle split parts=2] (c1x2) at (3.62,-8.50) {Y \nodepart{two} Z};
+  \draw (cr.south west) -- (c0.north);
+  \draw (c0.south west) -- (c0x0.north);
+  \draw (c0.one split south) -- (c0x1.north);
+  \draw (c0.south east) -- (c0x2.north);
+  \draw[path] (cr.south east) -- (c1.north);
+  \draw (c1.south west) -- (c1x0.north);
+  \draw[path] (c1.one split south) -- (c1x1.north);
+  \draw (c1.south east) -- (c1x2.north);
+  \node[lab] at (0,-9.10) {(c)};
+  \node[bn, rectangle split parts=1] (dr) at (0.00,-9.75) {M};
+  \node[bn, rectangle split parts=2] (d0) at (-1.90,-10.75) {D \nodepart{two} I};
+  \node[bn, rectangle split parts=2] (d0x0) at (-2.93,-11.75) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (d0x1) at (-1.89,-11.75) {G \nodepart{two} H};
+  \node[bn, rectangle split parts=2] (d0x2) at (-0.87,-11.75) {K \nodepart{two} L};
+  \node[bn, rectangle split parts=2] (d1) at (1.90,-10.75) {Q \nodepart{two} X};
+  \node[bn, rectangle split parts=2] (d1x0) at (0.46,-11.75) {N \nodepart{two} P};
+  \node[hl, rectangle split parts=4] (d1x1) at (1.90,-11.75) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (d1x2) at (3.34,-11.75) {Y \nodepart{two} Z};
+  \draw (dr.south west) -- (d0.north);
+  \draw (d0.south west) -- (d0x0.north);
+  \draw (d0.one split south) -- (d0x1.north);
+  \draw (d0.south east) -- (d0x2.north);
+  \draw (dr.south east) -- (d1.north);
+  \draw (d1.south west) -- (d1x0.north);
+  \draw (d1.one split south) -- (d1x1.north);
+  \draw (d1.south east) -- (d1x2.north);
+  \node[lab] at (0,-12.35) {(d)};
+\end{tikzpicture}
+\caption{$\Delete(\mathrm{R})$. Il figlio [T, X] è magro (a). Caso 3a con il fratello sinistro: Q scende in [T, X], M sale nella radice e il sottoalbero [N, P] diventa il primo figlio di [Q, T, X]. In [Q, T, X] il figlio [R, S] è di nuovo magro, come entrambi i fratelli (b). Caso 3b: [R, S], T e [V, W] si fondono in [R, S, T, V, W], e il padre diventa [Q, X] (c). Nella foglia si elimina R (d).}
+\label{fig:es-btree25-DR}
+\end{figure}
+
+\paragraph{$\Delete(\mathrm{I})$.}
+Nella radice [M] vale I $<$ M, quindi si deve scendere in [D, I], che è magro. Il suo unico fratello, [Q, X], è anch'esso magro, e si esegue una fusione (caso 3b): [D, I], la chiave M e [Q, X] formano il nodo [D, I, M, Q, X], con $5 = 2t-1$ chiavi. La radice perde la sua unica chiave e resta vuota, quindi viene eliminata, e il nodo fuso diventa la nuova radice. L'altezza dell'albero scende da $2$ a $1$.
+
+Questa volta la chiave da cancellare si trova nel nodo in cui siamo scesi, che è un nodo interno. I due figli che circondano I, [G, H] e [K, L], hanno entrambi $t-1$ chiavi, quindi I non si può sostituire né con il predecessore né con il successore (casi 2a e 2b).
+
+Si esegue quindi il caso 2c: [G, H], I e [K, L] si fondono nel nodo [G, H, I, K, L], e la radice diventa [D, M, Q, X]. Infine si scende nel nodo fuso, che è una foglia, e si elimina I (caso 1). L'esecuzione è in figura~\ref{fig:es-btree25-DI}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=1] (ar) at (0.00,0.00) {M};
+  \node[hl, rectangle split parts=2] (a0) at (-1.90,-1.00) {D \nodepart{two} I};
+  \node[bn, rectangle split parts=2] (a0x0) at (-2.93,-2.00) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (a0x1) at (-1.89,-2.00) {G \nodepart{two} H};
+  \node[bn, rectangle split parts=2] (a0x2) at (-0.87,-2.00) {K \nodepart{two} L};
+  \node[bn, rectangle split parts=2] (a1) at (1.90,-1.00) {Q \nodepart{two} X};
+  \node[bn, rectangle split parts=2] (a1x0) at (0.46,-2.00) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (a1x1) at (1.90,-2.00) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (a1x2) at (3.34,-2.00) {Y \nodepart{two} Z};
+  \draw[path] (ar.south west) -- (a0.north);
+  \draw (a0.south west) -- (a0x0.north);
+  \draw (a0.one split south) -- (a0x1.north);
+  \draw (a0.south east) -- (a0x2.north);
+  \draw (ar.south east) -- (a1.north);
+  \draw (a1.south west) -- (a1x0.north);
+  \draw (a1.one split south) -- (a1x1.north);
+  \draw (a1.south east) -- (a1x2.north);
+  \node[lab] at (0,-2.60) {(a)};
+  \node[hl, rectangle split parts=5] (br) at (0.00,-3.25) {D \nodepart{two} I \nodepart{three} M \nodepart{four} Q \nodepart{five} X};
+  \node[bn, rectangle split parts=2] (b0) at (-2.97,-4.25) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=2] (b1) at (-1.93,-4.25) {G \nodepart{two} H};
+  \node[hl, rectangle split parts=2] (b2) at (-0.90,-4.25) {K \nodepart{two} L};
+  \node[bn, rectangle split parts=2] (b3) at (0.10,-4.25) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (b4) at (1.54,-4.25) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (b5) at (2.97,-4.25) {Y \nodepart{two} Z};
+  \draw (br.south west) -- (b0.north);
+  \draw (br.one split south) -- (b1.north);
+  \draw (br.two split south) -- (b2.north);
+  \draw (br.three split south) -- (b3.north);
+  \draw (br.four split south) -- (b4.north);
+  \draw (br.south east) -- (b5.north);
+  \node[lab] at (0,-4.85) {(b)};
+  \node[hl, rectangle split parts=4] (cr) at (0.00,-5.50) {D \nodepart{two} M \nodepart{three} Q \nodepart{four} X};
+  \node[bn, rectangle split parts=2] (c0) at (-3.01,-6.50) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=5] (c1) at (-1.44,-6.50) {G \nodepart{two} H \nodepart{three} I \nodepart{four} K \nodepart{five} L};
+  \node[bn, rectangle split parts=2] (c2) at (0.13,-6.50) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (c3) at (1.58,-6.50) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (c4) at (3.01,-6.50) {Y \nodepart{two} Z};
+  \draw (cr.south west) -- (c0.north);
+  \draw[path] (cr.one split south) -- (c1.north);
+  \draw (cr.two split south) -- (c2.north);
+  \draw (cr.three split south) -- (c3.north);
+  \draw (cr.south east) -- (c4.north);
+  \node[lab] at (0,-7.10) {(c)};
+  \node[bn, rectangle split parts=4] (dr) at (0.00,-7.75) {D \nodepart{two} M \nodepart{three} Q \nodepart{four} X};
+  \node[bn, rectangle split parts=2] (d0) at (-2.86,-8.75) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=4] (d1) at (-1.44,-8.75) {G \nodepart{two} H \nodepart{three} K \nodepart{four} L};
+  \node[bn, rectangle split parts=2] (d2) at (-0.01,-8.75) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (d3) at (1.43,-8.75) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (d4) at (2.86,-8.75) {Y \nodepart{two} Z};
+  \draw (dr.south west) -- (d0.north);
+  \draw (dr.one split south) -- (d1.north);
+  \draw (dr.two split south) -- (d2.north);
+  \draw (dr.three split south) -- (d3.north);
+  \draw (dr.south east) -- (d4.north);
+  \node[lab] at (0,-9.35) {(d)};
+\end{tikzpicture}
+\caption{$\Delete(\mathrm{I})$. Il figlio [D, I] e il suo unico fratello [Q, X] hanno $t-1$ chiavi (a). Caso 3b: si fondono con M in [D, I, M, Q, X], e la radice, rimasta vuota, viene sostituita dal nodo fuso. L'altezza scende a $1$ (b). Il nodo contiene I, e i due figli che la circondano, [G, H] e [K, L], hanno $t-1$ chiavi. Caso 2c: si fondono con I in [G, H, I, K, L] (c). Nella foglia si elimina I (d).}
+\label{fig:es-btree25-DI}
+\end{figure}
+
+\paragraph{$\Insert(\mathrm{E})$ e $\Insert(\mathrm{I})$.}
+La radice [D, M, Q, X] ha $4$ chiavi, quindi non è piena e nessuno dei due inserimenti la divide. In $\Insert(\mathrm{E})$ vale D $<$ E $<$ M, quindi si scende in [G, H, K, L]. Anche questo nodo non è pieno, ed è una foglia: E si inserisce al suo interno, e la foglia diventa [E, G, H, K, L].
+
+Anche I sta tra D e M, ma questa volta il figlio [E, G, H, K, L] contiene $5 = 2t-1$ chiavi, quindi è pieno e va diviso prima di scendere. La chiave mediana, H, sale nella radice, che diventa [D, H, M, Q, X], e il figlio si divide in [E, G] e [K, L]. Poiché I $>$ H, si scende in [K, L], dove si inserisce I (figura~\ref{fig:es-btree25-IEI}).
+
+La radice è ora piena. Il prossimo inserimento, qualunque sia la chiave, la dividerà, e l'altezza tornerà a $2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[btree, bn/.append style={font=\footnotesize, inner xsep=2.5pt}]
+  \node[bn, rectangle split parts=4] (ar) at (0.00,0.00) {D \nodepart{two} M \nodepart{three} Q \nodepart{four} X};
+  \node[bn, rectangle split parts=2] (a0) at (-2.86,-1.00) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=4] (a1) at (-1.44,-1.00) {G \nodepart{two} H \nodepart{three} K \nodepart{four} L};
+  \node[bn, rectangle split parts=2] (a2) at (-0.01,-1.00) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (a3) at (1.43,-1.00) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (a4) at (2.86,-1.00) {Y \nodepart{two} Z};
+  \draw (ar.south west) -- (a0.north);
+  \draw[path] (ar.one split south) -- (a1.north);
+  \draw (ar.two split south) -- (a2.north);
+  \draw (ar.three split south) -- (a3.north);
+  \draw (ar.south east) -- (a4.north);
+  \node[lab] at (0,-1.60) {(a)};
+  \node[bn, rectangle split parts=4] (br) at (0.00,-2.25) {D \nodepart{two} M \nodepart{three} Q \nodepart{four} X};
+  \node[bn, rectangle split parts=2] (b0) at (-3.05,-3.25) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=5] (b1) at (-1.44,-3.25) {E \nodepart{two} G \nodepart{three} H \nodepart{four} K \nodepart{five} L};
+  \node[bn, rectangle split parts=2] (b2) at (0.18,-3.25) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (b3) at (1.62,-3.25) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (b4) at (3.05,-3.25) {Y \nodepart{two} Z};
+  \draw (br.south west) -- (b0.north);
+  \draw[path] (br.one split south) -- (b1.north);
+  \draw (br.two split south) -- (b2.north);
+  \draw (br.three split south) -- (b3.north);
+  \draw (br.south east) -- (b4.north);
+  \node[lab] at (0,-3.85) {(b)};
+  \node[hl, rectangle split parts=5] (cr) at (0.00,-4.50) {D \nodepart{two} H \nodepart{three} M \nodepart{four} Q \nodepart{five} X};
+  \node[bn, rectangle split parts=2] (c0) at (-2.94,-5.50) {B \nodepart{two} C};
+  \node[hl, rectangle split parts=2] (c1) at (-1.93,-5.50) {E \nodepart{two} G};
+  \node[hl, rectangle split parts=2] (c2) at (-0.93,-5.50) {K \nodepart{two} L};
+  \node[bn, rectangle split parts=2] (c3) at (0.07,-5.50) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (c4) at (1.51,-5.50) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (c5) at (2.94,-5.50) {Y \nodepart{two} Z};
+  \draw (cr.south west) -- (c0.north);
+  \draw (cr.one split south) -- (c1.north);
+  \draw[path] (cr.two split south) -- (c2.north);
+  \draw (cr.three split south) -- (c3.north);
+  \draw (cr.four split south) -- (c4.north);
+  \draw (cr.south east) -- (c5.north);
+  \node[lab] at (0,-6.10) {(c)};
+  \node[bn, rectangle split parts=5] (dr) at (0.00,-6.75) {D \nodepart{two} H \nodepart{three} M \nodepart{four} Q \nodepart{five} X};
+  \node[bn, rectangle split parts=2] (d0) at (-3.09,-7.75) {B \nodepart{two} C};
+  \node[bn, rectangle split parts=2] (d1) at (-2.08,-7.75) {E \nodepart{two} G};
+  \node[hl, rectangle split parts=3] (d2) at (-0.93,-7.75) {I \nodepart{two} K \nodepart{three} L};
+  \node[bn, rectangle split parts=2] (d3) at (0.22,-7.75) {N \nodepart{two} P};
+  \node[bn, rectangle split parts=4] (d4) at (1.66,-7.75) {S \nodepart{two} T \nodepart{three} V \nodepart{four} W};
+  \node[bn, rectangle split parts=2] (d5) at (3.09,-7.75) {Y \nodepart{two} Z};
+  \draw (dr.south west) -- (d0.north);
+  \draw (dr.one split south) -- (d1.north);
+  \draw (dr.two split south) -- (d2.north);
+  \draw (dr.three split south) -- (d3.north);
+  \draw (dr.four split south) -- (d4.north);
+  \draw (dr.south east) -- (d5.north);
+  \node[lab] at (0,-8.35) {(d)};
+\end{tikzpicture}
+\caption{$\Insert(\mathrm{E})$ e $\Insert(\mathrm{I})$. La radice non è piena, ed E scende in [G, H, K, L] (a), che diventa [E, G, H, K, L] (b). Anche I scende in questo figlio, che ora è pieno: si divide, H sale nella radice e restano [E, G] e [K, L] (c). Infine I si inserisce in [K, L] (d).}
+\label{fig:es-btree25-IEI}
+\end{figure}
+
+\paragraph{Le altezze possibili.}
+Il numero $N$ di chiavi non è fissato, quindi la risposta dipende da $N$. Il grado minimo è $t = 3$, come negli esercizi~\ref{es:btree-2020} e~\ref{es:btree-2022}. Per il paragrafo \emph{Le altezze possibili} della sezione~\ref{sec:btree-altezza}, l'altezza $h$ di $T'$ soddisfa:
+\[
+\left\lceil \log_6 \frac{N+1}{6} \right\rceil \le h \le \left\lfloor \log_3 \frac{N+1}{2} \right\rfloor,
+\]
+e ogni intero compreso tra questi due valori è un'altezza possibile. In modo equivalente, l'altezza $h$ è possibile esattamente quando vale
+\[
+2 \cdot 3^h - 1 \le N \le 6^{h+1} - 1,
+\]
+ovvero quando $N$ è compreso tra il numero di chiavi dell'albero più vuoto e quello dell'albero più pieno di altezza $h$. La tabella~\ref{tab:es-btree20-altezze} riporta i due valori per $2 \le h \le 6$.
+
+Ad esempio, con $N = 100$ si ha $\log_6 \frac{101}{6} \approx 1.58$ e $\log_3 \frac{101}{2} \approx 3.57$, quindi le altezze possibili sono $2$ e $3$. Lo conferma la tabella~\ref{tab:es-btree20-altezze}: $100$ è compreso tra $17$ e $215$ e tra $53$ e $1295$, ma è minore di $161$, il numero di chiavi dell'albero più vuoto di altezza $4$.
+
 % le figure dell'ultimo esercizio escono prima dei riferimenti
 \clearpage
 
@@ -3671,4 +4066,5 @@ Il materiale visto in questo capitolo comprende:
     \item Esercizio~\ref{es:btree-2024}: prima prova in itinere del 4 dicembre 2024.
     \item Esercizio~\ref{es:btree-rapporto}: esercitazione sui B-tree del 10 novembre 2020.
     \item Esercizio~\ref{es:btree-2022}: prima prova in itinere del 21 dicembre 2022.
+    \item Esercizio~\ref{es:btree-2025-12}: prima prova in itinere del 17 dicembre 2025.
 \end{itemize}

@@ -2052,6 +2052,19 @@ Rispetto agli heap binari, quindi, l'unione passa da $\Theta(n)$ a $O(\lg n)$, a
 \label{fig:hb-29-chiavi}
 \end{figure}
 
+\begin{esercizio}[Grado massimo e numero di alberi]\label{es:hb-2025}
+\begin{itemize}
+    \item[(a)] Si definiscano gli alberi binomiali e si enuncino le loro principali proprietà, dimostrandole adeguatamente.
+    \item[(b)] Si definiscano gli heap binomiali e si fornisca una maggiorazione al grado massimo di ciascun nodo e al numero di alberi binomiali in uno heap binomiale con $n$ nodi. Si tratta di maggiorazioni strette?
+\end{itemize}
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+\begin{itemize}
+    \item[(a)] Definizione~\ref{def:albero-binomiale}, lemma~\ref{lem:hb-proprieta} e la sua dimostrazione (sezione~\ref{sec:hb-proprieta}).
+    \item[(b)] Definizione~\ref{def:heap-binomiale}, il secondo dei due fatti del paragrafo \emph{Conseguenze} e il corollario~\ref{cor:hb-grado-heap} (sezione~\ref{sec:hb-heap}). La maggiorazione sul grado è stretta per l'osservazione~\ref{oss:hb-stretta}. Anche quella sul numero di alberi è stretta, ma l'uguaglianza non vale per ogni $n$. Gli alberi corrispondono alle cifre uguali a $1$ di $n$ in binario (osservazione~\ref{oss:hb-stretta}), quindi sono $\lfloor \lg n \rfloor + 1$ quando tutte le cifre valgono $1$: ad esempio, con $n = 7 = (111)_2$ l'heap è formato da $B_2$, $B_1$ e $B_0$. Con $n = 8 = (1000)_2$, invece, contiene il solo $B_3$.
+\end{itemize}
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -2060,4 +2073,5 @@ Il materiale visto in questo capitolo comprende:
     \item Introduzione del capitolo 19 (\emph{Fibonacci Heaps}) e problema 19-2 (\emph{Binomial trees and binomial heaps}) della terza edizione dello stesso libro \cite{Cormen-et-al-2009}.
     \item Esercizio~\ref{es:hb-2024}: prima prova in itinere del 4 dicembre 2024.
     \item Esercizio~\ref{es:hb-2021}: appello del 23 settembre 2021.
+    \item Esercizio~\ref{es:hb-2025}: prima prova in itinere del 17 dicembre 2025 (esercizio 3, punti (a) e (b)).
 \end{itemize}
