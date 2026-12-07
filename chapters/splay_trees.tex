@@ -2726,12 +2726,15 @@ Qui il figlio sinistro di $27$, ovvero la radice $12$ di $T_1$, non è il predec
 \end{figure}
 
 \begin{esercizio}[Un'altra sequenza sull'albero con $9$ chiavi]\label{es:splay-2023}
-Si descrivano le operazioni di zig-zag, zig-zig e zig in uno splay tree di tipo bottom-up. Quindi si eseguano nell'ordine dato le seguenti operazioni su uno splay tree la cui configurazione iniziale è quella di un albero binario completo contenente le $9$ chiavi $\{3i : 1 \le i \le 9\}$:
 \begin{itemize}
-    \item $\Search(3)$, $\Search(9)$, $\Search(21)$.
-    \item $\Insert(16)$.
-    \item $\Delete(12)$.
-    \item $\Search(27)$.
+    \item[(a)] Si descrivano le operazioni di zig-zag, zig-zig e zig in uno splay tree di tipo bottom-up. Quindi si eseguano nell'ordine dato le seguenti operazioni su uno splay tree la cui configurazione iniziale è quella di un albero binario completo contenente le $9$ chiavi $\{3i : 1 \le i \le 9\}$:
+    \begin{itemize}
+        \item $\Search(3)$, $\Search(9)$, $\Search(21)$.
+        \item $\Insert(16)$.
+        \item $\Delete(12)$.
+        \item $\Search(27)$.
+    \end{itemize}
+    \item[(b)] Si descrivano le operazioni di zig-zag, zig-zig e zig, nonché l'operazione di assemblaggio finale, in uno splay tree di tipo top-down.
 \end{itemize}
 \end{esercizio}
 
@@ -3239,6 +3242,9 @@ Nell'esercizio~\ref{es:splay-completo} la stessa ricerca partiva da profondità 
 \label{fig:es-splay23-search27}
 \end{figure}
 
+\paragraph{Lo splay top-down.}
+I tre alberi $L$, $T'$ e $R$ (sezione~\ref{sec:splay-topdown}), le operazioni zig, zig-zig e zig-zag (sezione~\ref{sec:topdown-op}) e il riassemblaggio (sezione~\ref{sec:topdown-assembly}).
+
 \begin{esercizio}[Bottom-up e top-down sull'albero con $9$ chiavi]\label{es:splay-2025}
 \begin{itemize}
     \item[(a)] Si descrivano le operazioni di zig-zag, zig-zig e zig in uno splay tree di tipo bottom-up.
@@ -3418,7 +3424,200 @@ Le operazioni di uno splay tree confrontano soltanto le chiavi tra loro, e la co
 \end{figure}
 
 \paragraph{Lo splay top-down.}
-I tre alberi $L$, $T'$ e $R$ (sezione~\ref{sec:splay-topdown}), le operazioni zig, zig-zig e zig-zag (sezione~\ref{sec:topdown-op}) e il riassemblaggio (sezione~\ref{sec:topdown-assembly}).
+I tre alberi $L$, $T'$ e $R$ (sezione~\ref{sec:splay-topdown}), le operazioni zig, zig-zig e zig-zag (sezione~\ref{sec:topdown-op}) e il riassemblaggio (sezione~\ref{sec:topdown-assembly}). La figura~\ref{fig:es-splay25-topdown} mostra ogni operazione prima e dopo il passo.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[topdown]
+\coordinate (r0a-big-L) at (0.225,0);
+\draw[bigL] (r0a-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.225,-0.407) {$L$};
+\coordinate (r0a-corner-L) at (0.652,-0.598);
+\coordinate (r0a-s-A) at (1.485,-1.04);
+\draw[sub] (r0a-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (1.485,-1.356) {$A$};
+\coordinate (r0a-s-B) at (2.385,-0.52);
+\draw[sub] (r0a-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (2.385,-0.836) {$B$};
+\coordinate (r0a-big-R) at (3.645,0);
+\draw[bigR] (r0a-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (3.645,-0.407) {$R$};
+\coordinate (r0a-corner-R) at (3.217,-0.598);
+\node[nd] (r0a-n-Y) at (1.485,-0.52) {$Y$};
+\node[nd] (r0a-n-X) at (1.935,0) {$X$};
+\node[head] at (1.935,0.442) {$T'$};
+\draw[path] (r0a-n-X) -- (r0a-n-Y);
+\draw (r0a-n-Y) -- (r0a-s-A);
+\draw (r0a-n-X) -- (r0a-s-B);
+\draw[->, thick] (5.32,-0.55) -- node[above, font=\small] {zig} (7.72,-0.55);
+\coordinate (r0b-big-L) at (8.495,0);
+\draw[bigL] (r0b-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (8.495,-0.407) {$L$};
+\coordinate (r0b-corner-L) at (8.923,-0.598);
+\coordinate (r0b-s-A) at (9.755,-0.52);
+\draw[sub] (r0b-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (9.755,-0.836) {$A$};
+\coordinate (r0b-s-B) at (11.24,-1.482);
+\draw[subR] (r0b-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (11.24,-1.798) {$B$};
+\coordinate (r0b-big-R) at (11.915,0);
+\draw[bigR] (r0b-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (11.915,-0.407) {$R$};
+\coordinate (r0b-corner-R) at (11.488,-0.598);
+\node[nd] (r0b-n-Y) at (9.755,0) {$Y$};
+\node[head] at (9.755,0.442) {$T'$};
+\node[ndR] (r0b-n-X) at (10.79,-0.962) {$X$};
+\draw (r0b-n-Y) -- (r0b-s-A);
+\draw[link] (r0b-corner-R) -- (r0b-n-X);
+\draw (r0b-n-X) -- (r0b-s-B);
+\coordinate (r1a-big-L) at (0.225,-3.368);
+\draw[bigL] (r1a-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.225,-3.775) {$L$};
+\coordinate (r1a-corner-L) at (0.652,-3.966);
+\coordinate (r1a-s-A) at (1.485,-4.928);
+\draw[sub] (r1a-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (1.485,-5.244) {$A$};
+\coordinate (r1a-s-B) at (2.385,-4.408);
+\draw[sub] (r1a-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (2.385,-4.724) {$B$};
+\coordinate (r1a-s-C) at (3.285,-3.888);
+\draw[sub] (r1a-s-C) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (3.285,-4.204) {$C$};
+\coordinate (r1a-big-R) at (4.545,-3.368);
+\draw[bigR] (r1a-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (4.545,-3.775) {$R$};
+\coordinate (r1a-corner-R) at (4.118,-3.966);
+\node[nd] (r1a-n-Z) at (1.485,-4.408) {$Z$};
+\node[nd] (r1a-n-Y) at (1.935,-3.888) {$Y$};
+\node[nd] (r1a-n-X) at (2.835,-3.368) {$X$};
+\node[head] at (2.385,-2.926) {$T'$};
+\draw[path] (r1a-n-Y) -- (r1a-n-Z);
+\draw (r1a-n-Z) -- (r1a-s-A);
+\draw[path] (r1a-n-X) -- (r1a-n-Y);
+\draw (r1a-n-Y) -- (r1a-s-B);
+\draw (r1a-n-X) -- (r1a-s-C);
+\draw[->, thick] (5.32,-3.918) -- node[above, font=\small] {zig-zig} (7.72,-3.918);
+\coordinate (r1b-big-L) at (8.495,-3.368);
+\draw[bigL] (r1b-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (8.495,-3.775) {$L$};
+\coordinate (r1b-corner-L) at (8.923,-3.966);
+\coordinate (r1b-s-A) at (9.755,-3.888);
+\draw[sub] (r1b-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (9.755,-4.204) {$A$};
+\coordinate (r1b-s-B) at (11.24,-5.37);
+\draw[subR] (r1b-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (11.24,-5.686) {$B$};
+\coordinate (r1b-s-C) at (12.14,-5.37);
+\draw[subR] (r1b-s-C) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (12.14,-5.686) {$C$};
+\coordinate (r1b-big-R) at (12.815,-3.368);
+\draw[bigR] (r1b-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (12.815,-3.775) {$R$};
+\coordinate (r1b-corner-R) at (12.388,-3.966);
+\node[nd] (r1b-n-Z) at (9.755,-3.368) {$Z$};
+\node[head] at (9.755,-2.926) {$T'$};
+\node[ndR] (r1b-n-Y) at (10.79,-4.33) {$Y$};
+\node[ndR] (r1b-n-X) at (11.69,-4.85) {$X$};
+\draw (r1b-n-Z) -- (r1b-s-A);
+\draw[link] (r1b-corner-R) -- (r1b-n-Y);
+\draw (r1b-n-X) -- (r1b-s-B);
+\draw (r1b-n-Y) -- (r1b-n-X);
+\draw (r1b-n-X) -- (r1b-s-C);
+\coordinate (r2a-big-L) at (0.225,-7.256);
+\draw[bigL] (r2a-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.225,-7.663) {$L$};
+\coordinate (r2a-corner-L) at (0.652,-7.854);
+\coordinate (r2a-s-A) at (1.485,-8.296);
+\draw[sub] (r2a-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (1.485,-8.612) {$A$};
+\coordinate (r2a-s-B) at (2.385,-8.816);
+\draw[sub] (r2a-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (2.385,-9.132) {$B$};
+\coordinate (r2a-s-C) at (3.285,-7.776);
+\draw[sub] (r2a-s-C) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (3.285,-8.092) {$C$};
+\coordinate (r2a-big-R) at (4.545,-7.256);
+\draw[bigR] (r2a-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (4.545,-7.663) {$R$};
+\coordinate (r2a-corner-R) at (4.118,-7.854);
+\node[nd] (r2a-n-Y) at (1.935,-7.776) {$Y$};
+\node[nd] (r2a-n-Z) at (2.385,-8.296) {$Z$};
+\node[nd] (r2a-n-X) at (2.835,-7.256) {$X$};
+\node[head] at (2.385,-6.814) {$T'$};
+\draw (r2a-n-Y) -- (r2a-s-A);
+\draw[path] (r2a-n-X) -- (r2a-n-Y);
+\draw[path] (r2a-n-Y) -- (r2a-n-Z);
+\draw (r2a-n-Z) -- (r2a-s-B);
+\draw (r2a-n-X) -- (r2a-s-C);
+\draw[->, thick] (5.32,-7.806) -- node[above, font=\small] {zig-zag} (7.72,-7.806);
+\coordinate (r2b-big-L) at (8.495,-7.256);
+\draw[bigL] (r2b-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (8.495,-7.663) {$L$};
+\coordinate (r2b-corner-L) at (8.923,-7.854);
+\coordinate (r2b-s-A) at (9.17,-8.738);
+\draw[subL] (r2b-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (9.17,-9.054) {$A$};
+\coordinate (r2b-s-B) at (10.655,-7.776);
+\draw[sub] (r2b-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (10.655,-8.092) {$B$};
+\coordinate (r2b-s-C) at (12.14,-8.738);
+\draw[subR] (r2b-s-C) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (12.14,-9.054) {$C$};
+\coordinate (r2b-big-R) at (12.815,-7.256);
+\draw[bigR] (r2b-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (12.815,-7.663) {$R$};
+\coordinate (r2b-corner-R) at (12.388,-7.854);
+\node[ndL] (r2b-n-Y) at (9.62,-8.218) {$Y$};
+\node[nd] (r2b-n-Z) at (10.655,-7.256) {$Z$};
+\node[head] at (10.655,-6.814) {$T'$};
+\node[ndR] (r2b-n-X) at (11.69,-8.218) {$X$};
+\draw (r2b-n-Y) -- (r2b-s-A);
+\draw[link] (r2b-corner-L) -- (r2b-n-Y);
+\draw (r2b-n-Z) -- (r2b-s-B);
+\draw[link] (r2b-corner-R) -- (r2b-n-X);
+\draw (r2b-n-X) -- (r2b-s-C);
+\coordinate (r3a-big-L) at (0.225,-10.702);
+\draw[bigL] (r3a-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (0.225,-11.109) {$L$};
+\coordinate (r3a-corner-L) at (0.652,-11.3);
+\coordinate (r3a-s-A) at (1.485,-11.222);
+\draw[sub] (r3a-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (1.485,-11.538) {$A$};
+\coordinate (r3a-s-B) at (2.385,-11.222);
+\draw[sub] (r3a-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (2.385,-11.538) {$B$};
+\coordinate (r3a-big-R) at (3.645,-10.702);
+\draw[bigR] (r3a-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (3.645,-11.109) {$R$};
+\coordinate (r3a-corner-R) at (3.217,-11.3);
+\node[nd] (r3a-n-X) at (1.935,-10.702) {$X$};
+\node[head] at (1.935,-10.26) {$T'$};
+\draw (r3a-n-X) -- (r3a-s-A);
+\draw (r3a-n-X) -- (r3a-s-B);
+\draw[->, thick] (5.32,-11.252) -- node[above, font=\small] {riassemblaggio} (7.72,-11.252);
+\coordinate (r3b-big-L) at (8.495,-11.222);
+\draw[bigL] (r3b-big-L) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=LemmaColor] at (8.495,-11.629) {$L$};
+\coordinate (r3b-corner-L) at (8.923,-11.82);
+\coordinate (r3b-s-A) at (9.17,-12.184);
+\draw[subL] (r3b-s-A) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (9.17,-12.5) {$A$};
+\coordinate (r3b-s-B) at (10.07,-12.184);
+\draw[subR] (r3b-s-B) -- ++(-0.189,-0.494) -- ++(0.378,0) -- cycle;
+\node[subt] at (10.07,-12.5) {$B$};
+\coordinate (r3b-big-R) at (10.745,-11.222);
+\draw[bigR] (r3b-big-R) -- ++(-0.427,-0.598) -- ++(0.855,0) -- cycle;
+\node[bigt, text=ObsColor] at (10.745,-11.629) {$R$};
+\coordinate (r3b-corner-R) at (10.318,-11.82);
+\node[nd] (r3b-n-X) at (9.62,-10.702) {$X$};
+\draw (r3b-n-X) -- (r3b-big-L);
+\draw[link] (r3b-corner-L) -- (r3b-s-A);
+\draw[link] (r3b-corner-R) -- (r3b-s-B);
+\draw (r3b-n-X) -- (r3b-big-R);
+\end{tikzpicture}
+\caption{Le operazioni dello splay top-down quando la ricerca prosegue a sinistra della radice $X$ di $T'$: zig, zig-zig, zig-zag e riassemblaggio finale. In verde l'albero $L$ e i nodi che vi passano, in ocra l'albero $R$ e i nodi che vi passano. I casi in cui la ricerca prosegue a destra sono simmetrici.}
+\label{fig:es-splay25-topdown}
+\end{figure}
 
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
