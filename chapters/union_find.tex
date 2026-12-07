@@ -1600,6 +1600,29 @@ foreste & entrambe & $O(m\,\alpha(n))$ \\
 
 Senza euristiche, con le liste concatenate ogni \Union{} costa al più $O(n)$, e con le foreste ogni \FindSet{} costa al più $O(n)$, l'altezza di una catena di $n$ nodi. Le euristiche trasformano questi costi lineari in costi logaritmici, e insieme, con le foreste, in un costo ammortizzato praticamente costante.
 
+\section{Esercizi}\label{sec:uf-esercizi}
+\begin{esercizio}[La union-find più efficiente]\label{es:uf-2025}
+Si descriva la struttura dati \emph{union-find} nella sua versione più efficiente, presentando le due euristiche su cui si basa e illustrando le operazioni supportate.
+
+Qual è la complessità di una sequenza di $m$ operazioni di cui $n$ sono \MakeSet{}?
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+La union-find mantiene una famiglia di insiemi disgiunti, ognuno con un rappresentante, e supporta tre operazioni (sezione~\ref{sec:uf-insiemi}):
+\begin{itemize}
+    \item \MakeSet$(x)$: crea l'insieme $\{x\}$;
+    \item \Union$(x, y)$: unisce gli insiemi che contengono $x$ e $y$;
+    \item \FindSet$(x)$: restituisce il rappresentante dell'insieme che contiene $x$.
+\end{itemize}
+Nella versione più efficiente ogni insieme è un albero: ogni nodo punta al padre, e la radice è il rappresentante (sezione~\ref{sec:uf-foreste}). \MakeSet{} crea un albero con un solo nodo, \FindSet{} risale da $x$ fino alla radice, e \Union{} collega le radici dei due alberi. Per tenere gli alberi bassi si usano due euristiche:
+\begin{enumerate}
+    \item \textbf{Unione per ranghi} (sezione~\ref{sec:uf-ranghi}): ogni radice ha un rango, che è un limite superiore all'altezza del suo albero. Nell'unione la radice di rango minore diventa figlia di quella di rango maggiore. A parità di rango se ne sceglie una come padre, e il suo rango cresce di 1. In questo modo l'altezza resta al più $\lfloor \lg n \rfloor$ (corollario~\ref{cor:uf-rango}).
+    \item \textbf{Compressione dei cammini} (sezione~\ref{sec:uf-compressione}): \FindSet{} fa puntare direttamente alla radice tutti i nodi del cammino da $x$ alla radice, così le ricerche successive su quei nodi sono immediate.
+\end{enumerate}
+Le procedure sono negli algoritmi~\ref{alg:uf-link} e~\ref{alg:uf-find} (sezione~\ref{sec:uf-pseudocodice}).
+
+Con entrambe le euristiche, una sequenza di $m$ operazioni, di cui $n$ sono \MakeSet{}, costa $O(m\,\alpha(n))$ (teorema~\ref{teo:uf-alpha}, sezione~\ref{sec:uf-entrambe}), dove $\alpha(n)$ è un'inversa della funzione di Ackermann (sezione~\ref{sec:uf-ackermann}). Questa funzione cresce così lentamente che $\alpha(n) \le 4$ per ogni valore realistico di $n$, quindi il costo ammortizzato di ogni operazione è praticamente costante.
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -1607,4 +1630,5 @@ Il materiale visto in questo capitolo comprende:
     \item Capitolo 19 (\emph{Data Structures for Disjoint Sets}) della quarta edizione del libro \citetitle{Cormen-et-al-2022} \cite{Cormen-et-al-2022}.
     \item \citetitle{Tarjan1975} \cite{Tarjan1975}, per il costo con entrambe le euristiche.
     \item Lucidi della lezione \citetitle{Sedgewick-Wayne-UnionFind} \cite{Sedgewick-Wayne-UnionFind} del corso \emph{Algorithms} di Princeton, per l'esempio della percolazione.
+    \item Esercizio~\ref{es:uf-2025}: appello del 25 giugno 2025.
 \end{itemize}
