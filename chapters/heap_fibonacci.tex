@@ -1539,6 +1539,154 @@ Si confrontino gli heap binomiali con gli heap di Fibonacci, indicando le operaz
 \subsubsection*{Soluzione}
 Il confronto che segue la tabella~\ref{tab:hf-costi} (sezione~\ref{sec:hf-costi}), con i costi delle due strutture affiancati nella tabella~\ref{tab:hb-confronto} (sezione~\ref{sec:hb-mergeable}).
 
+\begin{esercizio}[Costruzione di un albero assegnato]\label{es:hf-2025-01}
+\begin{itemize}
+    \item[(a)] Si enunci e si dimostri un lemma che fornisca una minorazione dei gradi dei figli di ciascun nodo in un heap di Fibonacci.
+    \item[(b)] Trovare una sequenza di operazioni sugli heap di Fibonacci che a partire da una famiglia vuota di heap costruisca un heap formato da un solo albero avente la forma seguente:
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[fibheap]
+  \node[hn] (r) at (0.938,0) {};
+  \node[hn] (a) at (0,-0.75) {};
+  \node[hn] (a1) at (0,-1.5) {};
+  \node[hn] (b) at (0.75,-0.75) {};
+  \node[hn] (b1) at (0.75,-1.5) {};
+  \node[hn] (c) at (1.875,-0.75) {};
+  \node[hn] (c1) at (1.5,-1.5) {};
+  \node[hn] (c2) at (2.25,-1.5) {};
+  \draw (r) -- (a) -- (a1);
+  \draw (r) -- (b) -- (b1);
+  \draw (r) -- (c) -- (c1);
+  \draw (c) -- (c2);
+\end{tikzpicture}
+\end{center}
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+\paragraph{(a)} Lemma~\ref{lem:hf-figli} e la sua dimostrazione (sezione~\ref{sec:hf-figli}), che usa \Consolidate{} (sezione~\ref{sec:hf-extract}) e \CascadingCut{} (sezione~\ref{sec:hf-decrease}).
+
+\paragraph{(b)} L'albero ha $8$ nodi e la radice ha grado $3$, come un albero binomiale $B_3$, ma i figli della radice hanno gradi $1$, $1$ e $2$, invece di $0$, $1$ e $2$. Non è quindi un albero binomiale, e con soli \Insert{} ed \ExtractMin{} non si può ottenere, in quanto queste due operazioni producono soltanto alberi binomiali non ordinati (sezione~\ref{sec:hf-extract}). Servono quindi dei tagli, ovvero \DecreaseKey{} o \Delete{}.
+
+L'idea è partire da un $B_3$, staccarne il sottoalbero $B_2$ e modificare i due alberi ottenuti in modo che \Consolidate{} li ricolleghi con la forma richiesta. Una sequenza possibile è la seguente (figura~\ref{fig:hf-es-costruzione}):
+\begin{enumerate}
+    \item \Insert{} delle chiavi $1, 2, \ldots, 9$, poi \ExtractMin{}. Si estrae la chiave $1$, e \Consolidate{} collega le $8$ radici rimaste in un solo $B_3$, con radice $2$ e figli $6$ (di grado $2$), $4$ (di grado $1$) e $3$.
+    \item \DecreaseKey{} della chiave $6$ a $1$. Il nodo viene tagliato dalla radice $2$, che non viene marcata, e restano due alberi $B_2$, con radici $1$ e $2$.
+    \item \Delete{} della chiave $7$, la foglia figlia di $1$. Dopo l'estrazione, \Consolidate{} trova le radici $1$, di grado $1$, e $2$, di grado $2$: i gradi sono diversi, quindi non avviene nessun collegamento.
+    \item \Insert{} delle chiavi $10$ e $11$, che diventano due radici di grado $0$.
+    \item \Delete{} della chiave $5$, la foglia figlia di $4$. Il nodo $4$ non è una radice, quindi viene marcato. Dopo l'estrazione, \Consolidate{} collega $11$ sotto $10$, poi l'albero di radice $10$, di grado $1$, sotto $1$, che ha lo stesso grado, e infine $2$ sotto $1$, perché ora hanno entrambi grado $2$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[fibheap, >=Stealth]
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[lab, anchor=east] at (-0.15,0) {(a)};
+    \node[hn] (pan8) at (0.231,-1.795) {9};
+    \node[hn] (pan7) at (0.231,-1.197) {8};
+    \node[hn] (pan6) at (0.694,-1.197) {7};
+    \node[hn] (pan5) at (0.462,-0.598) {6};
+    \node[hn] (pan4) at (1.156,-1.197) {5};
+    \node[hn] (pan3) at (1.156,-0.598) {4};
+    \node[hn] (pan2) at (1.618,-0.598) {3};
+    \node[hn] (pan1) at (1.040,0.000) {2};
+    \draw (pan1) -- (pan5);
+    \draw (pan5) -- (pan7);
+    \draw (pan7) -- (pan8);
+    \draw (pan5) -- (pan6);
+    \draw (pan1) -- (pan3);
+    \draw (pan3) -- (pan4);
+    \draw (pan1) -- (pan2);
+    \node[head, anchor=south] (pamin) at (1.040,0.42) {$\mathit{min}[H]$};
+    \draw[->] (pamin) -- (pan1);
+  \end{scope}
+  \begin{scope}[xshift=3.1cm, yshift=0cm]
+    \node[lab, anchor=east] at (-0.15,0) {(b)};
+    \node[hn] (pbn8) at (0.231,-1.197) {9};
+    \node[hn] (pbn7) at (0.231,-0.598) {8};
+    \node[hn] (pbn6) at (0.694,-0.598) {7};
+    \node[hn] (pbn5) at (0.462,0.000) {1};
+    \node[hn] (pbn4) at (1.410,-1.197) {5};
+    \node[hn] (pbn3) at (1.410,-0.598) {4};
+    \node[hn] (pbn2) at (1.873,-0.598) {3};
+    \node[hn] (pbn1) at (1.642,0.000) {2};
+    \draw (pbn5) -- (pbn7);
+    \draw (pbn7) -- (pbn8);
+    \draw (pbn5) -- (pbn6);
+    \draw (pbn1) -- (pbn3);
+    \draw (pbn3) -- (pbn4);
+    \draw (pbn1) -- (pbn2);
+    \draw[rl] (pbn5) -- (pbn1);
+    \node[head, anchor=south] (pbmin) at (0.462,0.42) {$\mathit{min}[H]$};
+    \draw[->] (pbmin) -- (pbn5);
+  \end{scope}
+  \begin{scope}[xshift=6.5cm, yshift=0cm]
+    \node[lab, anchor=east] at (-0.15,0) {(c)};
+    \node[hn] (pcn8) at (0.231,-1.197) {9};
+    \node[hn] (pcn7) at (0.231,-0.598) {8};
+    \node[hn] (pcn5) at (0.231,0.000) {1};
+    \node[hn] (pcn4) at (0.948,-1.197) {5};
+    \node[hn] (pcn3) at (0.948,-0.598) {4};
+    \node[hn] (pcn2) at (1.410,-0.598) {3};
+    \node[hn] (pcn1) at (1.179,0.000) {2};
+    \draw (pcn5) -- (pcn7);
+    \draw (pcn7) -- (pcn8);
+    \draw (pcn1) -- (pcn3);
+    \draw (pcn3) -- (pcn4);
+    \draw (pcn1) -- (pcn2);
+    \draw[rl] (pcn5) -- (pcn1);
+    \node[head, anchor=south] (pcmin) at (0.231,0.42) {$\mathit{min}[H]$};
+    \draw[->] (pcmin) -- (pcn5);
+  \end{scope}
+  \begin{scope}[xshift=1.1cm, yshift=-2.9cm]
+    \node[lab, anchor=east] at (-0.15,0) {(d)};
+    \node[hn] (pdn9) at (0.231,0.000) {10};
+    \node[hn] (pdn8) at (0.948,-1.197) {9};
+    \node[hn] (pdn7) at (0.948,-0.598) {8};
+    \node[hn] (pdn5) at (0.948,0.000) {1};
+    \node[hn] (pdn4) at (1.665,-1.197) {5};
+    \node[hn] (pdn3) at (1.665,-0.598) {4};
+    \node[hn] (pdn2) at (2.127,-0.598) {3};
+    \node[hn] (pdn1) at (1.896,0.000) {2};
+    \draw (pdn5) -- (pdn7);
+    \draw (pdn7) -- (pdn8);
+    \draw (pdn1) -- (pdn3);
+    \draw (pdn3) -- (pdn4);
+    \draw (pdn1) -- (pdn2);
+    \draw[rl] (pdn9) -- (pdn5);
+    \draw[rl] (pdn5) -- (pdn1);
+    \node[head, anchor=south] (pdmin) at (0.948,0.42) {$\mathit{min}[H]$};
+    \draw[->] (pdmin) -- (pdn5);
+  \end{scope}
+  \begin{scope}[xshift=5.4cm, yshift=-2.9cm]
+    \node[lab, anchor=east] at (-0.15,0) {(e)};
+    \node[hm] (pen3) at (0.231,-1.197) {4};
+    \node[hn] (pen2) at (0.694,-1.197) {3};
+    \node[hn] (pen1) at (0.462,-0.598) {2};
+    \node[hn] (pen10) at (1.156,-1.197) {11};
+    \node[hn] (pen9) at (1.156,-0.598) {10};
+    \node[hn] (pen8) at (1.618,-1.197) {9};
+    \node[hn] (pen7) at (1.618,-0.598) {8};
+    \node[hn] (pen5) at (1.040,0.000) {1};
+    \draw (pen5) -- (pen1);
+    \draw (pen1) -- (pen3);
+    \draw (pen1) -- (pen2);
+    \draw (pen5) -- (pen9);
+    \draw (pen9) -- (pen10);
+    \draw (pen5) -- (pen7);
+    \draw (pen7) -- (pen8);
+    \node[head, anchor=south] (pemin) at (1.040,0.42) {$\mathit{min}[H]$};
+    \draw[->] (pemin) -- (pen5);
+  
+  \end{scope}
+\end{tikzpicture}
+\caption{La sequenza dell'esercizio~\ref{es:hf-2025-01}. (a) Dopo gli inserimenti delle chiavi da $1$ a $9$ e \ExtractMin{}: un albero binomiale $B_3$. (b) Dopo \DecreaseKey{} della chiave $6$ a $1$. (c) Dopo \Delete{} della chiave $7$: le due radici hanno gradi diversi e non vengono collegate. (d) Dopo gli inserimenti di $10$ e $11$. (e) Dopo \Delete{} della chiave $5$: un solo albero, con la forma richiesta. Il nodo $4$ è marcato.}
+\label{fig:hf-es-costruzione}
+\end{figure}
+
+Alla fine l'heap contiene un solo albero, con radice $1$ e figli $8$ e $10$, di grado $1$ con una foglia ciascuno, e $2$, di grado $2$ con due foglie. È proprio la forma richiesta, in quanto l'ordine dei figli non conta. Il nodo $4$ resta marcato, ma l'esercizio chiede soltanto la forma dell'albero.
+
+Le due cancellazioni dei passi $3$ e $5$ servono a far partire \Consolidate{}, che è l'unico modo di collegare due alberi. Gli inserimenti del passo $4$, invece, riportano i nodi a $8$ e forniscono il sottoalbero di grado $1$ che manca alla radice $1$.
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -1547,4 +1695,5 @@ Il materiale visto in questo capitolo comprende:
     \item Esercizio~\ref{es:hf-2025}: appello del 25 giugno 2025.
     \item Esercizio~\ref{es:hf-2023}: appello del 22 settembre 2023 (esercizio 2, punto (b)) e prima prova in itinere del 20 dicembre 2023 (esercizio 4, punto (b)).
     \item Esercizio~\ref{es:hf-2025-12}: prima prova in itinere del 17 dicembre 2025 (esercizio 3, punto (c)).
+    \item Esercizio~\ref{es:hf-2025-01}: appello del 27 gennaio 2025.
 \end{itemize}

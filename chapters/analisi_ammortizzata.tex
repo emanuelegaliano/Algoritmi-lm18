@@ -1436,6 +1436,108 @@ In generale, se il credito vale $0$ subito dopo la potenza $4^{k-1}$ (per $k = 1
 \]
 ovvero proprio il costo dell'operazione $4^k$. Il credito torna a $0$ dopo ogni potenza di $4$ e non diventa mai negativo, quindi per il lemma~\ref{lem:accantonamenti} si ha $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 13n$. I costi ammortizzati sono gli stessi trovati con il potenziale: $6$ per $i = 1$, $8$ per le altre potenze di $4$ e $13$ per le operazioni ordinarie.
 
+\begin{esercizio}[Operazioni costose sulle potenze di $6$]\label{es:ammortizzata-2025-02}
+Utilizzando i tre metodi dell'analisi ammortizzata, determinare il costo ammortizzato per operazione di una sequenza di $n$ operazioni, dove il costo $c_i$ dell'$i$-esima operazione è definito come
+\[
+c_i =
+\begin{cases}
+    8 \cdot i & \text{se } i \text{ è potenza intera di } 6 \\
+    \frac{2}{5} & \text{altrimenti.}
+\end{cases}
+\]
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+Indichiamo con $6^{\mathbb{N}} = \{6^j : j \in \mathbb{N}\} = \{1, 6, 36, 216, \dots\}$ l'insieme delle potenze di $6$, così che il costo si scrive
+\[
+c_i =
+\begin{cases}
+    8\,i & \text{se } i \in 6^{\mathbb{N}} \\
+    \frac{2}{5} & \text{se } i \notin 6^{\mathbb{N}}.
+\end{cases}
+\]
+La prima operazione è costosa, e costa $c_1 = 8$. Come nell'esercizio~\ref{es:ammortizzata-2020}, il costo delle operazioni ordinarie non è intero, ma i tre metodi si applicano allo stesso modo.
+
+\paragraph{Aggregazione.}
+Separiamo nella somma le operazioni di indice potenza di $6$ da quelle che costano $\frac{2}{5}$:
+\[
+T(n) = \sum_{i=1}^{n} c_i = \sum_{\substack{i=1 \\ i \in 6^{\mathbb{N}}}}^{n} 8\,i + \sum_{\substack{i=1 \\ i \notin 6^{\mathbb{N}}}}^{n} \frac{2}{5} = 8 \sum_{j=0}^{\lfloor \log_6 n \rfloor} 6^j + \sum_{\substack{i=1 \\ i \notin 6^{\mathbb{N}}}}^{n} \frac{2}{5}.
+\]
+La seconda somma vale al più $\frac{2}{5}\,n$, quindi:
+\[
+T(n) \le 8 \cdot \frac{6^{\lfloor \log_6 n \rfloor + 1} - 1}{6 - 1} + \frac{2}{5}\,n < 8 \cdot \frac{6n}{5} + \frac{2}{5}\,n = \frac{48}{5}\,n + \frac{2}{5}\,n = 10n,
+\]
+dove abbiamo usato $6^{\lfloor \log_6 n \rfloor + 1} = 6 \cdot 6^{\lfloor \log_6 n \rfloor} \le 6n$. Ne segue
+\[
+\text{costo ammortizzato per operazione} = \frac{T(n)}{n} < \frac{10n}{n} = 10 = O(1).
+\]
+
+\paragraph{Potenziale.}
+L'operazione $6^k$, con $k \ge 1$, costa $8 \cdot 6^k$, e dalla potenza precedente $6^{k-1}$ (esclusa) fino a lei (inclusa) ci sono $6^k - 6^{k-1}$ operazioni. Se ognuna di queste mette da parte la stessa quota, la quota vale
+\[
+\frac{8 \cdot 6^k}{6^k - 6^{k-1}} = \frac{8 \cdot 6^k}{6^{k-1}(6 - 1)} = \frac{8 \cdot 6}{5} = \frac{48}{5}
+\]
+e non dipende da $k$. Come potenziale prendiamo quindi la quota $\frac{48}{5}$ moltiplicata per il numero di operazioni eseguite dopo l'ultima potenza di $6$:
+\[
+\Phi(D_i) =
+\begin{cases}
+    0 & \text{se } i = 0 \\
+    \frac{48}{5}\left(i - 6^{\lfloor \log_6 i \rfloor}\right) & \text{se } i > 0.
+\end{cases}
+\]
+Il potenziale non scende mai sotto quello iniziale, in quanto $6^{\lfloor \log_6 i \rfloor} \le 6^{\log_6 i} = i$, quindi $i - 6^{\lfloor \log_6 i \rfloor} \ge 0$ e $\Phi(D_i) \ge 0 = \Phi(D_0)$.
+
+Calcoliamo i costi ammortizzati $\hat{c}_i = c_i + \Phi(D_i) - \Phi(D_{i-1})$ distinguendo tre casi:
+\begin{itemize}
+    \item \textbf{Caso $i = 1$}: $\hat{c}_1 = 8 + 0 - 0 = 8$.
+    \item \textbf{Caso $i \in 6^{\mathbb{N}}$ con $i \ne 1$}: sia $i = 6^k$. L'ultima potenza che non supera $i$ è $i$ stessa, mentre per $i - 1$ è quella precedente, ovvero $6^{k-1} = \frac{i}{6}$. Allora
+    \[
+    \hat{c}_i = 8\,i + \frac{48}{5}\,(i - i) - \frac{48}{5}\left(i - 1 - \frac{i}{6}\right) = 8\,i - \frac{48}{5}\,i + \frac{48}{5} + \frac{8}{5}\,i = \frac{48}{5}.
+    \]
+    \item \textbf{Caso $i \notin 6^{\mathbb{N}}$}: come negli esercizi precedenti, $\lfloor \log_6 i \rfloor = \lfloor \log_6 (i-1) \rfloor$, e i termini con il logaritmo si semplificano:
+    \[
+    \hat{c}_i = \frac{2}{5} + \frac{48}{5}\left(i - 6^{\lfloor \log_6 i \rfloor}\right) - \frac{48}{5}\left(i - 1 - 6^{\lfloor \log_6 (i-1) \rfloor}\right) = \frac{2}{5} + \frac{48}{5} = 10.
+    \]
+\end{itemize}
+I costi ammortizzati sono quindi
+\[
+\hat{c}_i =
+\begin{cases}
+    8 & \text{se } i = 1 \\
+    \frac{48}{5} & \text{se } i \in 6^{\mathbb{N}} \setminus \{1\} \\
+    10 & \text{se } i \notin 6^{\mathbb{N}}.
+\end{cases}
+\]
+Poiché $\Phi(D_n) \ge \Phi(D_0)$, per il lemma~\ref{lem:potenziale} vale $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 10n$, come con l'aggregazione.
+
+\paragraph{Accantonamenti.}
+Come costi ammortizzati scegliamo gli stessi trovati con il potenziale, e verifichiamo sulle prime operazioni che il credito $B_i$ non diventi mai negativo (lemma~\ref{lem:accantonamenti}):
+\begin{center}
+\small
+\begin{tabular}{cccc}
+\toprule
+$i$ & $c_i$ & $\hat{c}_i$ & $B_i$ \\
+\midrule
+$1$ & $8$ & $8$ & $0$ \\
+$2$ & $\frac{2}{5}$ & $\frac{2}{5} + \frac{48}{5}$ & $\frac{48}{5}$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+$5$ & $\frac{2}{5}$ & $\frac{2}{5} + \frac{48}{5}$ & $\frac{192}{5}$ \\
+$6$ & $8 \cdot 6$ & $\frac{48}{5}$ & $0$ \\
+$7$ & $\frac{2}{5}$ & $\frac{2}{5} + \frac{48}{5}$ & $\frac{48}{5}$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+$35$ & $\frac{2}{5}$ & $\frac{2}{5} + \frac{48}{5}$ & $\frac{1392}{5}$ \\
+$36$ & $8 \cdot 6^2$ & $\frac{48}{5}$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ogni operazione ordinaria paga i $\frac{2}{5}$ del proprio costo e mette da parte $\frac{48}{5}$ per la prossima operazione costosa. Le operazioni da $2$ a $5$ mettono da parte $4 \cdot \frac{48}{5} = \frac{192}{5}$, e l'operazione $6$, che paga soltanto $\frac{48}{5}$, arriva così a $\frac{240}{5} = 48 = 8 \cdot 6$. Il credito torna a $0$. Da $7$ a $35$ le operazioni ordinarie sono $29$, che accantonano $29 \cdot \frac{48}{5} = \frac{1392}{5}$, e insieme ai $\frac{48}{5}$ pagati dall'operazione $36$ si arriva a $\frac{1440}{5} = 288 = 8 \cdot 6^2$.
+
+In generale, se il credito vale $0$ subito dopo la potenza $6^{k-1}$ (per $k = 1$ è vero, perché $B_1 = 8 - 8 = 0$), fino alla potenza $6^k$ ci sono $6^k - 6^{k-1} - 1$ operazioni ordinarie. Il credito accumulato più i $\frac{48}{5}$ pagati dall'operazione $6^k$ valgono quindi
+\[
+\frac{48}{5}\left(6^k - 6^{k-1} - 1\right) + \frac{48}{5} = \frac{48}{5} \cdot 6^{k-1}(6 - 1) = 48 \cdot 6^{k-1} = 8 \cdot 6^k,
+\]
+ovvero proprio il costo dell'operazione $6^k$. Il credito torna a $0$ dopo ogni potenza di $6$ e non diventa mai negativo, quindi per il lemma~\ref{lem:accantonamenti} si ha $T(n) \le \sum_{i=1}^{n} \hat{c}_i \le 10n$. Anche con gli accantonamenti il costo ammortizzato per operazione è al più $10$, ovvero il costo $\frac{2}{5}$ di un'operazione ordinaria più la quota $\frac{48}{5}$ che accantona.
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -1445,4 +1547,5 @@ Il materiale visto in questo capitolo comprende:
     \item Esercizio~\ref{es:ammortizzata-2025}: prima prova in itinere del 17 dicembre 2025.
     \item Esercizio~\ref{es:ammortizzata-2020}: prima prova in itinere del 22 dicembre 2020.
     \item Esercizio~\ref{es:ammortizzata-2022}: prima prova in itinere del 21 dicembre 2022.
+    \item Esercizio~\ref{es:ammortizzata-2025-02}: appello del 27 febbraio 2025.
 \end{itemize}
