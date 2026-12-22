@@ -25,6 +25,8 @@
 \definecolor{FigColor}{HTML}{6B3F73}  % prugna, per le didascalie
 \definecolor{LemmaColor}{HTML}{4E7A3A}  % verde foglia, per lemmi e teoremi
 \definecolor{ExColor}{HTML}{4A5560}  % grigio ardesia, per gli esercizi
+\definecolor{MstBlu}{HTML}{1F4FA0}  % blu, per gli archi blu del processo di colorazione (MST)
+\definecolor{MstRosso}{HTML}{B3261E}  % rosso, per gli archi rossi del processo di colorazione (MST)
 
 % =====================================================
 % GRAPHICS
@@ -124,6 +126,24 @@
   new/.style={-{Stealth[length=1.8mm]}, FigColor, thick},
   self/.style={loop above, min distance=4mm, looseness=7},
   wall/.style={Accent, line width=1.6pt, line cap=round},
+  lab/.style={font=\small, color=TextGray}}}
+
+% minimum spanning tree: gv è un vertice e gc un vertice del lato scelto di un taglio, gw il peso scritto
+% su un arco, ge un arco non colorato, gb un arco blu e gr un arco rosso (tratteggiato, per distinguerlo
+% anche senza colori), gs un arco scelto e non ancora colorato, gh l'alone degli archi del taglio o del
+% ciclo di un passo, gd il pallino con cui un albero blu seleziona un arco (Borůvka) e pt un vertice
+% senza nome delle figure schematiche; le coordinate delle figure dei widget vengono dal modello del widget mst
+\tikzset{mst/.style={
+  gv/.style={circle, draw=Accent, fill=Accent!6, minimum size=5.5mm, inner sep=0pt, font=\small},
+  gc/.style={gv, draw=ObsColor, fill=ObsColor!25, thick},
+  gw/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  ge/.style={TextGray, line width=0.6pt},
+  gb/.style={MstBlu, line width=2pt},
+  gr/.style={MstRosso, line width=1.1pt, densely dashed},
+  gs/.style={FigColor, line width=1.8pt},
+  gh/.style={ObsColor!30, line width=7pt, line cap=round},
+  gd/.style={circle, fill=MstBlu, inner sep=0pt, minimum size=1.7mm},
+  pt/.style={circle, fill=TextGray, inner sep=0pt, minimum size=1.4mm},
   lab/.style={font=\small, color=TextGray}}}
 
 % figure interattive della versione web (texweb): nel PDF si stampa la figura statica
@@ -424,6 +444,8 @@
 \newcommand{\Link}{\textsc{Link}}
 \newcommand{\ConnectedComponents}{\textsc{Connected-Components}}
 \newcommand{\SameComponent}{\textsc{Same-Component}}
+% minimum spanning tree
+\newcommand{\BuildHeap}{\textsc{Build-Heap}}
 
 % =====================================================
 % METADATA
@@ -525,6 +547,7 @@ Versione: \today
 \input{chapters/heap_binomiali}
 \input{chapters/heap_fibonacci}
 \input{chapters/union_find}
+\input{chapters/minimum_spanning_tree}
 
 % =====================================================
 % BIBLIOGRAPHY

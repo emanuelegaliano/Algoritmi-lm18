@@ -1,0 +1,64 @@
+/* grafo pesato: archi blu spessi, archi rossi tratteggiati (si distinguono anche senza colori), in ocra
+   il taglio o il ciclo del passo corrente, in prugna gli archi scelti e non ancora colorati */
+.w-mst .mst-e {
+  stroke: var(--ink-soft); stroke-width: 1.3; stroke-linecap: round;
+  transition: stroke calc(0.35s / var(--speed, 1)), stroke-width calc(0.35s / var(--speed, 1));
+}
+.w-mst .mst-e.is-blu { stroke: var(--blue); stroke-width: 4.2; }
+.w-mst .mst-e.is-rosso { stroke: var(--hot); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: butt; }
+.w-mst .mst-e.is-chosen { stroke: var(--fig); stroke-width: 3.6; stroke-dasharray: none; }
+.w-mst .mst-halo {
+  stroke: var(--obs); stroke-width: 13; stroke-linecap: round; opacity: 0;
+  transition: opacity calc(0.35s / var(--speed, 1));
+}
+.w-mst .mst-halo.on { opacity: 0.24; }
+.w-mst .mst-halo.pick { opacity: 0.4; }
+.w-mst .mst-hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
+.w-mst .mst-hit:hover { stroke: color-mix(in oklab, var(--obs) 22%, transparent); }
+.w-mst .mst-w {
+  font-family: var(--font-sans); font-size: 12px; fill: var(--ink); text-anchor: middle; dominant-baseline: central;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none;
+}
+.w-mst .mst-dot { fill: var(--blue); stroke: var(--surface); stroke-width: 1.2; }
+.w-mst .mst-v circle {
+  fill: color-mix(in oklab, var(--accent) 8%, var(--surface)); stroke: var(--accent); stroke-width: 1.5;
+  transition: fill calc(0.3s / var(--speed, 1)), stroke calc(0.3s / var(--speed, 1));
+}
+.w-mst .mst-v text {
+  text-anchor: middle; dominant-baseline: central; font-family: var(--font-serif); font-style: italic;
+  font-size: 15px; fill: var(--ink); pointer-events: none;
+}
+.w-mst .mst-v.in-cut circle { fill: color-mix(in oklab, var(--obs) 30%, var(--surface)); stroke: var(--obs); stroke-width: 2.2; }
+.w-mst .mst-v.pick circle { stroke-dasharray: 4 2.5; }
+.w-mst .mst-v.is-hl circle { fill: color-mix(in oklab, var(--fig) 28%, var(--surface)); stroke: var(--fig); stroke-width: 2.4; }
+.w-mst .mst-click { cursor: pointer; }
+.w-mst .mst-click:hover circle { stroke-width: 2.8; }
+.w-mst .mst-btn-blu { color: var(--blue); font-weight: 600; }
+.w-mst .mst-btn-rosso { color: var(--hot); font-weight: 600; }
+.w-mst .sc { font-variant: small-caps; letter-spacing: 0.03em; }
+.w-mst .hint { font-size: 0.8rem; margin-top: 0.3rem; }
+
+/* Kruskal: gli archi in ordine di peso */
+.w-mst .mst-order {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.35rem; margin-top: 0.5rem;
+  font-family: var(--font-sans); font-size: 0.82rem;
+}
+.w-mst .mst-chip {
+  display: inline-flex; gap: 0.3rem; align-items: baseline; padding: 0.1rem 0.45rem 0.15rem;
+  border: 1px solid var(--rule); border-bottom-width: 3px; border-radius: 4px; color: var(--ink-soft);
+}
+.w-mst .mst-chip .wt { font-weight: 600; color: var(--ink); }
+.w-mst .mst-chip.is-blu { border-bottom-color: var(--blue); }
+.w-mst .mst-chip.is-rosso { border-bottom-color: var(--hot); border-bottom-style: dashed; }
+.w-mst .mst-chip.cur { border-color: var(--fig); background: color-mix(in oklab, var(--fig) 12%, transparent); }
+
+/* Prim: chiavi, predecessori e ordine di estrazione */
+.w-mst .mst-prim { display: flex; justify-content: center; margin-top: 0.5rem; overflow-x: auto; }
+.w-mst .mst-prim table { border-collapse: collapse; font-size: 0.85rem; }
+.w-mst .mst-prim th, .w-mst .mst-prim td { padding: 0.12rem 0.6rem; text-align: center; }
+.w-mst .mst-prim tr:first-child th { border-bottom: 1px solid var(--rule); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; color: var(--accent); }
+.w-mst .mst-prim tr th:first-child { font-style: italic; }
+.w-mst .mst-prim s { color: var(--ink-soft); opacity: 0.75; }
+.w-mst .mst-prim tr.out { color: var(--ink-soft); }
+.w-mst .mst-prim tr.cur { background: color-mix(in oklab, var(--fig) 12%, transparent); }
+.w-mst .mst-prim tr.changed { background: color-mix(in oklab, var(--obs) 14%, transparent); }

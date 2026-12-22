@@ -1,0 +1,965 @@
+\chapter{Minimum spanning tree}\label{ch:mst}
+Un \textbf{minimum spanning tree} (albero ricoprente minimo) di un grafo pesato, non orientato e connesso è un albero che collega tutti i vertici del grafo usando soltanto i suoi archi. Tra tutti gli alberi di questo tipo, è quello con il peso complessivo più piccolo.
+
+Forniamo il seguente esempio: vogliamo portare l'energia elettrica in un gruppo di villaggi. Per alcune coppie di villaggi conosciamo il costo di una linea che li collega direttamente, e vogliamo che ogni villaggio sia raggiunto dalla rete, anche passando per altri villaggi. I villaggi sono i vertici di un grafo, le linee possibili sono gli archi e i loro costi sono i pesi.
+
+Se i costi sono positivi, la rete più economica non contiene cicli: togliendo una linea da un ciclo, infatti, i villaggi restano collegati e il costo scende. Cerchiamo quindi uno spanning tree di peso minimo \cite{Boruvka1926}.
+
+Si potrebbe pensare di elencare tutti gli spanning tree del grafo e di scegliere quello di peso minimo, e l'intuizione non sarebbe nemmeno totalmente sbagliata: il risultato è corretto, e con pochi villaggi i conti si fanno anche a mano. Il problema principale di questo approccio è che il numero di spanning tree cresce in maniera esponenziale con il numero dei vertici. Con soli dieci villaggi, tutti collegabili tra loro, gli spanning tree sono già cento milioni.
+
+Possiamo risolvere il problema costruendo l'albero un arco alla volta, con scelte greedy. A ogni passo un arco viene colorato di blu, se entra nell'albero, oppure di rosso, se ne resta fuori. Due regole piuttosto semplici decidono quale arco colorare, e garantiscono che alla fine gli archi blu formino uno spanning tree di peso minimo.
+
+\section{Richiami sui grafi}\label{sec:mst-richiami}
+Richiamiamo alcune nozioni sui grafi non orientati, che useremo in tutto il capitolo. Sia $G = (V,E)$ un grafo non orientato, dove $V$ è l'insieme dei vertici ed $E$ l'insieme degli archi. Quando serve indicare il grafo, scriviamo anche $V[G]$ ed $E[G]$. Un arco è una coppia non ordinata di vertici distinti, che indichiamo con $(u,v)$: in un grafo non orientato, $(u,v)$ e $(v,u)$ sono lo stesso arco.
+
+Un \textbf{cammino} da $u$ a $v$ è una sequenza di vertici $\langle v_0, v_1, \ldots, v_k \rangle$, con $v_0 = u$ e $v_k = v$, tale che $(v_{i-1}, v_i) \in E$ per ogni $i = 1, \ldots, k$. Il cammino è \textbf{semplice} se i suoi vertici sono tutti distinti. Un \textbf{ciclo semplice} è invece un cammino $\langle v_0, v_1, \ldots, v_k \rangle$ con $k \ge 3$ e $v_0 = v_k$, in cui i vertici $v_1, \ldots, v_k$ sono tutti distinti. Infine, $G$ è \textbf{connesso} se esiste un cammino tra ogni coppia di vertici, ovvero se ha una sola componente connessa (definizione~\ref{def:uf-componenti}).
+
+\begin{definizione}[Albero e spanning tree]\label{def:mst-albero}
+Un \textbf{albero} è un grafo non orientato, connesso e privo di cicli semplici. Una \textbf{foresta} è un grafo non orientato privo di cicli semplici, ovvero un grafo le cui componenti connesse sono alberi. Uno \textbf{spanning tree} (albero ricoprente) di un grafo connesso $G = (V,E)$ è un albero $T = (V, E')$ con $E' \subseteq E$.
+\end{definizione}
+
+In altre parole, uno spanning tree contiene tutti i vertici di $G$ e quanti archi bastano per tenerli collegati, senza formare cicli. Nel seguito identifichiamo spesso uno spanning tree con l'insieme dei suoi archi, e scriviamo ad esempio $e \in T$ oppure $T \setminus \{e\}$. Gli alberi hanno le seguenti proprietà, che enunciamo senza dimostrazione.
+
+\begin{teorema}[Proprietà degli alberi]\label{teo:mst-alberi}
+Sia $T = (V, E')$ un albero. Allora:
+\begin{enumerate}
+    \item $|E'| = |V| - 1$.
+    \item Tra due vertici qualsiasi di $T$ esiste un unico cammino semplice.
+    \item Togliendo da $T$ un arco $(u,v)$ si ottiene una foresta di due alberi, uno che contiene $u$ e l'altro che contiene $v$.
+    \item Aggiungendo a $T$ un arco $(u,v)$ tra due suoi vertici non adiacenti si forma un unico ciclo semplice, composto dall'arco $(u,v)$ e dal cammino da $u$ a $v$ in $T$.
+\end{enumerate}
+Inoltre ogni grafo connesso ha almeno uno spanning tree, e un grafo connesso con $|V|$ vertici e $|V| - 1$ archi è un albero.
+\end{teorema}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % (a) proprietà 3: togliendo (x,y) restano due alberi, uno con x e l'altro con y
+  \node[gc] (au) at (0,0) {$u$};
+  \node[gc] (ax) at (1,0.9) {$x$};
+  \node[gv] (ay) at (2.3,0.9) {$y$};
+  \node[gv] (av) at (3.3,0) {$v$};
+  \node[gc] (as) at (-0.9,0.9) {$s$};
+  \node[gc] (az) at (1,2.1) {$z$};
+  \node[gv] (aw) at (2.3,2.1) {$w$};
+  \node[gv] (at) at (4.2,0.9) {$t$};
+  \draw[ge] (au) -- (as);
+  \draw[ge] (au) -- (ax);
+  \draw[ge] (ax) -- (az);
+  \draw[ge] (ay) -- (aw);
+  \draw[ge] (ay) -- (av);
+  \draw[ge] (av) -- (at);
+  \draw[MstRosso, line width=1.1pt, densely dashed] (ax) -- node[MstRosso, font=\small] {$\times$} (ay);
+  \node[lab] at (1.65,-0.8) {(a)};
+  % (b) proprietà 4: aggiungendo (u,v) si forma un ciclo con il cammino da u a v
+  \begin{scope}[xshift=6.3cm]
+    \draw[gh] (0,0) -- (1,0.9) -- (2.3,0.9) -- (3.3,0);
+    \node[gv] (u) at (0,0) {$u$};
+    \node[gv] (x) at (1,0.9) {$x$};
+    \node[gv] (y) at (2.3,0.9) {$y$};
+    \node[gv] (v) at (3.3,0) {$v$};
+    \node[gv] (s) at (-0.9,0.9) {$s$};
+    \node[gv] (z) at (1,2.1) {$z$};
+    \node[gv] (w) at (2.3,2.1) {$w$};
+    \node[gv] (t) at (4.2,0.9) {$t$};
+    \draw[ge] (u) -- (s);
+    \draw[ge] (x) -- (z);
+    \draw[ge] (y) -- (w);
+    \draw[ge] (v) -- (t);
+    \draw[gs] (u) -- (x) -- (y) -- (v);
+    \draw[ObsColor, line width=1.4pt, densely dashed] (u) -- node[below, font=\small] {$(u,v)$} (v);
+    \node[lab] at (1.65,-0.8) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Le proprietà 3 e 4 del teorema~\ref{teo:mst-alberi}. (a) Togliendo dall'albero l'arco $(x,y)$ si ottengono due alberi: quello che contiene $x$, con i vertici evidenziati, e quello che contiene $y$. (b) Aggiungendo all'albero l'arco tratteggiato $(u,v)$ si forma il ciclo $\langle u, x, y, v, u \rangle$, composto da $(u,v)$ e dal cammino da $u$ a $v$ nell'albero, evidenziato.}
+\label{fig:mst-ciclo-unico}
+\end{figure}
+
+\section{Il problema}\label{sec:mst-problema}
+Possiamo ora definire il problema in maniera precisa.
+
+\begin{definizione}[Minimum spanning tree]\label{def:mst}
+Sia $G = (V,E)$ un grafo non orientato e connesso, con una funzione peso $w : E \to \mathbb{R}$. Un \textbf{minimum spanning tree} (MST) di $G$ è uno spanning tree $T = (V, E')$ tale che, per ogni spanning tree $T_1 = (V, E_1')$ di $G$, si abbia:
+\[
+w(T) = \sum_{e \in E'} w(e) \le \sum_{e \in E_1'} w(e) = w(T_1)
+\]
+dove $w(T)$ è il \textbf{peso} dell'albero $T$, ovvero la somma dei pesi dei suoi archi.
+\end{definizione}
+
+Il nome completo sarebbe minimum-weight spanning tree: tutti gli spanning tree hanno lo stesso numero di archi, $|V| - 1$, e quello che si minimizza è il peso. Un MST esiste sempre: un grafo connesso ha almeno uno spanning tree, e gli spanning tree sono in numero finito. Tuttavia non è detto che sia unico: se tutti gli archi hanno lo stesso peso, ad esempio, ogni spanning tree è minimo. Nella sezione~\ref{sec:mst-unicita} vedremo una condizione che garantisce l'unicità.
+
+\paragraph{Applicazioni.}
+Il problema compare ogni volta che si vogliono collegare degli oggetti spendendo il meno possibile:
+\begin{itemize}
+    \item \textbf{Progettazione di reti}: reti di calcolatori, reti elettriche e reti di telecomunicazione, in cui tutti i nodi vanno collegati con la minima quantità di cavi.
+    \item \textbf{Circuiti elettronici}: i pin di un circuito che devono avere lo stesso potenziale elettrico vanno collegati tra loro da fili, e conviene usare la minima quantità di filo.
+    \item \textbf{$k$-clustering}: si vogliono dividere degli oggetti in $k$ gruppi (cluster), in modo che oggetti simili stiano nello stesso gruppo e oggetti diversi in gruppi diversi.
+\end{itemize}
+
+\subsection{Ricerca esaustiva}\label{sec:mst-esaustiva}
+Il modo più diretto di risolvere il problema è la \textbf{ricerca esaustiva}: si elencano tutti gli spanning tree del grafo, e tra questi si cerca quello di peso minimo. Consideriamo il grafo $G$ della figura~\ref{fig:mst-esaustiva}, con quattro vertici e cinque archi.
+
+Uno spanning tree di $G$ ha $3$ archi, e ci sono $\binom{5}{3} = 10$ modi di sceglierne $3$ tra $5$. Due di queste scelte, tuttavia, formano un ciclo: $\{(a,b), (a,d), (b,d)\}$ e $\{(b,c), (b,d), (c,d)\}$. Restano quindi $8$ spanning tree, $T_1, \ldots, T_8$, e il più leggero è $T_4$, di peso $9$: si tratta del minimum spanning tree di $G$.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:esaustiva
+\begin{tikzpicture}[mst]
+  % G
+  \node[gv] (p0a) at (0,0) {$a$};
+  \node[gv] (p0b) at (1.4,-0.95) {$b$};
+  \node[gv] (p0c) at (2.8,0) {$c$};
+  \node[gv] (p0d) at (1.4,0.95) {$d$};
+  \draw[ge] (p0a) -- node[gw] {$1$} (p0b);
+  \draw[ge] (p0a) -- node[gw] {$4$} (p0d);
+  \draw[ge] (p0b) -- node[gw] {$5$} (p0c);
+  \draw[ge] (p0b) -- node[gw] {$3$} (p0d);
+  \draw[ge] (p0c) -- node[gw] {$6$} (p0d);
+  \node[lab] at (1.4,-1.55) {$G$};
+  % T1
+  \node[gv] (p1a) at (3.75,0) {$a$};
+  \node[gv] (p1b) at (5.15,-0.95) {$b$};
+  \node[gv] (p1c) at (6.55,0) {$c$};
+  \node[gv] (p1d) at (5.15,0.95) {$d$};
+  \draw[ge] (p1a) -- node[gw] {$4$} (p1d);
+  \draw[ge] (p1b) -- node[gw] {$3$} (p1d);
+  \draw[ge] (p1c) -- node[gw] {$6$} (p1d);
+  \node[lab] at (5.15,-1.55) {$w(T_1) = 13$};
+  % T2
+  \node[gv] (p2a) at (7.5,0) {$a$};
+  \node[gv] (p2b) at (8.9,-0.95) {$b$};
+  \node[gv] (p2c) at (10.3,0) {$c$};
+  \node[gv] (p2d) at (8.9,0.95) {$d$};
+  \draw[ge] (p2a) -- node[gw] {$4$} (p2d);
+  \draw[ge] (p2b) -- node[gw] {$5$} (p2c);
+  \draw[ge] (p2b) -- node[gw] {$3$} (p2d);
+  \node[lab] at (8.9,-1.55) {$w(T_2) = 12$};
+  % T3
+  \node[gv] (p3a) at (0,-3.45) {$a$};
+  \node[gv] (p3b) at (1.4,-4.4) {$b$};
+  \node[gv] (p3c) at (2.8,-3.45) {$c$};
+  \node[gv] (p3d) at (1.4,-2.5) {$d$};
+  \draw[ge] (p3a) -- node[gw] {$1$} (p3b);
+  \draw[ge] (p3b) -- node[gw] {$3$} (p3d);
+  \draw[ge] (p3c) -- node[gw] {$6$} (p3d);
+  \node[lab] at (1.4,-5) {$w(T_3) = 10$};
+  % T4
+  \node[gv] (p4a) at (3.75,-3.45) {$a$};
+  \node[gv] (p4b) at (5.15,-4.4) {$b$};
+  \node[gv] (p4c) at (6.55,-3.45) {$c$};
+  \node[gv] (p4d) at (5.15,-2.5) {$d$};
+  \draw[ge] (p4a) -- node[gw] {$1$} (p4b);
+  \draw[ge] (p4b) -- node[gw] {$5$} (p4c);
+  \draw[ge] (p4b) -- node[gw] {$3$} (p4d);
+  \node[lab] at (5.15,-5) {$w(T_4) = 9$};
+  \draw[FigColor, line width=0.8pt, rounded corners=6pt] (3.25,-5.35) rectangle (7.05,-2.1);
+  % T5
+  \node[gv] (p5a) at (7.5,-3.45) {$a$};
+  \node[gv] (p5b) at (8.9,-4.4) {$b$};
+  \node[gv] (p5c) at (10.3,-3.45) {$c$};
+  \node[gv] (p5d) at (8.9,-2.5) {$d$};
+  \draw[ge] (p5a) -- node[gw] {$1$} (p5b);
+  \draw[ge] (p5a) -- node[gw] {$4$} (p5d);
+  \draw[ge] (p5c) -- node[gw] {$6$} (p5d);
+  \node[lab] at (8.9,-5) {$w(T_5) = 11$};
+  % T6
+  \node[gv] (p6a) at (0,-6.9) {$a$};
+  \node[gv] (p6b) at (1.4,-7.85) {$b$};
+  \node[gv] (p6c) at (2.8,-6.9) {$c$};
+  \node[gv] (p6d) at (1.4,-5.95) {$d$};
+  \draw[ge] (p6a) -- node[gw] {$4$} (p6d);
+  \draw[ge] (p6b) -- node[gw] {$5$} (p6c);
+  \draw[ge] (p6c) -- node[gw] {$6$} (p6d);
+  \node[lab] at (1.4,-8.45) {$w(T_6) = 15$};
+  % T7
+  \node[gv] (p7a) at (3.75,-6.9) {$a$};
+  \node[gv] (p7b) at (5.15,-7.85) {$b$};
+  \node[gv] (p7c) at (6.55,-6.9) {$c$};
+  \node[gv] (p7d) at (5.15,-5.95) {$d$};
+  \draw[ge] (p7a) -- node[gw] {$1$} (p7b);
+  \draw[ge] (p7b) -- node[gw] {$5$} (p7c);
+  \draw[ge] (p7c) -- node[gw] {$6$} (p7d);
+  \node[lab] at (5.15,-8.45) {$w(T_7) = 12$};
+  % T8
+  \node[gv] (p8a) at (7.5,-6.9) {$a$};
+  \node[gv] (p8b) at (8.9,-7.85) {$b$};
+  \node[gv] (p8c) at (10.3,-6.9) {$c$};
+  \node[gv] (p8d) at (8.9,-5.95) {$d$};
+  \draw[ge] (p8a) -- node[gw] {$1$} (p8b);
+  \draw[ge] (p8a) -- node[gw] {$4$} (p8d);
+  \draw[ge] (p8b) -- node[gw] {$5$} (p8c);
+  \node[lab] at (8.9,-8.45) {$w(T_8) = 10$};
+\end{tikzpicture}
+%% END:esaustiva
+\caption{La ricerca esaustiva sul grafo $G$, con quattro vertici e cinque archi: gli otto spanning tree $T_1, \ldots, T_8$, ognuno con il suo peso. Il minimum spanning tree è $T_4$, di peso $9$.}
+\label{fig:mst-esaustiva}
+\end{figure}
+
+La ricerca esaustiva, tuttavia, richiede tempo esponenziale. Il numero di spanning tree del grafo completo\footnote{Per grafo completo si intende un grafo in cui ogni coppia di vertici distinti è collegata da un arco. Il grafo completo con $n$ vertici si indica con $K_n$.} con $n$ vertici è infatti dato dalla \textbf{formula di Cayley} \cite{Cayley1889}:
+\[
+n^{n-2}
+\]
+
+\begin{esempiofig}
+Il grafo completo $K_5$ ha $5$ vertici e $10$ archi. Per la formula di Cayley, i suoi spanning tree sono $5^{5-2} = 5^3 = 125$, e la ricerca esaustiva dovrebbe calcolare il peso di ciascuno. Con $n = 10$ vertici gli spanning tree diventano $10^8$, ovvero cento milioni, e con $n = 20$ sono $20^{18} \approx 2{,}6 \cdot 10^{23}$.
+\tcblower
+\begin{tikzpicture}[mst]
+  \foreach \i in {0,...,4} \node[pt, minimum size=1.8mm] (k\i) at ({90+72*\i}:1.15) {};
+  \foreach \a/\b in {0/1, 0/2, 0/3, 0/4, 1/2, 1/3, 1/4, 2/3, 2/4, 3/4} \draw[ge] (k\a) -- (k\b);
+  \node[lab] at (0,-1.45) {$K_5$};
+\end{tikzpicture}
+\end{esempiofig}
+
+\section{Il processo di colorazione}\label{sec:mst-colorazione}
+Gli algoritmi che studieremo sono dovuti a Borůvka, Kruskal e Prim. Si tratta di algoritmi greedy, basati tutti sullo stesso \textbf{processo di colorazione} degli archi: si parte con tutti gli archi non colorati, e a ogni passo se ne colora uno, di blu se entra nell'albero o di rosso se ne resta fuori.
+
+In generale, a ogni passo gli archi che si possono colorare sono più di uno, e il processo non stabilisce quale scegliere: si dice quindi che è non deterministico. Ogni algoritmo fissa una propria regola per questa scelta, ma il risultato è corretto in tutti e tre i casi. Per descrivere i passi ci serve la nozione di taglio.
+
+\begin{definizione}[Taglio]\label{def:mst-taglio}
+Sia $G = (V,E)$ un grafo non orientato e connesso. Un \textbf{taglio} di $G$ è una partizione\footnote{Una partizione è un modo di dividere $V$ in gruppi, dove ogni elemento appartiene a uno e un solo gruppo.} $(V_1, V_2)$ di $V$ non banale, ovvero tale che $V_1 \ne \emptyset$ e $V_2 \ne \emptyset$. Un arco $(u,v)$ con $u \in V_1$ e $v \in V_2$ \textbf{attraversa} il taglio $(V_1, V_2)$.
+\end{definizione}
+
+Un taglio è individuato da uno dei suoi due lati, in quanto $V_2 = V \setminus V_1$. La figura~\ref{fig:mst-taglio} mostra un taglio del grafo che useremo negli esempi degli algoritmi: i vertici di $V_1$ sono evidenziati, e la linea tratteggiata separa i due lati. Gli archi che attraversano il taglio sono quelli che la linea interseca.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:taglio
+\begin{tikzpicture}[mst]
+  \draw[ObsColor, thick, dashed] plot[smooth] coordinates {(-0.8,0.95) (0.21,0.65) (0.8,0.3) (2,-0.25) (3.2,0.3) (3.79,0.65) (4.8,0.95)};
+  \node[gc] (ta) at (2,3) {$a$};
+  \node[gc] (tb) at (0,2.2) {$b$};
+  \node[gc] (tc) at (4,2.2) {$c$};
+  \node[gc] (td) at (2,1.2) {$d$};
+  \node[gv] (te) at (0.3,0) {$e$};
+  \node[gv] (tf) at (3.7,0) {$f$};
+  \node[gv] (tg) at (2,-0.9) {$g$};
+  \draw[ge] (ta) -- node[gw] {$8$} (tb);
+  \draw[ge] (ta) -- node[gw] {$5$} (tc);
+  \draw[ge] (tb) -- node[gw] {$10$} (tc);
+  \draw[ge] (tb) -- node[gw] {$2$} (td);
+  \draw[ge] (tc) -- node[gw] {$3$} (td);
+  \draw[ge] (tb) -- node[gw] {$18$} (te);
+  \draw[ge] (tc) -- node[gw] {$16$} (tf);
+  \draw[ge] (td) -- node[gw] {$12$} (te);
+  \draw[ge] (td) -- node[gw] {$30$} (tf);
+  \draw[ge] (td) -- node[gw] {$14$} (tg);
+  \draw[ge] (te) -- node[gw] {$4$} (tg);
+  \draw[ge] (tf) -- node[gw] {$26$} (tg);
+  \node[lab] at (2,3.6) {$V_1 = \{a,b,c,d\}$};
+  \node[lab] at (2,-1.5) {$V_2 = \{e,f,g\}$};
+\end{tikzpicture}
+%% END:taglio
+\caption{Il taglio $(\{a,b,c,d\}, \{e,f,g\})$. Lo attraversano gli archi $(b,e)$, $(c,f)$, $(d,e)$, $(d,f)$ e $(d,g)$, e il più leggero è $(d,e)$, di peso $12$.}
+\label{fig:mst-taglio}
+\end{figure}
+
+Per costruire l'albero dobbiamo decidere, per ogni arco, se entra o se resta fuori. Ci sono due situazioni in cui la scelta è facile.
+
+La prima riguarda i tagli. L'albero deve collegare i due lati di ogni taglio, quindi almeno uno degli archi che lo attraversano deve entrare: conviene prendere il più leggero. Nella figura~\ref{fig:mst-taglio}, ad esempio, è $(d,e)$, di peso $12$.
+
+La seconda riguarda i cicli. Un albero non contiene cicli, quindi almeno un arco di ogni ciclo deve restare fuori: conviene scartare il più pesante. Nello stesso grafo, tra gli archi del ciclo $\langle b, c, d, b \rangle$, di peso $10$, $3$ e $2$, si scarta $(b,c)$.
+
+\begin{definizione}[Processo di colorazione]\label{def:mst-colorazione}
+All'inizio nessun arco è colorato. Finché è possibile, si esegue uno dei due passi seguenti, a scelta\footnote{Questa scelta è quella che cambia a seconda dell'algoritmo.}.
+
+\textbf{Passo blu} (un arco entra nell'albero):
+\begin{enumerate}
+    \item Si sceglie un taglio che non è attraversato da archi blu.
+    \item Tra gli archi non colorati che lo attraversano, si colora di blu quello di peso minimo.
+\end{enumerate}
+\textbf{Passo rosso} (un arco resta fuori dall'albero):
+\begin{enumerate}
+    \item Si sceglie un ciclo semplice che non contiene archi rossi.
+    \item Tra gli archi non colorati del ciclo, si colora di rosso quello di peso massimo.
+\end{enumerate}
+A parità di peso, si sceglie uno qualsiasi degli archi.
+\end{definizione}
+
+Le due condizioni sul taglio e sul ciclo hanno un motivo preciso. Se un taglio è già attraversato da un arco blu, i suoi due lati sono già collegati, e quel taglio non ci obbliga ad aggiungere un altro arco. Allo stesso modo, se un ciclo contiene già un arco rosso, il ciclo è già spezzato, e non ci obbliga a scartarne un altro.
+
+Il processo è \textbf{non deterministico}: non stabilisce quale passo applicare, né su quale taglio o su quale ciclo. Un passo si può applicare soltanto se il taglio, o il ciclo, ha almeno un arco non colorato. Ogni passo colora un arco che non era colorato, e un arco colorato non cambia più colore. Si noti che il passo blu ignora gli archi rossi che attraversano il taglio, così come il passo rosso ignora gli archi blu del ciclo.
+
+Durante il processo, chiamiamo \textbf{albero blu} ogni componente connessa del grafo $(V, B)$, dove $B$ è l'insieme degli archi blu. All'inizio ogni vertice è un albero blu a sé, e ogni arco blu unisce due alberi blu in uno solo (vedremo che gli archi blu non formano mai cicli). Se $S$ è un albero blu e $V[S]$ è l'insieme dei suoi vertici, il taglio $(V[S], V \setminus V[S])$ non è attraversato da archi blu: un arco blu con un estremo in $S$ appartiene infatti a $S$.
+
+\subsection{Un esempio}\label{sec:mst-colorazione-esempio}
+Torniamo al grafo della figura~\ref{fig:mst-esaustiva}, e applichiamo il processo di colorazione con la seguente sequenza di passi, illustrata nella figura~\ref{fig:mst-colorazione}:
+\begin{enumerate}
+    \item Passo rosso sul ciclo $\langle d, b, c, d \rangle$: i suoi archi non colorati sono $(b,d)$, $(b,c)$ e $(c,d)$, di peso $3$, $5$ e $6$. Il più pesante è $(c,d)$, che diventa rosso.
+    \item Passo rosso sul ciclo $\langle a, d, b, a \rangle$: gli archi non colorati sono $(a,d)$, $(b,d)$ e $(a,b)$, di peso $4$, $3$ e $1$, e $(a,d)$ diventa rosso.
+    \item Passo blu sul taglio $(\{a\}, \{b,c,d\})$: l'arco $(a,d)$ è già rosso e si ignora, quindi l'unico arco non colorato del taglio è $(a,b)$, che diventa blu.
+    \item Passo blu sul taglio $(\{d\}, \{a,b,c\})$: gli archi $(a,d)$ e $(c,d)$ sono rossi, e $(b,d)$ diventa blu.
+    \item Passo blu sul taglio $(\{c\}, \{a,b,d\})$: l'arco $(c,d)$ è rosso, e $(b,c)$ diventa blu.
+\end{enumerate}
+
+Ora tutti gli archi sono colorati, e gli archi blu formano proprio l'albero $T_4$, che la ricerca esaustiva aveva indicato come minimo. Non si tratta di un caso: nella prossima sezione dimostriamo che, qualunque sia la sequenza dei passi, alla fine gli archi blu formano sempre un minimum spanning tree.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{mst}[algo=colorazione, graph=quattro, steps={rosso d b c, rosso a d b, blu a, blu d, blu c}]
+%% GEN:colorazione
+\begin{tikzpicture}[mst]
+  % (a) inizio
+  \node[gv] (c0a) at (0,0) {$a$};
+  \node[gv] (c0b) at (1.4,-0.95) {$b$};
+  \node[gv] (c0c) at (2.8,0) {$c$};
+  \node[gv] (c0d) at (1.4,0.95) {$d$};
+  \draw[ge] (c0a) -- node[gw] {$1$} (c0b);
+  \draw[ge] (c0a) -- node[gw] {$4$} (c0d);
+  \draw[ge] (c0b) -- node[gw] {$5$} (c0c);
+  \draw[ge] (c0b) -- node[gw] {$3$} (c0d);
+  \draw[ge] (c0c) -- node[gw] {$6$} (c0d);
+  \node[lab] at (1.4,-1.55) {(a) inizio};
+  % (b) passo rosso
+  \draw[gh] (5.25,-0.95) -- (5.25,0.95);
+  \draw[gh] (5.25,-0.95) -- (6.65,0);
+  \draw[gh] (6.65,0) -- (5.25,0.95);
+  \node[gv] (c1a) at (3.85,0) {$a$};
+  \node[gv] (c1b) at (5.25,-0.95) {$b$};
+  \node[gv] (c1c) at (6.65,0) {$c$};
+  \node[gv] (c1d) at (5.25,0.95) {$d$};
+  \draw[ge] (c1a) -- node[gw] {$1$} (c1b);
+  \draw[ge] (c1a) -- node[gw] {$4$} (c1d);
+  \draw[ge] (c1b) -- node[gw] {$5$} (c1c);
+  \draw[ge] (c1b) -- node[gw] {$3$} (c1d);
+  \draw[gr] (c1c) -- node[gw] {$6$} (c1d);
+  \node[lab] at (5.25,-1.55) {(b) passo rosso};
+  % (c) passo rosso
+  \draw[gh] (7.7,0) -- (9.1,0.95);
+  \draw[gh] (9.1,-0.95) -- (9.1,0.95);
+  \draw[gh] (7.7,0) -- (9.1,-0.95);
+  \node[gv] (c2a) at (7.7,0) {$a$};
+  \node[gv] (c2b) at (9.1,-0.95) {$b$};
+  \node[gv] (c2c) at (10.5,0) {$c$};
+  \node[gv] (c2d) at (9.1,0.95) {$d$};
+  \draw[ge] (c2a) -- node[gw] {$1$} (c2b);
+  \draw[gr] (c2a) -- node[gw] {$4$} (c2d);
+  \draw[ge] (c2b) -- node[gw] {$5$} (c2c);
+  \draw[ge] (c2b) -- node[gw] {$3$} (c2d);
+  \draw[gr] (c2c) -- node[gw] {$6$} (c2d);
+  \node[lab] at (9.1,-1.55) {(c) passo rosso};
+  % (d) passo blu
+  \draw[gh] (0,-3.05) -- (1.4,-4);
+  \draw[gh] (0,-3.05) -- (1.4,-2.1);
+  \node[gc] (c3a) at (0,-3.05) {$a$};
+  \node[gv] (c3b) at (1.4,-4) {$b$};
+  \node[gv] (c3c) at (2.8,-3.05) {$c$};
+  \node[gv] (c3d) at (1.4,-2.1) {$d$};
+  \draw[gb] (c3a) -- node[gw] {$1$} (c3b);
+  \draw[gr] (c3a) -- node[gw] {$4$} (c3d);
+  \draw[ge] (c3b) -- node[gw] {$5$} (c3c);
+  \draw[ge] (c3b) -- node[gw] {$3$} (c3d);
+  \draw[gr] (c3c) -- node[gw] {$6$} (c3d);
+  \node[lab] at (1.4,-4.6) {(d) passo blu};
+  % (e) passo blu
+  \draw[gh] (3.85,-3.05) -- (5.25,-2.1);
+  \draw[gh] (5.25,-4) -- (5.25,-2.1);
+  \draw[gh] (6.65,-3.05) -- (5.25,-2.1);
+  \node[gv] (c4a) at (3.85,-3.05) {$a$};
+  \node[gv] (c4b) at (5.25,-4) {$b$};
+  \node[gv] (c4c) at (6.65,-3.05) {$c$};
+  \node[gc] (c4d) at (5.25,-2.1) {$d$};
+  \draw[gb] (c4a) -- node[gw] {$1$} (c4b);
+  \draw[gr] (c4a) -- node[gw] {$4$} (c4d);
+  \draw[ge] (c4b) -- node[gw] {$5$} (c4c);
+  \draw[gb] (c4b) -- node[gw] {$3$} (c4d);
+  \draw[gr] (c4c) -- node[gw] {$6$} (c4d);
+  \node[lab] at (5.25,-4.6) {(e) passo blu};
+  % (f) passo blu
+  \draw[gh] (9.1,-4) -- (10.5,-3.05);
+  \draw[gh] (10.5,-3.05) -- (9.1,-2.1);
+  \node[gv] (c5a) at (7.7,-3.05) {$a$};
+  \node[gv] (c5b) at (9.1,-4) {$b$};
+  \node[gc] (c5c) at (10.5,-3.05) {$c$};
+  \node[gv] (c5d) at (9.1,-2.1) {$d$};
+  \draw[gb] (c5a) -- node[gw] {$1$} (c5b);
+  \draw[gr] (c5a) -- node[gw] {$4$} (c5d);
+  \draw[gb] (c5b) -- node[gw] {$5$} (c5c);
+  \draw[gb] (c5b) -- node[gw] {$3$} (c5d);
+  \draw[gr] (c5c) -- node[gw] {$6$} (c5d);
+  \node[lab] at (9.1,-4.6) {(f) passo blu};
+\end{tikzpicture}
+%% END:colorazione
+\end{widget}
+\caption{Il processo di colorazione sul grafo della figura~\ref{fig:mst-esaustiva}. (a) All'inizio nessun arco è colorato. (b) e (c) I due passi rossi, sui cicli $\langle d,b,c,d \rangle$ e $\langle a,d,b,a \rangle$. (d), (e) e (f) I tre passi blu, sui tagli con lato $\{a\}$, $\{d\}$ e $\{c\}$. Gli archi blu sono spessi e quelli rossi tratteggiati, mentre il ciclo o il taglio di ogni passo è evidenziato.}
+\label{fig:mst-colorazione}
+\end{figure}
+
+\section{Correttezza del processo di colorazione}\label{sec:mst-correttezza}
+Durante l'esecuzione del processo di colorazione vale il seguente invariante.
+
+\begin{definizione}[Invariante del colore]\label{def:mst-invariante}
+Esiste un minimum spanning tree che contiene tutti gli archi blu e nessun arco rosso.
+\end{definizione}
+
+\begin{teorema}\label{teo:mst-colorazione}
+Ogni esecuzione del processo di colorazione colora tutti gli archi, e mantiene l'invariante del colore.
+\end{teorema}
+
+In altre parole, il processo non va mai in \textbf{stallo}: finché c'è un arco non colorato, si può applicare almeno un passo. Prima di dimostrare il teorema, vediamo perché basta a risolvere il problema.
+
+\begin{corollario}\label{cor:mst-colorazione}
+Alla fine del processo di colorazione, gli archi blu formano un minimum spanning tree.
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Sia $E_B$ l'insieme degli archi blu alla fine del processo. Per il teorema~\ref{teo:mst-colorazione} vale l'invariante del colore, quindi esiste un minimum spanning tree $T = (V,E')$ che contiene tutti gli archi blu e nessun arco rosso. Ancora per il teorema, alla fine non ci sono archi non colorati: ogni arco di $E'$ è quindi blu, e $E' = E_B$. Ne consegue che $(V, E_B)$ è un minimum spanning tree. \hfill $\square$
+
+Dimostriamo il teorema con due lemmi: il primo riguarda l'invariante, il secondo lo stallo.
+
+\subsection{Mantenimento dell'invariante}\label{sec:mst-invariante}
+
+\begin{lemma}\label{lem:mst-invariante}
+Ogni passo blu e ogni passo rosso mantengono l'invariante del colore.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Procediamo per induzione sul numero dei passi. All'inizio l'invariante vale banalmente: non ci sono né archi blu né archi rossi, e un minimum spanning tree esiste sempre. Supponiamo ora che dopo $k$ passi esista un minimum spanning tree $T$ che contiene tutti gli archi blu e nessun arco rosso (ipotesi induttiva), e consideriamo il passo $k+1$.
+
+\textbf{Passo blu.} Il passo $k+1$ colora di blu l'arco $e = (u,v)$, che attraversa il taglio $(V_1, V_2)$ non attraversato da archi blu, con $u \in V_1$ e $v \in V_2$. Se $e \in T$, l'albero $T$ verifica l'invariante anche dopo il passo, e non c'è niente da dimostrare.
+
+Sia allora $e \notin T$ (figura~\ref{fig:mst-passo-blu}). Il cammino da $u$ a $v$ in $T$ parte da $V_1$ e arriva in $V_2$, quindi almeno uno dei suoi archi attraversa il taglio: se nessuno lo attraversasse, tutti i suoi vertici starebbero in $V_1$. Sia $(u_1,v_1)$ questo arco.
+
+L'arco $(u_1,v_1)$ non è né rosso né blu: appartiene a $T$, che non contiene archi rossi, e attraversa il taglio, che non è attraversato da archi blu. Si tratta quindi di un arco non colorato che attraversa il taglio, e per la scelta del passo blu:
+\[
+w(u,v) \le w(u_1,v_1)
+\]
+
+Sia $T' = (T \setminus \{(u_1,v_1)\}) \cup \{(u,v)\}$. Togliendo $(u_1,v_1)$ da $T$ si ottengono due alberi, uno con $u$ e l'altro con $v$: l'unico cammino tra $u$ e $v$ in $T$ passava infatti per $(u_1,v_1)$. L'arco $(u,v)$ ricollega i due alberi, quindi $T'$ è uno spanning tree di $G$.
+
+Poiché $T$ è un minimum spanning tree, si ha:
+\[
+w(T) \le w(T') = w(T) - w(u_1,v_1) + w(u,v)
+\]
+da cui $w(u_1,v_1) \le w(u,v)$. Le due disuguaglianze danno $w(u,v) = w(u_1,v_1)$, e quindi $w(T') = w(T)$: anche $T'$ è un minimum spanning tree. Inoltre $T'$ contiene tutti gli archi blu, compreso $(u,v)$, perché l'arco tolto non era blu, e nessun arco rosso. L'invariante vale quindi anche dopo il passo $k+1$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % il taglio usato dal passo blu
+  \draw[ObsColor, thick, dashed] (0,3.1) -- (4.4,-0.2);
+  \node[lab] at (0.45,0.35) {$V_1$};
+  \node[lab] at (4.05,2.65) {$V_2$};
+  % il cammino da u a v in T
+  \node[pt, label={left:$u$}] (u) at (1.2,1.4) {};
+  \node[pt] (p1) at (1.5,0.6) {};
+  \node[pt] (p2) at (2.2,0.2) {};
+  \node[pt, label={below:$u_1$}] (u1) at (2.9,0.55) {};
+  \node[pt, label={right:$v_1$}] (v1) at (3.5,1.15) {};
+  \node[pt] (p3) at (3.45,1.95) {};
+  \node[pt] (p4) at (2.8,2.45) {};
+  \node[pt, label={above:$v$}] (v) at (2.0,2.1) {};
+  \draw[ge, line width=1pt] (u) -- (p1) -- (p2) -- (u1);
+  \draw[ge, line width=1pt] (v1) -- (p3) -- (p4) -- (v);
+  \draw[ObsColor, line width=1.4pt] (u1) -- node[ObsColor, font=\small] {$\times$} (v1);
+  \draw[gb] (u) -- node[left=2pt, MstBlu, font=\small] {$e$} (v);
+\end{tikzpicture}
+\caption{Il passo blu colora l'arco $e = (u,v)$, che non appartiene a $T$. Il cammino da $u$ a $v$ in $T$, in grigio, attraversa il taglio con l'arco $(u_1,v_1)$: scambiando $(u_1,v_1)$ con $e$ si ottiene l'albero $T'$.}
+\label{fig:mst-passo-blu}
+\end{figure}
+
+\textbf{Passo rosso.} Il passo $k+1$ colora di rosso l'arco $e = (u,v)$ di un ciclo semplice che non contiene archi rossi. Se $e \notin T$, l'albero $T$ continua a non contenere archi rossi, e non c'è niente da dimostrare.
+
+Sia allora $e \in T$ (figura~\ref{fig:mst-passo-rosso}). Togliendo $e$ da $T$ si ottengono due alberi, uno con $u$ e l'altro con $v$, e i loro insiemi di vertici formano un taglio $(V_1, V_2)$, con $u \in V_1$ e $v \in V_2$. Gli archi del ciclo diversi da $e$ formano un cammino da $u$ a $v$, quindi uno di essi attraversa il taglio: sia $(u_1,v_1)$ questo arco.
+
+L'arco $(u_1,v_1)$ non è rosso, perché il ciclo non contiene archi rossi. Non è nemmeno blu: tutti gli archi blu stanno in $T$, e l'unico arco di $T$ che attraversa il taglio è proprio $e$. Poiché $e$ ha peso massimo tra gli archi non colorati del ciclo:
+\[
+w(u,v) \ge w(u_1,v_1)
+\]
+
+Sia $T'' = (T \setminus \{(u,v)\}) \cup \{(u_1,v_1)\}$. L'arco $(u_1,v_1)$ ricollega i due alberi ottenuti togliendo $e$, quindi $T''$ è uno spanning tree di $G$, e poiché $T$ è un minimum spanning tree:
+\[
+w(T) \le w(T'') = w(T) - w(u,v) + w(u_1,v_1)
+\]
+da cui $w(u,v) \le w(u_1,v_1)$. Quindi $w(u,v) = w(u_1,v_1)$, e $w(T'') = w(T)$. Anche $T''$ è un minimum spanning tree, e contiene tutti gli archi blu e nessun arco rosso: l'arco tolto è $e$, che ora è rosso, e l'arco aggiunto $(u_1,v_1)$ non è rosso. L'invariante vale quindi anche in questo caso. \hfill $\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % i due alberi che restano togliendo e da T
+  \draw[RuleGray, dashed] (0.95,1.0) ellipse (0.95 and 1.3);
+  \draw[RuleGray, dashed] (3.45,1.0) ellipse (0.95 and 1.3);
+  \node[lab] at (0.95,2.6) {$V_1$};
+  \node[lab] at (3.45,2.6) {$V_2$};
+  % il ciclo usato dal passo rosso
+  \node[pt, label={above left:$u$}] (u) at (1.3,1.8) {};
+  \node[pt, label={above right:$v$}] (v) at (3.1,1.8) {};
+  \node[pt] (q1) at (3.9,1.0) {};
+  \node[pt, label={below right:$v_1$}] (v1) at (3.1,0.2) {};
+  \node[pt, label={below left:$u_1$}] (u1) at (1.3,0.2) {};
+  \node[pt] (q2) at (0.5,1.0) {};
+  \draw[gr, line width=1.6pt] (u) -- node[above, pos=0.3, MstRosso, font=\small] {$e$} (v);
+  \draw[ge, line width=1pt] (v) -- (q1) -- (v1);
+  \draw[ObsColor, line width=1.4pt] (v1) -- (u1);
+  \draw[ge, line width=1pt] (u1) -- (q2) -- (u);
+  % il taglio indotto dalla rimozione di e
+  \draw[ObsColor, thick, dashed] (2.2,3.0) -- (2.2,-0.6);
+\end{tikzpicture}
+\caption{Il passo rosso colora l'arco $e = (u,v)$ del ciclo, che appartiene a $T$. Togliendo $e$ da $T$ si ottengono due alberi, i cui vertici formano il taglio $(V_1, V_2)$. Il resto del ciclo va da $u$ a $v$, quindi attraversa il taglio con un altro arco $(u_1,v_1)$, che prende il posto di $e$ nell'albero $T''$.}
+\label{fig:mst-passo-rosso}
+\end{figure}
+
+\subsection{Assenza di stallo}\label{sec:mst-stallo}
+
+\begin{lemma}\label{lem:mst-stallo}
+Se un arco non è colorato, si può applicare almeno un passo blu o un passo rosso. Al termine del processo di colorazione, quindi, tutti gli archi sono colorati.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Sia $e = (u,v)$ un arco non colorato, e sia $T$ un minimum spanning tree che contiene tutti gli archi blu e nessun arco rosso, che esiste per il lemma~\ref{lem:mst-invariante}. Distinguiamo due casi:
+\begin{itemize}
+    \item Se $e \in T$, togliendo $e$ da $T$ si ottengono due alberi, i cui insiemi di vertici formano un taglio $(V_1, V_2)$. L'unico arco di $T$ che attraversa il taglio è $e$, che non è colorato, e tutti gli archi blu stanno in $T$: il taglio non è quindi attraversato da archi blu. Poiché $e$ lo attraversa, si può applicare un passo blu al taglio.
+    \item Se $e \notin T$, sia $\pi_{u,v}$ il cammino da $u$ a $v$ in $T$, e consideriamo il ciclo semplice formato da $\pi_{u,v}$ e dall'arco $e$. Gli archi di $\pi_{u,v}$ stanno in $T$, quindi non sono rossi, ed $e$ non è colorato: il ciclo non contiene archi rossi, e contiene almeno un arco non colorato. Si può quindi applicare un passo rosso al ciclo. \hfill $\square$
+\end{itemize}
+
+\paragraph{Dimostrazione del teorema~\ref{teo:mst-colorazione}.}
+Per il lemma~\ref{lem:mst-invariante}, l'invariante del colore vale dopo ogni passo. Ogni passo colora un arco non colorato, quindi il processo termina dopo al più $|E|$ passi, e per il lemma~\ref{lem:mst-stallo} al termine tutti gli archi sono colorati. \hfill $\square$
+
+\section{Algoritmo di Borůvka}\label{sec:mst-boruvka}
+Gli algoritmi di Borůvka, Kruskal e Prim sono tre strategie diverse per scegliere i passi del processo di colorazione. Per l'algoritmo di Borůvka, supponiamo che gli archi siano ordinati totalmente da un ordinamento in accordo con i pesi, ovvero tale che, per ogni coppia di archi $e$ ed $e'$:
+\[
+w(e) < w(e') \implies e < e'
+\]
+Ad esempio, si possono ordinare gli archi per peso e, a parità di peso, in ordine lessicografico. Nel seguito, l'arco minimo di un insieme di archi è il primo secondo questo ordinamento.
+
+L'algoritmo applica il seguente passo, detto \textbf{fase}, finché è possibile: per ciascun albero blu, si seleziona l'arco minimo non ancora colorato tra quelli \textbf{incidenti} sull'albero, ovvero con un solo estremo nell'albero. Poi si colorano di blu tutti gli archi selezionati. Alla fine, si colorano di rosso gli archi non ancora colorati.
+
+\paragraph{Correttezza.}
+Una fase colora più archi insieme, quindi non è un passo del processo di colorazione. Basta però colorare gli archi selezionati uno alla volta, in ordine crescente, perché ognuno sia un passo blu. Sia $e$ un arco selezionato dall'albero blu $S$. Quando arriva il turno di $e$, il taglio $(V[S], V \setminus V[S])$ potrebbe essere attraversato soltanto da un arco blu colorato nella stessa fase, prima di $e$. Un arco di questo tipo, tuttavia, sarebbe incidente su $S$, non colorato all'inizio della fase e minore di $e$, contro la scelta di $e$.
+
+Il taglio non è quindi attraversato da archi blu, ed $e$ è l'arco minimo tra quelli non colorati che lo attraversano: colorarlo di blu è un passo blu. Finché c'è più di un albero blu, una nuova fase è possibile: il grafo è connesso, quindi ogni albero blu ha almeno un arco incidente, che non è né blu né rosso.
+
+Al termine resta un solo albero blu, che contiene tutti i vertici. Se un arco $(u,v)$ non è ancora colorato, i suoi estremi sono collegati da un cammino di archi blu, che insieme a $(u,v)$ forma un ciclo senza archi rossi. L'unico arco non colorato del ciclo è $(u,v)$, quindi colorarlo di rosso è un passo rosso.
+
+\paragraph{Esempio.}
+Consideriamo il grafo della figura~\ref{fig:mst-boruvka}, con sette vertici e dodici archi, tutti di peso diverso. All'inizio ogni vertice è un albero blu a sé. Nella prima fase, $a$ seleziona $(a,c)$, $b$ e $d$ selezionano entrambi $(b,d)$, $c$ seleziona $(c,d)$, $e$ e $g$ selezionano $(e,g)$, mentre $f$ seleziona $(c,f)$. I cinque archi selezionati diventano blu, e restano due alberi blu: $\{a,b,c,d,f\}$ ed $\{e,g\}$.
+
+Nella seconda fase, entrambi gli alberi selezionano $(d,e)$, di peso $12$, che diventa blu. Resta un solo albero blu, e l'algoritmo colora di rosso i sei archi rimasti. Il minimum spanning tree ha peso:
+\[
+w(T) = w(a,c) + w(b,d) + w(c,d) + w(c,f) + w(d,e) + w(e,g) = 5 + 2 + 3 + 16 + 12 + 4 = 42
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{mst}[algo=boruvka, graph=sette]
+%% GEN:boruvka
+\begin{tikzpicture}[mst]
+  % (a) fase 1, selezione
+  \node[gv] (b0a) at (1.7,2.55) {$a$};
+  \node[gv] (b0b) at (0,1.87) {$b$};
+  \node[gv] (b0c) at (3.4,1.87) {$c$};
+  \node[gv] (b0d) at (1.7,1.02) {$d$};
+  \node[gv] (b0e) at (0.255,0) {$e$};
+  \node[gv] (b0f) at (3.145,0) {$f$};
+  \node[gv] (b0g) at (1.7,-0.765) {$g$};
+  \draw[ge] (b0a) -- node[gw] {$8$} (b0b);
+  \draw[ge] (b0a) -- node[gw] {$5$} (b0c);
+  \draw[ge] (b0b) -- node[gw] {$10$} (b0c);
+  \draw[ge] (b0b) -- node[gw] {$2$} (b0d);
+  \draw[ge] (b0c) -- node[gw] {$3$} (b0d);
+  \draw[ge] (b0b) -- node[gw] {$18$} (b0e);
+  \draw[ge] (b0c) -- node[gw] {$16$} (b0f);
+  \draw[ge] (b0d) -- node[gw] {$12$} (b0e);
+  \draw[ge] (b0d) -- node[gw] {$30$} (b0f);
+  \draw[ge] (b0d) -- node[gw] {$14$} (b0g);
+  \draw[ge] (b0e) -- node[gw] {$4$} (b0g);
+  \draw[ge] (b0f) -- node[gw] {$26$} (b0g);
+  \node[gd] at ($(b0a)!4.6mm!(b0c)$) {};
+  \node[gd] at ($(b0b)!4.6mm!(b0d)$) {};
+  \node[gd] at ($(b0c)!4.6mm!(b0d)$) {};
+  \node[gd] at ($(b0d)!4.6mm!(b0b)$) {};
+  \node[gd] at ($(b0e)!4.6mm!(b0g)$) {};
+  \node[gd] at ($(b0f)!4.6mm!(b0c)$) {};
+  \node[gd] at ($(b0g)!4.6mm!(b0e)$) {};
+  \node[lab] at (1.7,-1.365) {(a) fase 1, selezione};
+  % (b) fase 1, colorazione
+  \node[gv] (b1a) at (6.9,2.55) {$a$};
+  \node[gv] (b1b) at (5.2,1.87) {$b$};
+  \node[gv] (b1c) at (8.6,1.87) {$c$};
+  \node[gv] (b1d) at (6.9,1.02) {$d$};
+  \node[gv] (b1e) at (5.455,0) {$e$};
+  \node[gv] (b1f) at (8.345,0) {$f$};
+  \node[gv] (b1g) at (6.9,-0.765) {$g$};
+  \draw[ge] (b1a) -- node[gw] {$8$} (b1b);
+  \draw[gb] (b1a) -- node[gw] {$5$} (b1c);
+  \draw[ge] (b1b) -- node[gw] {$10$} (b1c);
+  \draw[gb] (b1b) -- node[gw] {$2$} (b1d);
+  \draw[gb] (b1c) -- node[gw] {$3$} (b1d);
+  \draw[ge] (b1b) -- node[gw] {$18$} (b1e);
+  \draw[gb] (b1c) -- node[gw] {$16$} (b1f);
+  \draw[ge] (b1d) -- node[gw] {$12$} (b1e);
+  \draw[ge] (b1d) -- node[gw] {$30$} (b1f);
+  \draw[ge] (b1d) -- node[gw] {$14$} (b1g);
+  \draw[gb] (b1e) -- node[gw] {$4$} (b1g);
+  \draw[ge] (b1f) -- node[gw] {$26$} (b1g);
+  \node[lab] at (6.9,-1.365) {(b) fase 1, colorazione};
+  % (c) fase 2, selezione
+  \node[gv] (b2a) at (1.7,-2.2) {$a$};
+  \node[gv] (b2b) at (0,-2.88) {$b$};
+  \node[gv] (b2c) at (3.4,-2.88) {$c$};
+  \node[gv] (b2d) at (1.7,-3.73) {$d$};
+  \node[gv] (b2e) at (0.255,-4.75) {$e$};
+  \node[gv] (b2f) at (3.145,-4.75) {$f$};
+  \node[gv] (b2g) at (1.7,-5.515) {$g$};
+  \draw[ge] (b2a) -- node[gw] {$8$} (b2b);
+  \draw[gb] (b2a) -- node[gw] {$5$} (b2c);
+  \draw[ge] (b2b) -- node[gw] {$10$} (b2c);
+  \draw[gb] (b2b) -- node[gw] {$2$} (b2d);
+  \draw[gb] (b2c) -- node[gw] {$3$} (b2d);
+  \draw[ge] (b2b) -- node[gw] {$18$} (b2e);
+  \draw[gb] (b2c) -- node[gw] {$16$} (b2f);
+  \draw[ge] (b2d) -- node[gw] {$12$} (b2e);
+  \draw[ge] (b2d) -- node[gw] {$30$} (b2f);
+  \draw[ge] (b2d) -- node[gw] {$14$} (b2g);
+  \draw[gb] (b2e) -- node[gw] {$4$} (b2g);
+  \draw[ge] (b2f) -- node[gw] {$26$} (b2g);
+  \node[gd] at ($(b2d)!4.6mm!(b2e)$) {};
+  \node[gd] at ($(b2e)!4.6mm!(b2d)$) {};
+  \node[lab] at (1.7,-6.115) {(c) fase 2, selezione};
+  % (d) fine
+  \node[gv] (b3a) at (6.9,-2.2) {$a$};
+  \node[gv] (b3b) at (5.2,-2.88) {$b$};
+  \node[gv] (b3c) at (8.6,-2.88) {$c$};
+  \node[gv] (b3d) at (6.9,-3.73) {$d$};
+  \node[gv] (b3e) at (5.455,-4.75) {$e$};
+  \node[gv] (b3f) at (8.345,-4.75) {$f$};
+  \node[gv] (b3g) at (6.9,-5.515) {$g$};
+  \draw[gr] (b3a) -- node[gw] {$8$} (b3b);
+  \draw[gb] (b3a) -- node[gw] {$5$} (b3c);
+  \draw[gr] (b3b) -- node[gw] {$10$} (b3c);
+  \draw[gb] (b3b) -- node[gw] {$2$} (b3d);
+  \draw[gb] (b3c) -- node[gw] {$3$} (b3d);
+  \draw[gr] (b3b) -- node[gw] {$18$} (b3e);
+  \draw[gb] (b3c) -- node[gw] {$16$} (b3f);
+  \draw[gb] (b3d) -- node[gw] {$12$} (b3e);
+  \draw[gr] (b3d) -- node[gw] {$30$} (b3f);
+  \draw[gr] (b3d) -- node[gw] {$14$} (b3g);
+  \draw[gb] (b3e) -- node[gw] {$4$} (b3g);
+  \draw[gr] (b3f) -- node[gw] {$26$} (b3g);
+  \node[lab] at (6.9,-6.115) {(d) fine};
+\end{tikzpicture}
+%% END:boruvka
+\end{widget}
+\caption{L'algoritmo di Borůvka. (a) Nella prima fase ogni vertice seleziona il suo arco incidente minimo, indicato da un pallino vicino al vertice. (b) Gli archi selezionati diventano blu, e restano due alberi blu. (c) Nella seconda fase entrambi gli alberi selezionano $(d,e)$. (d) Dopo l'ultima fase, gli archi non colorati diventano rossi.}
+\label{fig:mst-boruvka}
+\end{figure}
+
+\paragraph{Perché serve l'ordinamento.}
+L'ipotesi sull'ordinamento serve quando più archi hanno lo stesso peso. Consideriamo un triangolo con tre archi di peso $1$ (figura~\ref{fig:mst-triangolo}). Se ogni albero blu sceglie liberamente tra gli archi incidenti di peso minimo, può succedere che $\{a\}$ selezioni $(a,b)$, $\{b\}$ selezioni $(b,c)$ e $\{c\}$ selezioni $(a,c)$. Colorando di blu gli archi selezionati si ottiene un ciclo, che non è un albero.
+
+Fissando invece l'ordinamento $(a,b) < (b,c) < (a,c)$, sia $\{a\}$ che $\{b\}$ selezionano $(a,b)$, mentre $\{c\}$ seleziona $(b,c)$. Si ottiene così il minimum spanning tree $\{(a,b), (b,c)\}$, e l'arco $(a,c)$ diventa rosso alla fine.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % (a) e (b) con scelte arbitrarie tra gli archi di peso minimo, (c) e (d) con l'ordinamento
+  \foreach \i/\ox/\ab/\bc/\ac in {1/0/ge/ge/ge, 2/3.1/gb/gb/gb, 3/7.2/ge/ge/ge, 4/10.3/gb/gb/gr} {
+    \begin{scope}[xshift=\ox cm]
+      \node[gv] (a\i) at (0,0) {$a$};
+      \node[gv] (b\i) at (1,1.5) {$b$};
+      \node[gv] (c\i) at (2,0) {$c$};
+      \draw[\ab] (a\i) -- node[gw] {$1$} (b\i);
+      \draw[\bc] (b\i) -- node[gw] {$1$} (c\i);
+      \draw[\ac] (a\i) -- node[gw] {$1$} (c\i);
+    \end{scope}
+  }
+  \foreach \i/\lab in {1/(a), 2/(b), 3/(c), 4/(d)} \node[lab] at ($(a\i)!0.5!(c\i) + (0,-0.7)$) {\lab};
+  % i pallini: ogni albero blu seleziona un arco vicino al proprio vertice
+  \node[gd] at ($(a1)!4.6mm!(b1)$) {};
+  \node[gd] at ($(b1)!4.6mm!(c1)$) {};
+  \node[gd] at ($(c1)!4.6mm!(a1)$) {};
+  \node[gd] at ($(a3)!4.6mm!(b3)$) {};
+  \node[gd] at ($(b3)!4.6mm!(a3)$) {};
+  \node[gd] at ($(c3)!4.6mm!(b3)$) {};
+\end{tikzpicture}
+\caption{Un triangolo con tre archi di peso $1$. (a) Se ogni vertice sceglie liberamente tra gli archi di peso minimo, le tre selezioni possono essere tutte diverse, e (b) gli archi blu formano un ciclo. (c) Con l'ordinamento $(a,b) < (b,c) < (a,c)$, $a$ e $b$ selezionano lo stesso arco, e (d) si ottiene un minimum spanning tree.}
+\label{fig:mst-triangolo}
+\end{figure}
+
+\section{Algoritmo di Kruskal}\label{sec:mst-kruskal}
+L'algoritmo di Kruskal, pubblicato nel 1956 \cite{Kruskal1956}, esamina gli archi uno alla volta, seguendo un qualunque ordine non decrescente per peso. Se l'arco corrente ha entrambi gli estremi nello stesso albero blu, lo si colora di rosso, altrimenti lo si colora di blu.
+
+\paragraph{Esempio.}
+Torniamo al grafo della figura~\ref{fig:mst-boruvka}. L'ordine non decrescente per peso è il seguente:
+\[
+\begin{aligned}
+&(b,d) < (c,d) < (e,g) < (a,c) < (a,b) < (b,c) \\
+&< (d,e) < (d,g) < (c,f) < (b,e) < (f,g) < (d,f)
+\end{aligned}
+\]
+I primi quattro archi collegano sempre due alberi blu diversi, e diventano blu. A questo punto $\{a,b,c,d\}$ è un albero blu, quindi $(a,b)$ e $(b,c)$ diventano rossi. Segue $(d,e)$, che collega l'albero $\{e,g\}$ al primo e diventa blu. Poi $(d,g)$ diventa rosso, e $(c,f)$, blu, porta $f$ nell'albero. Ora c'è un solo albero blu, e gli ultimi tre archi diventano rossi (figura~\ref{fig:mst-kruskal}). Il risultato è lo stesso minimum spanning tree trovato dall'algoritmo di Borůvka, di peso $42$.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{mst}[algo=kruskal, graph=sette]
+%% GEN:kruskal
+\begin{tikzpicture}[mst]
+  \node[gv] (ka) at (1.7,2.55) {$a$};
+  \node[gv] (kb) at (0,1.87) {$b$};
+  \node[gv] (kc) at (3.4,1.87) {$c$};
+  \node[gv] (kd) at (1.7,1.02) {$d$};
+  \node[gv] (ke) at (0.255,0) {$e$};
+  \node[gv] (kf) at (3.145,0) {$f$};
+  \node[gv] (kg) at (1.7,-0.765) {$g$};
+  \draw[gr] (ka) -- node[gw] {$8$} (kb);
+  \draw[gb] (ka) -- node[gw] {$5$} (kc);
+  \draw[gr] (kb) -- node[gw] {$10$} (kc);
+  \draw[gb] (kb) -- node[gw] {$2$} (kd);
+  \draw[gb] (kc) -- node[gw] {$3$} (kd);
+  \draw[gr] (kb) -- node[gw] {$18$} (ke);
+  \draw[gb] (kc) -- node[gw] {$16$} (kf);
+  \draw[gb] (kd) -- node[gw] {$12$} (ke);
+  \draw[gr] (kd) -- node[gw] {$30$} (kf);
+  \draw[gr] (kd) -- node[gw] {$14$} (kg);
+  \draw[gb] (ke) -- node[gw] {$4$} (kg);
+  \draw[gr] (kf) -- node[gw] {$26$} (kg);
+  % gli archi in ordine di peso, con il colore che ricevono
+  \draw[gb] (4.6,2.75) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (5.25,2.75) {$1.\ (b,d)$, $2$};
+  \draw[gb] (4.6,2.15) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (5.25,2.15) {$2.\ (c,d)$, $3$};
+  \draw[gb] (4.6,1.55) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (5.25,1.55) {$3.\ (e,g)$, $4$};
+  \draw[gb] (4.6,0.95) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (5.25,0.95) {$4.\ (a,c)$, $5$};
+  \draw[gr] (4.6,0.35) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (5.25,0.35) {$5.\ (a,b)$, $8$};
+  \draw[gr] (4.6,-0.25) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (5.25,-0.25) {$6.\ (b,c)$, $10$};
+  \draw[gb] (7.15,2.75) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (7.8,2.75) {$7.\ (d,e)$, $12$};
+  \draw[gr] (7.15,2.15) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (7.8,2.15) {$8.\ (d,g)$, $14$};
+  \draw[gb] (7.15,1.55) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (7.8,1.55) {$9.\ (c,f)$, $16$};
+  \draw[gr] (7.15,0.95) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (7.8,0.95) {$10.\ (b,e)$, $18$};
+  \draw[gr] (7.15,0.35) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (7.8,0.35) {$11.\ (f,g)$, $26$};
+  \draw[gr] (7.15,-0.25) -- ++(0.55,0);
+  \node[anchor=west, font=\small] at (7.8,-0.25) {$12.\ (d,f)$, $30$};
+\end{tikzpicture}
+%% END:kruskal
+\end{widget}
+\caption{L'algoritmo di Kruskal: a destra gli archi nell'ordine in cui vengono esaminati, con il colore che ricevono, e a sinistra il risultato.}
+\label{fig:mst-kruskal}
+\end{figure}
+
+\paragraph{Correttezza.}
+Siano $e_1, e_2, \ldots, e_{|E|}$ gli archi nell'ordine in cui l'algoritmo li esamina, con $w(e_1) \le w(e_2) \le \cdots \le w(e_{|E|})$, e siano $\mathit{op}(e_1), \ldots, \mathit{op}(e_{|E|})$ le operazioni di colorazione corrispondenti. Mostriamo per induzione su $i = 1, \ldots, |E|$ che $\mathit{op}(e_i)$ è un passo blu o un passo rosso del processo di colorazione. Per il corollario~\ref{cor:mst-colorazione}, alla fine gli archi blu formano quindi un minimum spanning tree. Sia $e_i = (u_i, v_i)$:
+\begin{itemize}
+    \item Se $\mathit{op}(e_i)$ colora $e_i$ di blu, $u_i$ e $v_i$ appartengono a due alberi blu distinti, $S_i$ e $S_i'$. Il taglio $(V[S_i], V \setminus V[S_i])$ non è attraversato da archi blu, in quanto $S_i$ è un albero blu, ed è attraversato da $e_i$. Inoltre tutti gli archi $e$ con $w(e) < w(e_i)$ sono già stati esaminati, quindi sono già colorati. L'arco $e_i$ ha quindi peso minimo tra gli archi non colorati che attraversano il taglio, e può essere colorato da un passo blu.
+    \item Se $\mathit{op}(e_i)$ colora $e_i$ di rosso, $u_i$ e $v_i$ appartengono allo stesso albero blu $S_i$. Sia $\pi$ il cammino da $u_i$ a $v_i$ in $S_i$, e consideriamo il ciclo formato da $\pi$ e da $e_i$. Il ciclo non contiene archi rossi, ed $e_i$ è il suo unico arco non colorato: si può quindi colorare $e_i$ con un passo rosso. \hfill $\square$
+\end{itemize}
+
+\paragraph{Implementazione.}
+Per sapere se gli estremi di un arco stanno nello stesso albero blu, usiamo una struttura union-find (capitolo~\ref{ch:union-find}) sui vertici, in cui gli insiemi disgiunti sono i vertici dei singoli alberi blu. All'inizio ogni vertice è un insieme a sé. Un arco $(u,v)$ diventa blu se i due \FindSet{} restituiscono rappresentanti diversi, e in questo caso \Union{} unisce i due alberi. Si tratta dello stesso schema di \ConnectedComponents{} (algoritmo~\ref{alg:uf-componenti}), con gli archi esaminati in ordine di peso.
+
+\begin{algorithm}[htbp]
+\caption{L'algoritmo di Kruskal, con una struttura union-find per gli alberi blu. Gli archi di $T$ sono quelli blu.}\label{alg:mst-kruskal}
+\begin{algorithmic}[1]
+\Procedure{Kruskal}{$G, w$}
+  \State $T \gets \emptyset$
+  \ForAll{$v \in V[G]$}
+    \State \Call{Make-Set}{$v$}
+  \EndFor
+  \State $E \gets$ \Call{Sort}{$E[G], w$} \Comment{ordine non decrescente di peso}
+  \ForAll{$(u,v) \in E$, seguendo l'ordine}
+    \If{\FindSet$(u) \ne$ \FindSet$(v)$}
+      \State $T \gets T \cup \{(u,v)\}$
+      \State \Call{Union}{$u,v$}
+    \EndIf
+  \EndFor
+  \State \Return $T$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Complessità.}
+L'algoritmo di Kruskal costa $O(E \lg V)$.\footnote{Nelle notazioni asintotiche scriviamo $V$ ed $E$ al posto di $|V|$ e $|E|$.} Infatti:
+\begin{itemize}
+    \item \textbf{Ordinamento degli archi}: costa $O(E \lg E)$, ad esempio con heapsort o con mergesort. Poiché $|E| \le |V|^2$, si ha $\lg |E| \le 2 \lg |V|$, e quindi $O(E \lg E) = O(E \lg V)$.
+    \item \textbf{Operazioni union-find}: l'algoritmo esegue $|V|$ \MakeSet{}, $2|E|$ \FindSet{} e $|V| - 1$ \Union{}, ovvero $2(|V| + |E|) - 1$ operazioni, di cui $|V|$ sono \MakeSet{}. Il grafo è connesso, quindi $|E| \ge |V| - 1$, e le operazioni sono $O(E)$. Con l'unione per ranghi e la compressione dei cammini costano in tutto $O(E \, \alpha(V))$ (teorema~\ref{teo:uf-alpha}), ovvero $O(E \lg V)$, in quanto $\alpha(V) = O(\lg V)$.
+\end{itemize}
+Il costo dell'algoritmo è quindi dominato dall'ordinamento degli archi.
+
+\section{Algoritmo di Prim}\label{sec:mst-prim}
+L'algoritmo di Prim, pubblicato nel 1957 \cite{Prim1957}\footnote{Lo stesso algoritmo era già stato descritto da Jarník nel 1930, e per questo è noto anche come algoritmo di Jarník-Prim.}, fa crescere un solo albero blu, a partire da un vertice $s$ scelto all'inizio. Per $|V| - 1$ volte si esegue la seguente operazione: si considera l'albero blu $T$ che contiene $s$, si seleziona un arco di peso minimo tra quelli incidenti su $T$, e lo si colora di blu. Alla fine, come nell'algoritmo di Borůvka, si colorano di rosso gli archi non ancora colorati.
+
+Ogni operazione è un passo blu sul taglio $(V[T], V \setminus V[T])$. L'albero $T$ è l'unico albero blu con più di un vertice, quindi tutti gli archi blu stanno in $T$, e il taglio non è attraversato da archi blu. Inoltre nessun arco è ancora rosso, quindi l'arco selezionato ha peso minimo tra gli archi non colorati che attraversano il taglio. Dopo $|V| - 1$ operazioni $T$ contiene tutti i vertici, e i passi rossi finali sono validi per lo stesso motivo visto per l'algoritmo di Borůvka.
+
+\paragraph{Implementazione.}
+Per trovare in fretta l'arco di peso minimo incidente su $T$, l'algoritmo mantiene i vertici che non sono ancora in $T$ in una coda con priorità $Q$, ovvero in un min-heap. La chiave $k[v]$ di un vertice $v \in Q$ è il peso minimo di un arco che collega $v$ a $T$, e $\mathit{pred}[v]$ è l'altro estremo di quell'arco. Se nessun arco collega $v$ a $T$, si ha $k[v] = +\infty$ e $\mathit{pred}[v] = \Nil$.
+
+\begin{algorithm}[htbp]
+\caption{L'algoritmo di Prim, con una coda con priorità $Q$ per i vertici che non sono ancora nell'albero. Gli archi restituiti sono quelli blu.}\label{alg:mst-prim}
+\begin{algorithmic}[1]
+\Procedure{Prim}{$G, w, s$}
+  \ForAll{$v \in V[G]$} \Comment{inizializzazione}
+    \State $k[v] \gets +\infty$
+    \State $\mathit{pred}[v] \gets \Nil$
+  \EndFor
+  \State $k[s] \gets 0$
+  \State $Q \gets$ \Call{Build-Heap}{$V[G], k$}
+  \While{$Q \ne \emptyset$} \Comment{costruzione}
+    \State $u \gets$ \Call{Extract-Min}{$Q$}
+    \ForAll{$v \in \mathit{Adj}[u]$}
+      \If{$v \in Q$ \textbf{and} $w(u,v) < k[v]$}
+        \State \Call{Decrease-Key}{$Q, v, w(u,v)$}
+        \State $\mathit{pred}[v] \gets u$
+      \EndIf
+    \EndFor
+  \EndWhile
+  \State \Return $\{(\mathit{pred}[v], v) : v \in V[G] \setminus \{s\}\}$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\ExtractMin{} restituisce il vertice $u$ di $Q$ con chiave minima. L'arco $(\mathit{pred}[u], u)$ è quindi l'arco di peso minimo incidente su $T$, e $u$ entra nell'albero.\footnote{Per il primo vertice estratto, che è $s$, non c'è nessun arco: l'albero blu che contiene $s$ ha all'inizio soltanto il vertice $s$.}
+
+Per ogni vicino $v$ di $u$ ancora in $Q$, l'arco $(u,v)$ potrebbe essere il nuovo arco più leggero che collega $v$ all'albero. In questo caso \DecreaseKey{} abbassa la chiave di $v$ a $w(u,v)$, e $\mathit{pred}[v]$ diventa $u$. Il test $v \in Q$ costa $O(1)$, con un bit per ogni vertice che indica se il vertice è ancora nella coda.
+
+\paragraph{Esempio.}
+Vediamo l'algoritmo sul grafo dell'esempio precedente, con $s = a$ (figura~\ref{fig:mst-prim}). All'inizio $k[a] = 0$, e tutti gli altri vertici hanno chiave $+\infty$. La prima \ExtractMin{} estrae $a$, e le chiavi di $b$ e $c$ scendono a $8$ e $5$. Viene poi estratto $c$, con l'arco $(a,c)$, che abbassa le chiavi di $d$ e $f$ a $3$ e $16$.
+
+L'estrazione di $d$, con l'arco $(c,d)$, abbassa la chiave di $b$ da $8$ a $2$, e quelle di $e$ e $g$ a $12$ e $14$. Seguono $b$, con l'arco $(b,d)$, ed $e$, con l'arco $(d,e)$, che abbassa la chiave di $g$ a $4$. Infine vengono estratti $g$, con l'arco $(e,g)$, e $f$, con l'arco $(c,f)$. Gli archi blu sono gli stessi trovati dagli algoritmi di Borůvka e di Kruskal.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{mst}[algo=prim, graph=sette, start=a]
+%% GEN:prim
+\begin{tikzpicture}[mst]
+  \node[gv] (qa) at (1.7,2.55) {$a$};
+  \node[gv] (qb) at (0,1.87) {$b$};
+  \node[gv] (qc) at (3.4,1.87) {$c$};
+  \node[gv] (qd) at (1.7,1.02) {$d$};
+  \node[gv] (qe) at (0.255,0) {$e$};
+  \node[gv] (qf) at (3.145,0) {$f$};
+  \node[gv] (qg) at (1.7,-0.765) {$g$};
+  \draw[gr] (qa) -- node[gw] {$8$} (qb);
+  \draw[gb] (qa) -- node[gw] {$5$} (qc);
+  \draw[gr] (qb) -- node[gw] {$10$} (qc);
+  \draw[gb] (qb) -- node[gw] {$2$} (qd);
+  \draw[gb] (qc) -- node[gw] {$3$} (qd);
+  \draw[gr] (qb) -- node[gw] {$18$} (qe);
+  \draw[gb] (qc) -- node[gw] {$16$} (qf);
+  \draw[gb] (qd) -- node[gw] {$12$} (qe);
+  \draw[gr] (qd) -- node[gw] {$30$} (qf);
+  \draw[gr] (qd) -- node[gw] {$14$} (qg);
+  \draw[gb] (qe) -- node[gw] {$4$} (qg);
+  \draw[gr] (qf) -- node[gw] {$26$} (qg);
+  % l'ordine di estrazione
+  \node[above left=0.5mm of qa, font=\scriptsize, text=FigColor] {1};
+  \node[left=0.5mm of qb, font=\scriptsize, text=FigColor] {4};
+  \node[right=0.5mm of qc, font=\scriptsize, text=FigColor] {2};
+  \node[above=0.5mm of qd, font=\scriptsize, text=FigColor] {3};
+  \node[left=0.5mm of qe, font=\scriptsize, text=FigColor] {5};
+  \node[right=0.5mm of qf, font=\scriptsize, text=FigColor] {7};
+  \node[below=0.5mm of qg, font=\scriptsize, text=FigColor] {6};
+  % i valori di k e di pred durante l'esecuzione
+  \node[anchor=west, font=\small] at (4.5,1.05) {\begin{tabular}{cccc}
+    \toprule
+    $v$ & $k[v]$ & $\mathit{pred}[v]$ & estrazione \\
+    \midrule
+    $a$ & $0$ & $\Nil$ & $1$ \\
+    $b$ & $+\infty \to 8 \to 2$ & $\Nil \to a \to d$ & $4$ \\
+    $c$ & $+\infty \to 5$ & $\Nil \to a$ & $2$ \\
+    $d$ & $+\infty \to 3$ & $\Nil \to c$ & $3$ \\
+    $e$ & $+\infty \to 12$ & $\Nil \to d$ & $5$ \\
+    $f$ & $+\infty \to 16$ & $\Nil \to c$ & $7$ \\
+    $g$ & $+\infty \to 14 \to 4$ & $\Nil \to d \to e$ & $6$ \\
+    \bottomrule
+  \end{tabular}};
+\end{tikzpicture}
+%% END:prim
+\end{widget}
+\caption{L'algoritmo di Prim con $s = a$. Accanto a ogni vertice c'è la sua posizione nell'ordine di estrazione. La tabella riporta, per ogni vertice, i valori assunti da $k[v]$ e da $\mathit{pred}[v]$ durante l'esecuzione.}
+\label{fig:mst-prim}
+\end{figure}
+
+\paragraph{Complessità.}
+L'inizializzazione costa $O(V)$, compresa la costruzione dello heap con \BuildHeap{}. Il ciclo \textbf{while} esegue $|V|$ \ExtractMin{}, una per vertice, e al più $|E|$ \DecreaseKey{}. Ogni arco $(u,v)$ viene esaminato due volte, una dalla lista di adiacenza di $u$ e una da quella di $v$, ma soltanto la prima volta l'altro estremo è ancora in $Q$.
+
+Il costo complessivo dipende quindi dalla coda con priorità (tabella~\ref{tab:mst-prim}). Con un heap binario, \ExtractMin{} e \DecreaseKey{} costano $O(\lg V)$, e l'algoritmo costa $O(E \lg V)$, in quanto $|V| - 1 \le |E|$. Lo stesso vale per un heap binomiale, costruito con $|V|$ inserimenti in tempo $O(V)$ (sezione~\ref{sec:hb-ammortizzata}). Con un heap di Fibonacci, invece, \DecreaseKey{} costa $O(1)$ in senso ammortizzato (tabella~\ref{tab:hf-costi}), e il costo scende a $O(E + V \lg V)$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lccc}
+\toprule
+ & Heap binario & Heap binomiale & Heap di Fibonacci \\
+\midrule
+Inizializzazione & $O(V)$ & $O(V)$ & $O(V)$ \\
+$|V|$ \ExtractMin{} & $O(V \lg V)$ & $O(V \lg V)$ & $O(V \lg V)$ \\
+$|E|$ \DecreaseKey{} & $O(E \lg V)$ & $O(E \lg V)$ & $O(E)$ \\
+\midrule
+Totale & $O(E \lg V)$ & $O(E \lg V)$ & $O(E + V \lg V)$ \\
+\bottomrule
+\end{tabular}
+\caption{Il costo dell'algoritmo di Prim con tre diverse code con priorità. Per gli heap di Fibonacci i costi sono ammortizzati.}
+\label{tab:mst-prim}
+\end{table}
+
+\paragraph{Confronto tra le due complessità.}
+Il costo $O(E + V \lg V)$ non è mai peggiore di $O(E \lg V)$. Per $|V| \ge 2$ si ha infatti:
+\[
+\frac{E + V \lg V}{E \lg V} = \frac{1}{\lg V} + \frac{V}{E} \le 3
+\]
+in quanto $\lg |V| \ge 1$, e $|V|/|E| \le |V|/(|V| - 1) \le 2$. L'ultima disuguaglianza vale perché $f(2) = 2$, e la funzione $f(n) = n/(n-1)$ è decrescente per $n > 1$: la sua derivata è $f'(n) = -1/(n-1)^2 < 0$. Quindi $E + V \lg V = O(E \lg V)$.
+
+Il vantaggio degli heap di Fibonacci diventa asintotico quando il grafo è abbastanza denso. Considerando i limiti per $|V| \to +\infty$, si ha infatti:
+\[
+E + V \lg V = o(E \lg V) \iff \lim \left( \frac{1}{\lg V} + \frac{V}{E} \right) = 0 \iff \lim \frac{V}{E} = 0 \iff E = \omega(V)
+\]
+In altre parole, $E + V \lg V = o(E \lg V)$ se e solo se il numero di archi cresce più che linearmente nel numero dei vertici.
+
+\section{Unicità del minimum spanning tree}\label{sec:mst-unicita}
+Un grafo può avere più minimum spanning tree, ad esempio quando più archi hanno lo stesso peso. Se invece i pesi sono tutti diversi, il minimum spanning tree è unico. Per dimostrarlo usiamo la \textbf{differenza simmetrica} di due insiemi $A$ e $B$, ovvero l'insieme degli elementi che appartengono a uno solo dei due:
+\[
+A \,\Delta\, B = (A \setminus B) \cup (B \setminus A)
+\]
+
+\begin{teorema}\label{teo:mst-unicita}
+Sia $G = (V,E)$ un grafo non orientato e connesso, con una funzione peso $w : E \to \mathbb{R}$ iniettiva. Allora $G$ ha un unico minimum spanning tree.
+\end{teorema}
+
+\paragraph{Dimostrazione.}
+Per assurdo, siano $T_1 \ne T_2$ due minimum spanning tree di $G$. L'insieme $E[T_1] \,\Delta\, E[T_2]$ non è vuoto: sia $(u,v)$ il suo arco di peso minimo, che è unico perché $w$ è iniettiva. Senza perdita di generalità, supponiamo che $(u,v) \in E[T_1] \setminus E[T_2]$.
+
+Sia $\pi$ il cammino da $u$ a $v$ in $T_2$. Ovviamente $\pi$ non è contenuto in $T_1$, altrimenti $\pi$ e $(u,v)$ formerebbero un ciclo in $T_1$. Esiste quindi un arco $(u',v') \in (E[T_2] \setminus E[T_1]) \cap \pi$, che appartiene anche alla differenza simmetrica. Poiché $(u,v)$ è l'arco di peso minimo della differenza simmetrica e $w$ è iniettiva, si ha $w(u',v') > w(u,v)$.
+
+Sia $T_2' = (T_2 \setminus \{(u',v')\}) \cup \{(u,v)\}$ (figura~\ref{fig:mst-unicita}). Togliendo $(u',v')$ da $T_2$ si ottengono due alberi, uno con $u$ e l'altro con $v$, perché $(u',v')$ sta sul cammino $\pi$. L'arco $(u,v)$ ricollega i due alberi, quindi $T_2'$ è uno spanning tree di $G$, e:
+\[
+w(T_2') = w(T_2) - w(u',v') + w(u,v) < w(T_2)
+\]
+il che è assurdo, in quanto $T_2$ è un minimum spanning tree. \hfill $\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % il cammino pi da u a v in T_2
+  \node[pt, label={left:$u$}] (u) at (0,0) {};
+  \node[pt] (q1) at (0.4,0.95) {};
+  \node[pt, label={above:$u'$}] (u1) at (1.3,1.6) {};
+  \node[pt, label={above:$v'$}] (v1) at (2.4,1.6) {};
+  \node[pt] (q2) at (3.3,0.95) {};
+  \node[pt, label={right:$v$}] (v) at (3.7,0) {};
+  \draw[TextGray, line width=1.3pt] (u) -- (q1) -- (u1) (v1) -- (q2) -- (v);
+  \draw[ObsColor, line width=1.4pt] (u1) -- node[ObsColor, font=\small] {$\times$} (v1);
+  \node[lab] at (0.15,1.6) {$\pi$};
+  % l'arco (u,v), che sta in T_1 ma non in T_2
+  \draw[gs] (u) -- node[below, FigColor, font=\small] {$(u,v)$} (v);
+\end{tikzpicture}
+\caption{La dimostrazione del teorema~\ref{teo:mst-unicita}. Il cammino $\pi$ da $u$ a $v$ in $T_2$, in grigio, contiene un arco $(u',v')$ che non appartiene a $T_1$. Scambiando $(u',v')$ con l'arco $(u,v)$, che sta in $T_1$ ma non in $T_2$, si ottiene lo spanning tree $T_2'$, più leggero di $T_2$.}
+\label{fig:mst-unicita}
+\end{figure}
+
+La condizione è sufficiente, ma non necessaria: un grafo che è già un albero ha un solo spanning tree, sé stesso, qualunque siano i pesi dei suoi archi. Con pesi tutti diversi, inoltre, i tre algoritmi restituiscono sempre lo stesso albero, come è successo negli esempi.
+
+\section*{Riferimenti}
+Il materiale visto in questo capitolo comprende:
+\begin{itemize}
+    \item Materiale visto a lezione.
+    \item Capitolo 21 (\emph{Minimum Spanning Trees}) della quarta edizione del libro \citetitle{Cormen-et-al-2022} \cite{Cormen-et-al-2022}, per gli algoritmi di Kruskal e di Prim.
+    \item Capitolo 6 (\emph{Minimum Spanning Trees}) del libro \citetitle{Tarjan1983} \cite{Tarjan1983}, per il processo di colorazione con i passi blu e rossi.
+    \item \citetitle{Boruvka1926} \cite{Boruvka1926}, \citetitle{Kruskal1956} \cite{Kruskal1956} e \citetitle{Prim1957} \cite{Prim1957}, gli articoli originali dei tre algoritmi.
+    \item \citetitle{Cayley1889} \cite{Cayley1889}, per il numero di spanning tree del grafo completo.
+\end{itemize}
