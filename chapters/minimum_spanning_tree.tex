@@ -413,24 +413,19 @@ Ogni passo blu e ogni passo rosso mantengono l'invariante del colore.
 \end{lemma}
 
 \paragraph{Dimostrazione.}
-Procediamo per induzione sul numero dei passi. All'inizio l'invariante vale banalmente: non ci sono né archi blu né archi rossi, e un minimum spanning tree esiste sempre. Supponiamo ora che dopo $k$ passi esista un minimum spanning tree $T$ che contiene tutti gli archi blu e nessun arco rosso (ipotesi induttiva), e consideriamo il passo $k+1$.
+Procediamo per induzione sul numero dei passi. All'inizio l'invariante vale banalmente: non ci sono né archi blu né archi rossi, e un minimum spanning tree esiste sempre. Supponiamo ora che dopo $k$ passi esista un minimum spanning tree $T$ che contiene tutti gli archi blu e nessun arco rosso (ipotesi induttiva). Dobbiamo trovarne uno che vada bene anche dopo il passo $k+1$.
 
-\textbf{Passo blu.} Il passo $k+1$ colora di blu l'arco $e = (u,v)$, che attraversa il taglio $(V_1, V_2)$ non attraversato da archi blu, con $u \in V_1$ e $v \in V_2$. Se $e \in T$, l'albero $T$ verifica l'invariante anche dopo il passo, e non c'è niente da dimostrare.
+\textbf{Passo blu.} Il passo $k+1$ colora di blu l'arco $e = (u,v)$, che attraversa un taglio $(V_1, V_2)$ non attraversato da archi blu. Se $e \in T$, l'albero $T$ va ancora bene.
 
-Sia allora $e \notin T$ (figura~\ref{fig:mst-passo-blu}). Il cammino da $u$ a $v$ in $T$ parte da $V_1$ e arriva in $V_2$, quindi almeno uno dei suoi archi attraversa il taglio: se nessuno lo attraversasse, tutti i suoi vertici starebbero in $V_1$. Sia $(u_1,v_1)$ questo arco.
-
-L'arco $(u_1,v_1)$ non è né rosso né blu: appartiene a $T$, che non contiene archi rossi, e attraversa il taglio, che non è attraversato da archi blu. Si tratta quindi di un arco non colorato che attraversa il taglio, e per la scelta del passo blu:
-\[
-w(u,v) \le w(u_1,v_1)
-\]
-
-Sia $T' = (T \setminus \{(u_1,v_1)\}) \cup \{(u,v)\}$. Togliendo $(u_1,v_1)$ da $T$ si ottengono due alberi, uno con $u$ e l'altro con $v$: l'unico cammino tra $u$ e $v$ in $T$ passava infatti per $(u_1,v_1)$. L'arco $(u,v)$ ricollega i due alberi, quindi $T'$ è uno spanning tree di $G$.
-
-Poiché $T$ è un minimum spanning tree, si ha:
-\[
-w(T) \le w(T') = w(T) - w(u_1,v_1) + w(u,v)
-\]
-da cui $w(u_1,v_1) \le w(u,v)$. Le due disuguaglianze danno $w(u,v) = w(u_1,v_1)$, e quindi $w(T') = w(T)$: anche $T'$ è un minimum spanning tree. Inoltre $T'$ contiene tutti gli archi blu, compreso $(u,v)$, perché l'arco tolto non era blu, e nessun arco rosso. L'invariante vale quindi anche dopo il passo $k+1$.
+Se invece $e \notin T$, l'idea è di mettere $e$ in $T$ al posto di un altro arco, senza cambiare il peso (figura~\ref{fig:mst-passo-blu}):
+\begin{enumerate}
+    \item \textbf{L'arco da togliere}: $u$ e $v$ stanno sui due lati opposti del taglio, quindi il cammino da $u$ a $v$ in $T$ attraversa il taglio. Sia $(u_1,v_1)$ un arco del cammino che lo attraversa.
+    \item \textbf{Non è colorato}: $(u_1,v_1)$ non è rosso, in quanto $T$ non contiene archi rossi, e non è blu, in quanto il taglio non è attraversato da archi blu.
+    \item \textbf{Confronto dei pesi}: $e$ e $(u_1,v_1)$ attraversano lo stesso taglio, ed erano entrambi non colorati. Il passo blu ha scelto quello di peso minimo, quindi $w(e) \le w(u_1,v_1)$.
+    \item \textbf{Lo scambio}: sia $T' = (T \setminus \{(u_1,v_1)\}) \cup \{e\}$. Togliendo $(u_1,v_1)$, l'albero $T$ si divide in due alberi, uno con $u$ e l'altro con $v$. L'arco $e$ li ricollega, quindi $T'$ è uno spanning tree.
+    \item \textbf{Il peso non cambia}: $w(T') = w(T) - w(u_1,v_1) + w(e) \le w(T)$. Ma $T$ ha già peso minimo, quindi $w(T') = w(T)$, e anche $T'$ è un minimum spanning tree.
+\end{enumerate}
+L'albero $T'$ contiene tutti gli archi blu, compreso $e$, perché l'arco tolto non era blu. Inoltre non contiene archi rossi, quindi l'invariante vale anche dopo il passo $k+1$.
 
 \begin{figure}[htbp]
 \centering
@@ -457,20 +452,17 @@ da cui $w(u_1,v_1) \le w(u,v)$. Le due disuguaglianze danno $w(u,v) = w(u_1,v_1)
 \label{fig:mst-passo-blu}
 \end{figure}
 
-\textbf{Passo rosso.} Il passo $k+1$ colora di rosso l'arco $e = (u,v)$ di un ciclo semplice che non contiene archi rossi. Se $e \notin T$, l'albero $T$ continua a non contenere archi rossi, e non c'è niente da dimostrare.
+\textbf{Passo rosso.} Il passo $k+1$ colora di rosso l'arco $e = (u,v)$ di un ciclo semplice che non contiene archi rossi. Se $e \notin T$, l'albero $T$ va ancora bene.
 
-Sia allora $e \in T$ (figura~\ref{fig:mst-passo-rosso}). Togliendo $e$ da $T$ si ottengono due alberi, uno con $u$ e l'altro con $v$, e i loro insiemi di vertici formano un taglio $(V_1, V_2)$, con $u \in V_1$ e $v \in V_2$. Gli archi del ciclo diversi da $e$ formano un cammino da $u$ a $v$, quindi uno di essi attraversa il taglio: sia $(u_1,v_1)$ questo arco.
-
-L'arco $(u_1,v_1)$ non è rosso, perché il ciclo non contiene archi rossi. Non è nemmeno blu: tutti gli archi blu stanno in $T$, e l'unico arco di $T$ che attraversa il taglio è proprio $e$. Poiché $e$ ha peso massimo tra gli archi non colorati del ciclo:
-\[
-w(u,v) \ge w(u_1,v_1)
-\]
-
-Sia $T'' = (T \setminus \{(u,v)\}) \cup \{(u_1,v_1)\}$. L'arco $(u_1,v_1)$ ricollega i due alberi ottenuti togliendo $e$, quindi $T''$ è uno spanning tree di $G$, e poiché $T$ è un minimum spanning tree:
-\[
-w(T) \le w(T'') = w(T) - w(u,v) + w(u_1,v_1)
-\]
-da cui $w(u,v) \le w(u_1,v_1)$. Quindi $w(u,v) = w(u_1,v_1)$, e $w(T'') = w(T)$. Anche $T''$ è un minimum spanning tree, e contiene tutti gli archi blu e nessun arco rosso: l'arco tolto è $e$, che ora è rosso, e l'arco aggiunto $(u_1,v_1)$ non è rosso. L'invariante vale quindi anche in questo caso. \hfill $\square$
+Se invece $e \in T$, lo scambio è quello opposto: si toglie $e$ da $T$, e al suo posto si mette un altro arco del ciclo (figura~\ref{fig:mst-passo-rosso}):
+\begin{enumerate}
+    \item \textbf{L'arco da aggiungere}: togliendo $e$, l'albero $T$ si divide in due alberi, uno con $u$ e l'altro con $v$, i cui vertici formano un taglio $(V_1, V_2)$. Il resto del ciclo è un cammino da $u$ a $v$, quindi attraversa il taglio. Sia $(u_1,v_1)$ un suo arco che lo attraversa.
+    \item \textbf{Non è colorato}: $(u_1,v_1)$ non è rosso, in quanto il ciclo non contiene archi rossi. Non è nemmeno blu: gli archi blu stanno tutti in $T$, e l'unico arco di $T$ che attraversa il taglio è $e$.
+    \item \textbf{Confronto dei pesi}: $e$ e $(u_1,v_1)$ stanno sullo stesso ciclo, ed erano entrambi non colorati. Il passo rosso ha scelto quello di peso massimo, quindi $w(e) \ge w(u_1,v_1)$.
+    \item \textbf{Lo scambio}: sia $T'' = (T \setminus \{e\}) \cup \{(u_1,v_1)\}$. L'arco $(u_1,v_1)$ ricollega i due alberi, quindi $T''$ è uno spanning tree.
+    \item \textbf{Il peso non cambia}: $w(T'') = w(T) - w(e) + w(u_1,v_1) \le w(T)$. Ma $T$ ha già peso minimo, quindi $w(T'') = w(T)$, e anche $T''$ è un minimum spanning tree.
+\end{enumerate}
+L'albero $T''$ contiene tutti gli archi blu, perché l'arco tolto $e$ non era blu. Inoltre non contiene archi rossi: $e$ è stato tolto, e $(u_1,v_1)$ non è rosso. L'invariante vale quindi anche in questo caso. \hfill $\square$
 
 \begin{figure}[htbp]
 \centering
@@ -954,6 +946,271 @@ il che è assurdo, in quanto $T_2$ è un minimum spanning tree. \hfill $\square$
 
 La condizione è sufficiente, ma non necessaria: un grafo che è già un albero ha un solo spanning tree, sé stesso, qualunque siano i pesi dei suoi archi. Con pesi tutti diversi, inoltre, i tre algoritmi restituiscono sempre lo stesso albero, come è successo negli esempi.
 
+\section{Esercizi}\label{sec:mst-esercizi}
+\begin{esercizio}[Kruskal su un grafo assegnato]\label{es:mst-2022-01}
+\begin{itemize}
+    \item[(a)] Si descriva l'algoritmo di Kruskal e lo si applichi al grafo pesato $(G, w)$ seguente per determinarne un \emph{minimum spanning tree}.
+    \item[(b)] Ci sono altri MST in $(G, w)$? Se sì, quali?
+    \item[(c)] Si descrivano i cosiddetti ``passi blu'' e ``passi rossi'' negli algoritmi per il calcolo del \emph{minimum spanning tree} nei grafi non orientati, connessi e pesati. Quindi si enunci l'\emph{invariante del colore} e lo si dimostri limitatamente ai passi rossi.
+    \item[(d)] Si dimostri che non esiste alcun \emph{minimum spanning tree} di $(G, w)$ contenente l'arco $(b,c)$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[mst]
+  \node[gv] (ga) at (0,1.5) {$a$};
+  \node[gv] (gb) at (1.5,1.5) {$b$};
+  \node[gv] (gc) at (3,1.5) {$c$};
+  \node[gv] (gd) at (4.5,1.5) {$d$};
+  \node[gv] (ge) at (0,0) {$e$};
+  \node[gv] (gf) at (1.5,0) {$f$};
+  \node[gv] (gg) at (3,0) {$g$};
+  \node[gv] (gh) at (4.5,0) {$h$};
+  \draw[ge] (ga) -- node[gw] {$6$} (gb);
+  \draw[ge] (ga) -- node[gw] {$1$} (ge);
+  \draw[ge] (gb) -- node[gw] {$5$} (gc);
+  \draw[ge] (gb) -- node[gw] {$2$} (ge);
+  \draw[ge] (gb) -- node[gw] {$2$} (gf);
+  \draw[ge] (gc) -- node[gw] {$6$} (gd);
+  \draw[ge] (gc) -- node[gw] {$5$} (gf);
+  \draw[ge] (gc) -- node[gw] {$4$} (gg);
+  \draw[ge] (gd) -- node[gw] {$5$} (gg);
+  \draw[ge] (gd) -- node[gw] {$7$} (gh);
+  \draw[ge] (ge) -- node[gw] {$1$} (gf);
+  \draw[ge] (gf) -- node[gw] {$3$} (gg);
+  \draw[ge] (gg) -- node[gw] {$3$} (gh);
+\end{tikzpicture}
+\end{center}
+\end{esercizio}
+
+\subsubsection*{Soluzione}
+\paragraph{(a)} L'algoritmo di Kruskal esamina gli archi in ordine non decrescente di peso. Se gli estremi dell'arco corrente stanno in due alberi blu diversi lo colora di blu, altrimenti lo colora di rosso. Alla fine gli archi blu formano un minimum spanning tree (sezione~\ref{sec:mst-kruskal}, algoritmo~\ref{alg:mst-kruskal}).
+
+A parità di peso seguiamo l'ordine lessicografico, quindi gli archi vengono esaminati nel seguente ordine:
+\[
+\begin{aligned}
+&(a,e) < (e,f) < (b,e) < (b,f) < (f,g) < (g,h) < (c,g) \\
+&< (b,c) < (c,f) < (d,g) < (a,b) < (c,d) < (d,h)
+\end{aligned}
+\]
+All'inizio ogni vertice è un albero blu a sé. L'esecuzione, illustrata nella figura~\ref{fig:mst-es-2022-01}, è la seguente:
+\begin{itemize}
+    \item \textbf{Peso $1$}: $(a,e)$ ed $(e,f)$ diventano blu, e formano l'albero $\{a,e,f\}$.
+    \item \textbf{Peso $2$}: $(b,e)$ diventa blu e porta $b$ nell'albero. Ora $b$ e $f$ stanno nello stesso albero, quindi $(b,f)$ diventa rosso.
+    \item \textbf{Peso $3$}: $(f,g)$ e $(g,h)$ diventano blu, e l'albero diventa $\{a,b,e,f,g,h\}$.
+    \item \textbf{Peso $4$}: $(c,g)$ diventa blu e porta $c$ nell'albero.
+    \item \textbf{Peso $5$}: $(b,c)$ e $(c,f)$ hanno entrambi gli estremi nell'albero, e diventano rossi. L'arco $(d,g)$ diventa blu e porta nell'albero $d$, l'ultimo vertice rimasto.
+    \item \textbf{Pesi $6$ e $7$}: c'è un solo albero blu, quindi $(a,b)$, $(c,d)$ e $(d,h)$ diventano rossi.
+\end{itemize}
+Il minimum spanning tree trovato è formato dai $|V| - 1 = 7$ archi blu:
+\[
+T = \{(a,e), (e,f), (b,e), (f,g), (g,h), (c,g), (d,g)\}
+\]
+e il suo peso è $w(T) = 1 + 1 + 2 + 3 + 3 + 4 + 5 = 19$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % (a) peso 1
+  \draw[gh] (0,1.5) -- (0,0);
+  \draw[gh] (0,0) -- (1.5,0);
+  \node[gv] (x0a) at (0,1.5) {$a$};
+  \node[gv] (x0b) at (1.5,1.5) {$b$};
+  \node[gv] (x0c) at (3,1.5) {$c$};
+  \node[gv] (x0d) at (4.5,1.5) {$d$};
+  \node[gv] (x0e) at (0,0) {$e$};
+  \node[gv] (x0f) at (1.5,0) {$f$};
+  \node[gv] (x0g) at (3,0) {$g$};
+  \node[gv] (x0h) at (4.5,0) {$h$};
+  \draw[ge] (x0a) -- node[gw] {$6$} (x0b);
+  \draw[gb] (x0a) -- node[gw] {$1$} (x0e);
+  \draw[ge] (x0b) -- node[gw] {$5$} (x0c);
+  \draw[ge] (x0b) -- node[gw] {$2$} (x0e);
+  \draw[ge] (x0b) -- node[gw] {$2$} (x0f);
+  \draw[ge] (x0c) -- node[gw] {$6$} (x0d);
+  \draw[ge] (x0c) -- node[gw] {$5$} (x0f);
+  \draw[ge] (x0c) -- node[gw] {$4$} (x0g);
+  \draw[ge] (x0d) -- node[gw] {$5$} (x0g);
+  \draw[ge] (x0d) -- node[gw] {$7$} (x0h);
+  \draw[gb] (x0e) -- node[gw] {$1$} (x0f);
+  \draw[ge] (x0f) -- node[gw] {$3$} (x0g);
+  \draw[ge] (x0g) -- node[gw] {$3$} (x0h);
+  \node[lab] at (2.25,-0.7) {(a) peso $1$};
+  % (b) peso 2
+  \draw[gh] (7.5,1.5) -- (6,0);
+  \draw[gh] (7.5,1.5) -- (7.5,0);
+  \node[gv] (x1a) at (6,1.5) {$a$};
+  \node[gv] (x1b) at (7.5,1.5) {$b$};
+  \node[gv] (x1c) at (9,1.5) {$c$};
+  \node[gv] (x1d) at (10.5,1.5) {$d$};
+  \node[gv] (x1e) at (6,0) {$e$};
+  \node[gv] (x1f) at (7.5,0) {$f$};
+  \node[gv] (x1g) at (9,0) {$g$};
+  \node[gv] (x1h) at (10.5,0) {$h$};
+  \draw[ge] (x1a) -- node[gw] {$6$} (x1b);
+  \draw[gb] (x1a) -- node[gw] {$1$} (x1e);
+  \draw[ge] (x1b) -- node[gw] {$5$} (x1c);
+  \draw[gb] (x1b) -- node[gw] {$2$} (x1e);
+  \draw[gr] (x1b) -- node[gw] {$2$} (x1f);
+  \draw[ge] (x1c) -- node[gw] {$6$} (x1d);
+  \draw[ge] (x1c) -- node[gw] {$5$} (x1f);
+  \draw[ge] (x1c) -- node[gw] {$4$} (x1g);
+  \draw[ge] (x1d) -- node[gw] {$5$} (x1g);
+  \draw[ge] (x1d) -- node[gw] {$7$} (x1h);
+  \draw[gb] (x1e) -- node[gw] {$1$} (x1f);
+  \draw[ge] (x1f) -- node[gw] {$3$} (x1g);
+  \draw[ge] (x1g) -- node[gw] {$3$} (x1h);
+  \node[lab] at (8.25,-0.7) {(b) peso $2$};
+  % (c) peso 3
+  \draw[gh] (1.5,-2.9) -- (3,-2.9);
+  \draw[gh] (3,-2.9) -- (4.5,-2.9);
+  \node[gv] (x2a) at (0,-1.4) {$a$};
+  \node[gv] (x2b) at (1.5,-1.4) {$b$};
+  \node[gv] (x2c) at (3,-1.4) {$c$};
+  \node[gv] (x2d) at (4.5,-1.4) {$d$};
+  \node[gv] (x2e) at (0,-2.9) {$e$};
+  \node[gv] (x2f) at (1.5,-2.9) {$f$};
+  \node[gv] (x2g) at (3,-2.9) {$g$};
+  \node[gv] (x2h) at (4.5,-2.9) {$h$};
+  \draw[ge] (x2a) -- node[gw] {$6$} (x2b);
+  \draw[gb] (x2a) -- node[gw] {$1$} (x2e);
+  \draw[ge] (x2b) -- node[gw] {$5$} (x2c);
+  \draw[gb] (x2b) -- node[gw] {$2$} (x2e);
+  \draw[gr] (x2b) -- node[gw] {$2$} (x2f);
+  \draw[ge] (x2c) -- node[gw] {$6$} (x2d);
+  \draw[ge] (x2c) -- node[gw] {$5$} (x2f);
+  \draw[ge] (x2c) -- node[gw] {$4$} (x2g);
+  \draw[ge] (x2d) -- node[gw] {$5$} (x2g);
+  \draw[ge] (x2d) -- node[gw] {$7$} (x2h);
+  \draw[gb] (x2e) -- node[gw] {$1$} (x2f);
+  \draw[gb] (x2f) -- node[gw] {$3$} (x2g);
+  \draw[gb] (x2g) -- node[gw] {$3$} (x2h);
+  \node[lab] at (2.25,-3.6) {(c) peso $3$};
+  % (d) peso 4
+  \draw[gh] (9,-1.4) -- (9,-2.9);
+  \node[gv] (x3a) at (6,-1.4) {$a$};
+  \node[gv] (x3b) at (7.5,-1.4) {$b$};
+  \node[gv] (x3c) at (9,-1.4) {$c$};
+  \node[gv] (x3d) at (10.5,-1.4) {$d$};
+  \node[gv] (x3e) at (6,-2.9) {$e$};
+  \node[gv] (x3f) at (7.5,-2.9) {$f$};
+  \node[gv] (x3g) at (9,-2.9) {$g$};
+  \node[gv] (x3h) at (10.5,-2.9) {$h$};
+  \draw[ge] (x3a) -- node[gw] {$6$} (x3b);
+  \draw[gb] (x3a) -- node[gw] {$1$} (x3e);
+  \draw[ge] (x3b) -- node[gw] {$5$} (x3c);
+  \draw[gb] (x3b) -- node[gw] {$2$} (x3e);
+  \draw[gr] (x3b) -- node[gw] {$2$} (x3f);
+  \draw[ge] (x3c) -- node[gw] {$6$} (x3d);
+  \draw[ge] (x3c) -- node[gw] {$5$} (x3f);
+  \draw[gb] (x3c) -- node[gw] {$4$} (x3g);
+  \draw[ge] (x3d) -- node[gw] {$5$} (x3g);
+  \draw[ge] (x3d) -- node[gw] {$7$} (x3h);
+  \draw[gb] (x3e) -- node[gw] {$1$} (x3f);
+  \draw[gb] (x3f) -- node[gw] {$3$} (x3g);
+  \draw[gb] (x3g) -- node[gw] {$3$} (x3h);
+  \node[lab] at (8.25,-3.6) {(d) peso $4$};
+  % (e) peso 5
+  \draw[gh] (1.5,-4.3) -- (3,-4.3);
+  \draw[gh] (3,-4.3) -- (1.5,-5.8);
+  \draw[gh] (4.5,-4.3) -- (3,-5.8);
+  \node[gv] (x4a) at (0,-4.3) {$a$};
+  \node[gv] (x4b) at (1.5,-4.3) {$b$};
+  \node[gv] (x4c) at (3,-4.3) {$c$};
+  \node[gv] (x4d) at (4.5,-4.3) {$d$};
+  \node[gv] (x4e) at (0,-5.8) {$e$};
+  \node[gv] (x4f) at (1.5,-5.8) {$f$};
+  \node[gv] (x4g) at (3,-5.8) {$g$};
+  \node[gv] (x4h) at (4.5,-5.8) {$h$};
+  \draw[ge] (x4a) -- node[gw] {$6$} (x4b);
+  \draw[gb] (x4a) -- node[gw] {$1$} (x4e);
+  \draw[gr] (x4b) -- node[gw] {$5$} (x4c);
+  \draw[gb] (x4b) -- node[gw] {$2$} (x4e);
+  \draw[gr] (x4b) -- node[gw] {$2$} (x4f);
+  \draw[ge] (x4c) -- node[gw] {$6$} (x4d);
+  \draw[gr] (x4c) -- node[gw] {$5$} (x4f);
+  \draw[gb] (x4c) -- node[gw] {$4$} (x4g);
+  \draw[gb] (x4d) -- node[gw] {$5$} (x4g);
+  \draw[ge] (x4d) -- node[gw] {$7$} (x4h);
+  \draw[gb] (x4e) -- node[gw] {$1$} (x4f);
+  \draw[gb] (x4f) -- node[gw] {$3$} (x4g);
+  \draw[gb] (x4g) -- node[gw] {$3$} (x4h);
+  \node[lab] at (2.25,-6.5) {(e) peso $5$};
+  % (f) pesi 6 e 7
+  \draw[gh] (6,-4.3) -- (7.5,-4.3);
+  \draw[gh] (9,-4.3) -- (10.5,-4.3);
+  \draw[gh] (10.5,-4.3) -- (10.5,-5.8);
+  \node[gv] (x5a) at (6,-4.3) {$a$};
+  \node[gv] (x5b) at (7.5,-4.3) {$b$};
+  \node[gv] (x5c) at (9,-4.3) {$c$};
+  \node[gv] (x5d) at (10.5,-4.3) {$d$};
+  \node[gv] (x5e) at (6,-5.8) {$e$};
+  \node[gv] (x5f) at (7.5,-5.8) {$f$};
+  \node[gv] (x5g) at (9,-5.8) {$g$};
+  \node[gv] (x5h) at (10.5,-5.8) {$h$};
+  \draw[gr] (x5a) -- node[gw] {$6$} (x5b);
+  \draw[gb] (x5a) -- node[gw] {$1$} (x5e);
+  \draw[gr] (x5b) -- node[gw] {$5$} (x5c);
+  \draw[gb] (x5b) -- node[gw] {$2$} (x5e);
+  \draw[gr] (x5b) -- node[gw] {$2$} (x5f);
+  \draw[gr] (x5c) -- node[gw] {$6$} (x5d);
+  \draw[gr] (x5c) -- node[gw] {$5$} (x5f);
+  \draw[gb] (x5c) -- node[gw] {$4$} (x5g);
+  \draw[gb] (x5d) -- node[gw] {$5$} (x5g);
+  \draw[gr] (x5d) -- node[gw] {$7$} (x5h);
+  \draw[gb] (x5e) -- node[gw] {$1$} (x5f);
+  \draw[gb] (x5f) -- node[gw] {$3$} (x5g);
+  \draw[gb] (x5g) -- node[gw] {$3$} (x5h);
+  \node[lab] at (8.25,-6.5) {(f) pesi $6$ e $7$};
+\end{tikzpicture}
+\caption{L'algoritmo di Kruskal sul grafo dell'esercizio~\ref{es:mst-2022-01}, un riquadro per ogni peso. Gli archi appena esaminati sono evidenziati. In (f) tutti gli archi sono colorati, e quelli blu formano il minimum spanning tree $T$.}
+\label{fig:mst-es-2022-01}
+\end{figure}
+
+\paragraph{(b)} Sì, ce n'è un altro, con $(b,f)$ al posto di $(b,e)$:
+\begin{center}
+\begin{tikzpicture}[mst]
+  \node[gv] (ha) at (0,1.5) {$a$};
+  \node[gv] (hb) at (1.5,1.5) {$b$};
+  \node[gv] (hc) at (3,1.5) {$c$};
+  \node[gv] (hd) at (4.5,1.5) {$d$};
+  \node[gv] (he) at (0,0) {$e$};
+  \node[gv] (hf) at (1.5,0) {$f$};
+  \node[gv] (hg) at (3,0) {$g$};
+  \node[gv] (hh) at (4.5,0) {$h$};
+  \draw[ge] (ha) -- node[gw] {$6$} (hb);
+  \draw[gb] (ha) -- node[gw] {$1$} (he);
+  \draw[ge] (hb) -- node[gw] {$5$} (hc);
+  \draw[ge] (hb) -- node[gw] {$2$} (he);
+  \draw[gb] (hb) -- node[gw] {$2$} (hf);
+  \draw[ge] (hc) -- node[gw] {$6$} (hd);
+  \draw[ge] (hc) -- node[gw] {$5$} (hf);
+  \draw[gb] (hc) -- node[gw] {$4$} (hg);
+  \draw[gb] (hd) -- node[gw] {$5$} (hg);
+  \draw[ge] (hd) -- node[gw] {$7$} (hh);
+  \draw[gb] (he) -- node[gw] {$1$} (hf);
+  \draw[gb] (hf) -- node[gw] {$3$} (hg);
+  \draw[gb] (hg) -- node[gw] {$3$} (hh);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{(c)}
+\begin{itemize}
+    \item \textbf{Passi blu e passi rossi}: definizione~\ref{def:mst-colorazione}.
+    \item \textbf{Invariante del colore}: definizione~\ref{def:mst-invariante}.
+    \item \textbf{Dimostrazione}: lemma~\ref{lem:mst-invariante}, per induzione sul numero dei passi, con il solo caso del passo rosso (sezione~\ref{sec:mst-invariante}).
+\end{itemize}
+
+\paragraph{(d)} L'arco $(b,c)$ ha peso $5$, e sta sul ciclo $\langle b, c, g, f, b \rangle$, in cui gli altri archi, $(c,g)$, $(f,g)$ e $(b,f)$, hanno peso $4$, $3$ e $2$. Per assurdo, sia $T$ un minimum spanning tree che contiene $(b,c)$:
+\begin{enumerate}
+    \item Togliendo $(b,c)$, l'albero $T$ si divide in due alberi, uno con $b$ e l'altro con $c$.
+    \item Il resto del ciclo è un cammino da $b$ a $c$, quindi contiene un arco $(u_1,v_1)$ che collega i due alberi. Qualunque esso sia, $w(u_1,v_1) \le 4$.
+    \item Sia $T' = (T \setminus \{(b,c)\}) \cup \{(u_1,v_1)\}$. L'arco $(u_1,v_1)$ ricollega i due alberi, quindi $T'$ è uno spanning tree.
+\end{enumerate}
+Il peso di $T'$ è:
+\[
+w(T') = w(T) - w(b,c) + w(u_1,v_1) \le w(T) - 5 + 4 < w(T)
+\]
+il che è assurdo, in quanto $T$ è un minimum spanning tree. \hfill $\square$
+
 \section*{Riferimenti}
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
@@ -962,4 +1219,5 @@ Il materiale visto in questo capitolo comprende:
     \item Capitolo 6 (\emph{Minimum Spanning Trees}) del libro \citetitle{Tarjan1983} \cite{Tarjan1983}, per il processo di colorazione con i passi blu e rossi.
     \item \citetitle{Boruvka1926} \cite{Boruvka1926}, \citetitle{Kruskal1956} \cite{Kruskal1956} e \citetitle{Prim1957} \cite{Prim1957}, gli articoli originali dei tre algoritmi.
     \item \citetitle{Cayley1889} \cite{Cayley1889}, per il numero di spanning tree del grafo completo.
+    \item Esercizio~\ref{es:mst-2022-01}: seconda prova in itinere del 25 gennaio 2022.
 \end{itemize}
