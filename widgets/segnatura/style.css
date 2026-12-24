@@ -1,0 +1,49 @@
+/* segnatura: gli archi hanno i colori del widget mst (blu quelli di T_K, rossi tratteggiati quelli scartati),
+   quelli oltre la soglia sono attenuati, e lo spanning tree S da confrontare ha un alone viola */
+.w-segnatura .sg-cols { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem 1rem; }
+.w-segnatura .sg-cols > svg.fig-svg { flex: 1 1 250px; width: auto; max-width: 390px; min-width: 0; margin: 0; }
+.w-segnatura .sg-hull {
+  fill: color-mix(in oklab, var(--accent) 8%, transparent); stroke: var(--accent-soft); stroke-width: 1.4;
+}
+.w-segnatura .sg-e { stroke-linecap: round; transition: stroke calc(0.35s / var(--speed, 1)), stroke-width calc(0.35s / var(--speed, 1)); }
+.w-segnatura .sg-e.is-out { stroke: var(--ink-soft); stroke-width: 1.2; opacity: 0.35; }
+.w-segnatura .sg-e.is-blu { stroke: var(--blue); stroke-width: 4.2; }
+.w-segnatura .sg-e.is-rosso { stroke: var(--hot); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: butt; }
+.w-segnatura .sg-halo { stroke: transparent; stroke-width: 15; stroke-linecap: round; }
+.w-segnatura .sg-halo.in-s { stroke: color-mix(in oklab, var(--fig) 42%, transparent); }
+.w-segnatura .sg-halo.in-s.later { stroke: color-mix(in oklab, var(--fig) 16%, transparent); }
+.w-segnatura .sg-w {
+  font-family: var(--font-sans); font-size: 18px; fill: var(--ink); text-anchor: middle; dominant-baseline: central;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round;
+}
+.w-segnatura .sg-w.is-out { fill: var(--ink-soft); }
+.w-segnatura .sg-v circle { fill: color-mix(in oklab, var(--accent) 8%, var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.w-segnatura .sg-v text {
+  text-anchor: middle; dominant-baseline: central; font-family: var(--font-serif); font-style: italic; font-size: 20px; fill: var(--ink);
+}
+
+/* la tabella delle soglie */
+.w-segnatura .sg-table { overflow-x: auto; }
+.w-segnatura .sg-table table, .w-segnatura .sg-sig table { border-collapse: collapse; }
+.w-segnatura .sg-table table { font-size: 0.88rem; }
+.w-segnatura .sg-table th, .w-segnatura .sg-table td { padding: 0.12rem 0.45rem; text-align: center; white-space: nowrap; }
+.w-segnatura .sg-table th { border-bottom: 1px solid var(--rule); font-weight: 400; }
+.w-segnatura .sg-table tr.todo { color: var(--ink-soft); opacity: 0.6; }
+.w-segnatura .sg-table tr.cur { background: color-mix(in oklab, var(--obs) 16%, transparent); }
+.w-segnatura .sg-table tr.hit:not(.todo) td:first-child span {
+  display: inline-block; min-width: 1.5em; border: 1.4px solid var(--blue); border-radius: 1em; font-weight: 600;
+}
+
+/* le segnature, allineate componente per componente */
+.w-segnatura .sg-sig { display: flex; justify-content: center; margin-top: 0.5rem; }
+.w-segnatura .sg-sig th { padding-right: 0.7rem; font-weight: 400; text-align: right; }
+.w-segnatura .sg-sig td { min-width: 2.1rem; text-align: center; font-family: var(--font-serif); font-size: 1.1rem; }
+.w-segnatura .sg-sig td.on { font-weight: 600; color: var(--blue); }
+.w-segnatura .sg-sig td.off { color: var(--ink-soft); }
+.w-segnatura .sg-sig td.other { color: var(--fig); }
+.w-segnatura .sg-sig td.later { font-weight: 400; opacity: 0.55; }
+.w-segnatura .sg-sig .cmp td { line-height: 1; color: var(--ink-soft); }
+.w-segnatura .sg-sig .cmp span { display: inline-block; transform: rotate(90deg); font-size: 0.85rem; }
+.w-segnatura .sg-count { font-family: var(--font-sans); font-size: 0.85rem; color: var(--fig); align-self: center; }
+.w-segnatura .sg-count:empty, .w-segnatura .seg:not(:has(button:not([hidden]))) { display: none; }
+.w-segnatura .hint { font-size: 0.8rem; margin-top: 0.3rem; }

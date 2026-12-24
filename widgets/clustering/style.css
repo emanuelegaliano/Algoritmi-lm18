@@ -1,0 +1,49 @@
+/* clustering: gli archi hanno gli stessi colori del widget mst (blu spessi quelli scelti, rossi tratteggiati
+   quelli scartati), in ocra l'arco appena esaminato e in prugna la separazione */
+.w-clustering .cl-hull {
+  --c: var(--accent);
+  fill: color-mix(in oklab, var(--c) 9%, transparent); stroke: var(--c); stroke-width: 1.4;
+}
+.w-clustering .cl-hull.hot { stroke: var(--obs); stroke-width: 2.2; }
+.w-clustering .cl-hull.c1 { --c: var(--c2); }
+.w-clustering .cl-hull.c2 { --c: var(--c4); stroke-dasharray: 9 3; }
+.w-clustering .cl-hull.c3 { --c: var(--lemma); stroke-dasharray: 2 3; }
+.w-clustering .cl-hull.c4 { --c: var(--c1); stroke-dasharray: 9 3 2 3; }
+.w-clustering .cl-hull.c5 { --c: var(--ex); stroke-dasharray: 5 3; }
+.w-clustering .cl-e { stroke-linecap: round; }
+.w-clustering .cl-e.is-blu { stroke: var(--blue); stroke-width: 4; }
+.w-clustering .cl-e.is-rosso { stroke: var(--hot); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: butt; }
+.w-clustering .cl-halo { stroke: var(--obs); stroke-width: 13; stroke-linecap: round; opacity: 0.28; }
+.w-clustering .cl-s { stroke: var(--fig); stroke-width: 3; stroke-dasharray: 1 6; stroke-linecap: round; }
+.w-clustering .cl-p { cursor: pointer; --c: var(--ink); }
+.w-clustering .cl-p.c1 { --c: var(--c2); }
+.w-clustering .cl-p.c2 { --c: var(--c4); }
+.w-clustering .cl-p.c3 { --c: var(--lemma); }
+.w-clustering .cl-p.c4 { --c: var(--c1); }
+.w-clustering .cl-p.c5 { --c: var(--ex); }
+.w-clustering .cl-p .hit { fill: transparent; }
+.w-clustering .cl-p:hover .hit, .w-clustering .cl-p:focus-visible .hit { fill: color-mix(in oklab, var(--fig) 25%, transparent); }
+.w-clustering .cl-p:focus { outline: none; }
+.w-clustering .cl-p .dot { fill: var(--c); stroke: var(--surface); stroke-width: 1.2; }
+.w-clustering .cl-p.hot .dot { fill: var(--obs); }
+.w-clustering .cl-p text {
+  font-family: var(--font-serif); font-style: italic; font-size: 17px; fill: var(--ink); pointer-events: none;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round;
+}
+.w-clustering .cl-p .ix { font-size: 11px; font-style: normal; }
+.w-clustering .hint { font-size: 0.8rem; margin-top: 0.3rem; }
+
+/* gli archi esaminati, in ordine di distanza */
+.w-clustering .cl-order {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.35rem; margin-top: 0.5rem;
+  font-family: var(--font-sans); font-size: 0.82rem;
+}
+.w-clustering .cl-chip {
+  display: inline-flex; gap: 0.3rem; align-items: baseline; padding: 0.1rem 0.45rem 0.15rem;
+  border: 1px solid var(--rule); border-bottom-width: 3px; border-radius: 4px; color: var(--ink-soft);
+}
+.w-clustering .cl-chip .wt { font-weight: 600; color: var(--ink); }
+.w-clustering .cl-chip.is-blu { border-bottom-color: var(--blue); }
+.w-clustering .cl-chip.is-rosso { border-bottom-color: var(--hot); border-bottom-style: dashed; }
+.w-clustering .cl-chip.cur { border-color: var(--obs); background: color-mix(in oklab, var(--obs) 12%, transparent); }
+.w-clustering .cl-chip.next { border-color: var(--fig); background: color-mix(in oklab, var(--fig) 12%, transparent); }

@@ -93,7 +93,7 @@ Il problema compare ogni volta che si vogliono collegare degli oggetti spendendo
 \begin{itemize}
     \item \textbf{Progettazione di reti}: reti di calcolatori, reti elettriche e reti di telecomunicazione, in cui tutti i nodi vanno collegati con la minima quantità di cavi.
     \item \textbf{Circuiti elettronici}: i pin di un circuito che devono avere lo stesso potenziale elettrico vanno collegati tra loro da fili, e conviene usare la minima quantità di filo.
-    \item \textbf{$k$-clustering}: si vogliono dividere degli oggetti in $k$ gruppi (cluster), in modo che oggetti simili stiano nello stesso gruppo e oggetti diversi in gruppi diversi.
+    \item \textbf{$k$-clustering}: si vogliono dividere degli oggetti in $k$ gruppi (cluster), in modo che oggetti simili stiano nello stesso gruppo e oggetti diversi in gruppi diversi (sezione~\ref{sec:mst-clustering}).
 \end{itemize}
 
 \subsection{Ricerca esaustiva}\label{sec:mst-esaustiva}
@@ -946,6 +946,1415 @@ il che è assurdo, in quanto $T_2$ è un minimum spanning tree. \hfill $\square$
 
 La condizione è sufficiente, ma non necessaria: un grafo che è già un albero ha un solo spanning tree, sé stesso, qualunque siano i pesi dei suoi archi. Con pesi tutti diversi, inoltre, i tre algoritmi restituiscono sempre lo stesso albero, come è successo negli esempi.
 
+\section{Minimum spanning tree e clustering}\label{sec:mst-clustering}
+Il \textbf{clustering} è il problema di suddividere un insieme di oggetti in gruppi (o cluster), in modo che oggetti vicini appartengano allo stesso cluster e oggetti lontani appartengano a cluster diversi. Gli oggetti possono essere, ad esempio, immagini, testi o record.
+
+Per stabilire quanto due oggetti sono simili ci serve una \textbf{funzione distanza}. Forniamo il seguente esempio: vogliamo raggruppare delle immagini, tutte della stessa dimensione. Una misura di distanza tra due immagini potrebbe essere il numero di pixel corrispondenti che differiscono oltre una certa soglia. Due foto dello stesso paesaggio, scattate a pochi secondi l'una dall'altra, hanno una distanza piccola.
+
+Lo stesso insieme si può suddividere in molti modi, e non tutti sono opportuni. Nella figura~\ref{fig:mst-cl-esempio}, gli stessi dieci punti del piano sono divisi in tre cluster in due modi diversi. Nel primo ci sono punti vicini che finiscono in cluster diversi, mentre nel secondo i cluster sono ben separati.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:cl-esempio
+\begin{tikzpicture}[mst]
+  \begin{scope}[xshift=0cm]
+    \draw[TextGray, line width=0.6pt] plot[smooth cycle, tension=0.6] coordinates {(-0.3,3.05) (1.0,3.05) (2.9,2.65) (3.55,1.8) (2.9,1.2) (2.3,0.6) (1.95,-0.05) (1.25,-0.3) (0.7,0.3) (0.3,1.3) (-0.3,2.3)};
+    \node[pt] at (0,2.77) {};
+    \node[pt] at (0.78,2.7) {};
+    \node[pt] at (0.3,1.93) {};
+    \node[pt] at (2.68,2.26) {};
+    \node[pt] at (3.22,1.77) {};
+    \node[pt] at (2.52,1.55) {};
+    \node[pt] at (1.57,0.77) {};
+    \node[pt] at (1,0.61) {};
+    \node[pt] at (1.78,0.26) {};
+    \node[pt] at (1.29,0) {};
+    \node[lab] at (1.6,-1.0) {(a)};
+  \end{scope}
+  \begin{scope}[xshift=4.9cm]
+    \draw[LemmaColor, thick, fill=LemmaColor!12] plot[smooth cycle, tension=0.55] coordinates {(-0.25,2.95) (0.35,3.1) (1.3,3.0) (2.75,2.6) (3.5,1.85) (3.2,1.4) (2.75,1.9) (2.3,2.2) (1.6,2.35) (0.85,2.35) (0.62,2.0) (0.6,1.5) (0.62,0.95) (0.95,0.3) (1.6,0.1) (1.55,-0.25) (1.1,-0.3) (0.55,0.1) (0.2,0.9) (-0.1,1.8)};
+    \draw[ObsColor, thick, fill=ObsColor!12] (0.874,2.842) arc[start angle=56.539, end angle=236.539, radius=0.17] -- (2.426,1.408) arc[start angle=-123.461, end angle=56.539, radius=0.17] -- cycle;
+    \draw[Accent, thick, fill=Accent!12] (0.954,0.774) arc[start angle=-254.32, end angle=-114.167, radius=0.17] -- (1.71,0.105) arc[start angle=-114.167, end angle=22.38, radius=0.17] -- (1.727,0.835) arc[start angle=22.38, end angle=105.68, radius=0.17] -- cycle;
+    \draw[TextGray, line width=0.7pt] (2.68,2.26) -- (2.52,1.55);
+    \draw[FigColor, line width=1.6pt] (1.29,0) -- (1.78,0.26);
+    \draw[TextGray, line width=0.7pt] (2.52,1.55) -- (1.57,0.77);
+    \node[pt] at (0,2.77) {};
+    \node[pt] at (0.78,2.7) {};
+    \node[pt] at (0.3,1.93) {};
+    \node[pt] at (2.68,2.26) {};
+    \node[pt] at (3.22,1.77) {};
+    \node[pt] at (2.52,1.55) {};
+    \node[pt] at (1.57,0.77) {};
+    \node[pt] at (1,0.61) {};
+    \node[pt] at (1.78,0.26) {};
+    \node[pt] at (1.29,0) {};
+    \node[lab] at (1.6,-1.0) {(b)};
+  \end{scope}
+  \begin{scope}[xshift=9.8cm]
+    \draw[LemmaColor, thick, fill=LemmaColor!12] (0.027,3.069) arc[start angle=84.872, end angle=199.654, radius=0.3] -- (0.017,1.829) arc[start angle=-160.346, end angle=-31.938, radius=0.3] -- (1.035,2.541) arc[start angle=-31.938, end angle=84.872, radius=0.3] -- cycle;
+    \draw[ObsColor, thick, fill=ObsColor!12] (2.227,1.616) arc[start angle=-192.7, end angle=-72.553, radius=0.3] -- (3.31,1.484) arc[start angle=-72.553, end angle=47.779, radius=0.3] -- (2.882,2.482) arc[start angle=47.779, end angle=167.3, radius=0.3] -- cycle;
+    \draw[Accent, thick, fill=Accent!12] (0.919,0.899) arc[start angle=-254.32, end angle=-154.573, radius=0.3] -- (1.019,-0.129) arc[start angle=-154.573, end angle=-62.049, radius=0.3] -- (1.921,-0.005) arc[start angle=-62.049, end angle=22.38, radius=0.3] -- (1.847,0.884) arc[start angle=22.38, end angle=105.68, radius=0.3] -- cycle;
+    \draw[TextGray, line width=0.7pt] (0.78,2.7) -- (2.68,2.26);
+    \draw[TextGray, line width=0.7pt] (0.3,1.93) -- (1,0.61);
+    \draw[FigColor, line width=1.6pt] (2.52,1.55) -- (1.57,0.77);
+    \node[pt] at (0,2.77) {};
+    \node[pt] at (0.78,2.7) {};
+    \node[pt] at (0.3,1.93) {};
+    \node[pt] at (2.68,2.26) {};
+    \node[pt] at (3.22,1.77) {};
+    \node[pt] at (2.52,1.55) {};
+    \node[pt] at (1.57,0.77) {};
+    \node[pt] at (1,0.61) {};
+    \node[pt] at (1.78,0.26) {};
+    \node[pt] at (1.29,0) {};
+    \node[lab] at (1.6,-1.0) {(c)};
+  \end{scope}
+\end{tikzpicture}
+%% END:cl-esempio
+\caption{Un insieme di dieci oggetti e due modi di dividerlo in tre cluster, dove la distanza è quella tra i punti del piano. (a) L'insieme. (b) Una cattiva clusterizzazione: punti vicini stanno in cluster diversi. (c) Una buona clusterizzazione. I segmenti collegano, per ogni coppia di cluster, i due punti più vicini.}
+\label{fig:mst-cl-esempio}
+\end{figure}
+
+\subsection{Clustering di massima separazione}\label{sec:mst-separazione}
+Esistono diversi modi di definire un buon clustering. Quello che ci interessa, e che in pratica si risolve con l'algoritmo di Kruskal, richiede che i cluster siano il più possibile distanti tra loro.
+
+Sia $U = \{p_1, p_2, \ldots, p_n\}$ un insieme di $n$ oggetti, dotato di una funzione distanza $d : U \times U \to \mathbb{R}_0^+$ tale che:\footnote{Non è richiesta la proprietà triangolare, ovvero $d(p_i,p_j) \le d(p_i,p_h) + d(p_h,p_j)$ per ogni $1 \le i,j,h \le n$.}
+\begin{itemize}
+    \item $d(p_i,p_i) = 0$, per ogni $i = 1, \ldots, n$.
+    \item $d(p_i,p_j) > 0$, per ogni $1 \le i,j \le n$ con $i \ne j$.
+    \item $d(p_i,p_j) = d(p_j,p_i)$, per ogni $1 \le i,j \le n$.
+\end{itemize}
+
+\begin{definizione}[$k$-clustering]\label{def:mst-clustering}
+Sia $k \le n$ il numero di cluster assegnato. Un \textbf{$k$-clustering} di $U$ è una partizione $\mathcal{C} = \{C_1, C_2, \ldots, C_k\}$ di $U$ tale che $C_i \ne \emptyset$ per ogni $i = 1, \ldots, k$.
+\end{definizione}
+
+Per misurare quanto sono distanti i cluster, partiamo dalla distanza tra due cluster $C_i$ e $C_j$, che è quella tra i loro oggetti più vicini:
+\[
+d(C_i, C_j) = \min_{\substack{p \in C_i\\ q \in C_j}} d(p,q)
+\]
+
+\begin{definizione}[Separazione]\label{def:mst-separazione}
+La \textbf{separazione} di un $k$-clustering $\mathcal{C} = \{C_1, C_2, \ldots, C_k\}$ è la distanza tra i suoi due cluster più vicini:\footnote{La separazione ha senso per $k \ge 2$. Per $k = 1$ c'è un solo clustering possibile, quello con tutti gli oggetti nello stesso cluster, e non c'è niente da scegliere.}
+\[
+\operatorname{sep}(\mathcal{C}) = \min_{i \ne j} d(C_i, C_j)
+\]
+\end{definizione}
+
+In altre parole, la separazione è la distanza minima tra due oggetti che stanno in cluster diversi. Torniamo al nostro esempio: nel clustering della figura~\ref{fig:mst-cl-separazione} i due cluster più vicini sono $C_2$ e $C_3$, quindi $\operatorname{sep}(\mathcal{C}) = d(C_2,C_3)$.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:cl-separazione
+\begin{tikzpicture}[mst]
+  \draw[LemmaColor, thick, fill=LemmaColor!12] (0.037,4.218) arc[start angle=84.71, end angle=199.904, radius=0.4] -- (0.044,2.524) arc[start angle=-160.096, end angle=-31.908, radius=0.4] -- (1.42,3.509) arc[start angle=-31.908, end angle=84.71, radius=0.4] -- cycle;
+  \draw[ObsColor, thick, fill=ObsColor!12] (3.09,2.228) arc[start angle=-192.653, end angle=-72.646, radius=0.4] -- (4.559,2.058) arc[start angle=-72.646, end angle=47.42, radius=0.4] -- (3.971,3.415) arc[start angle=47.42, end angle=167.347, radius=0.4] -- cycle;
+  \draw[Accent, thick, fill=Accent!12] (1.271,1.225) arc[start angle=-254.249, end angle=-154.537, radius=0.4] -- (1.419,-0.172) arc[start angle=-154.537, end angle=-62.103, radius=0.4] -- (2.647,0.006) arc[start angle=-62.103, end angle=23.199, radius=0.4] -- (2.528,1.218) arc[start angle=23.199, end angle=105.751, radius=0.4] -- cycle;
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, shorten <=1mm, shorten >=1mm, TextGray, line width=0.8pt] (1.08,3.72) -- node[above, sloped, text=TextGray, font=\small] {$d(C_1,C_2)$} (3.7,3.12);
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, shorten <=1mm, shorten >=1mm, TextGray, line width=0.8pt] (0.42,2.66) -- node[left, text=TextGray, font=\small] {$d(C_1,C_3)$} (1.38,0.84);
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, shorten <=1mm, shorten >=1mm, FigColor, line width=1.6pt] (3.48,2.14) -- node[below right, inner sep=2pt, text=FigColor, font=\small] {$\operatorname{sep}(\mathcal{C}) = d(C_2,C_3)$} (2.16,1.06);
+  \node[pt] at (0,3.82) {};
+  \node[pt] at (1.08,3.72) {};
+  \node[pt] at (0.42,2.66) {};
+  \node[pt] at (3.7,3.12) {};
+  \node[pt] at (4.44,2.44) {};
+  \node[pt] at (3.48,2.14) {};
+  \node[pt] at (2.16,1.06) {};
+  \node[pt] at (1.38,0.84) {};
+  \node[pt] at (2.46,0.36) {};
+  \node[pt] at (1.78,0) {};
+  \node[text=LemmaColor, font=\small] at (-0.75,3.3) {$C_1$};
+  \node[text=ObsColor, font=\small] at (5.2,2.75) {$C_2$};
+  \node[text=Accent, font=\small] at (0.75,0.05) {$C_3$};
+\end{tikzpicture}
+%% END:cl-separazione
+\caption{Le distanze tra i cluster nel clustering $\mathcal{C} = \{C_1, C_2, C_3\}$ della figura~\ref{fig:mst-cl-esempio}(c). La più piccola, $d(C_2,C_3)$, è la separazione di $\mathcal{C}$.}
+\label{fig:mst-cl-separazione}
+\end{figure}
+
+\begin{definizione}[Problema del $k$-clustering a separazione massima]\label{def:mst-cl-problema}
+Dati un insieme $U$ con una funzione distanza $d$ e un intero $1 \le k \le |U|$, trovare un $k$-clustering $\mathcal{C}$ di $U$ tale che, per ogni altro $k$-clustering $\mathcal{C}'$ di $U$, si abbia:
+\[
+\operatorname{sep}(\mathcal{C}) \ge \operatorname{sep}(\mathcal{C}')
+\]
+\end{definizione}
+
+\subsection{Algoritmo di Kruskal per il clustering}\label{sec:mst-cl-algoritmo}
+Consideriamo il grafo completo $G$ su $U$, in cui ogni arco $(p_i,p_j)$ ha peso $d(p_i,p_j)$. All'inizio ogni oggetto è un cluster a sé. L'algoritmo esamina gli archi in ordine non decrescente di distanza e, se gli estremi dell'arco corrente appartengono a due cluster diversi, li unisce in un unico cluster. Si ferma quando restano $k$ cluster.
+
+\begin{algorithm}[htbp]
+\caption{L'algoritmo di Kruskal per il $k$-clustering a separazione massima.}\label{alg:mst-clustering}
+\begin{algorithmic}[1]
+\Procedure{Kruskal-Clustering}{$\{p_1, p_2, \ldots, p_n\}, d, k$}
+  \State $\mathcal{C} \gets \{\{p_1\}, \{p_2\}, \ldots, \{p_n\}\}$
+  \State $G \gets$ grafo completo su $\{p_1, p_2, \ldots, p_n\}$
+  \State $E \gets$ \Call{Sort}{$E[G], d$} \Comment{ordine non decrescente di distanza}
+  \While{$|\mathcal{C}| > k$}
+    \State $(p_i,p_j) \gets$ prossimo arco di $E$
+    \State siano $C, C' \in \mathcal{C}$ i cluster con $p_i \in C$ e $p_j \in C'$
+    \If{$C \ne C'$}
+      \State $\mathcal{C} \gets (\mathcal{C} \setminus \{C, C'\}) \cup \{C \cup C'\}$
+    \EndIf
+  \EndWhile
+  \State \Return $\mathcal{C}$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+In pratica si tratta dell'algoritmo di Kruskal (sezione~\ref{sec:mst-kruskal}), con due modifiche:
+\begin{itemize}
+    \item \textbf{Quando si ferma}: l'algoritmo termina quando il numero di alberi blu è $k$, e non $1$.
+    \item \textbf{Cosa restituisce}: non gli archi blu, ma le componenti connesse della foresta che formano, ovvero i cluster.
+\end{itemize}
+
+\paragraph{Complessità.}
+L'algoritmo costa $O(n^2 \lg n)$. Il grafo completo ha infatti $n$ vertici e $n(n-1)/2 = O(n^2)$ archi, e l'algoritmo di Kruskal costa $O(E \lg V)$. Fermarsi prima non cambia il costo, che è dominato dall'ordinamento degli archi.
+
+\paragraph{La separazione ottenuta.}
+Sia $\mathcal{C}^*$ il clustering restituito dall'algoritmo, e sia $d^*$ il peso dell'arco che l'algoritmo avrebbe esaminato all'iterazione successiva, se non si fosse fermato. Vale la seguente disuguaglianza:
+\begin{equation}\label{eq:mst-cl-sep}
+\operatorname{sep}(\mathcal{C}^*) \ge d^*
+\end{equation}
+Siano infatti $p$ e $q$ due oggetti in cluster diversi di $\mathcal{C}^*$. L'arco $(p,q)$ non è stato esaminato, altrimenti $p$ e $q$ starebbero nello stesso cluster. Gli archi si esaminano in ordine non decrescente, quindi $d(p,q) \ge d^*$.
+
+Ci si potrebbe chiedere perché la separazione non sia semplicemente uguale a $d^*$. Il motivo è che l'arco successivo potrebbe avere entrambi gli estremi nello stesso cluster. In questo caso l'algoritmo lo scarterebbe, e la separazione è data da un arco che viene dopo.
+
+\paragraph{Esempio.}
+Cerchiamo un $3$-clustering dei nove punti della figura~\ref{fig:mst-cl-kruskal}, con la distanza euclidea. L'algoritmo esamina otto archi. Il terzo e il sesto, $(p_2,p_3)$ e $(p_5,p_6)$, hanno gli estremi nello stesso cluster e vengono scartati. Gli altri sei uniscono ogni volta due cluster, e alla fine ne restano $9 - 6 = 3$:
+\[
+\mathcal{C}^* = \{\{p_1,p_2,p_3\}, \{p_4,p_5,p_6\}, \{p_7,p_8,p_9\}\}
+\]
+Il nono arco sarebbe $(p_6,p_7)$, che collega due cluster diversi. In questo caso la separazione è proprio $d^*$, e si ha $\operatorname{sep}(\mathcal{C}^*) = d^* = d(p_6,p_7) = 3{,}5$.
+
+Con $k = 5$, invece, l'algoritmo si ferma dopo il quinto arco, e $p_7$, $p_8$ e $p_9$ restano cluster a sé. L'arco successivo è $(p_5,p_6)$, i cui estremi stanno già nello stesso cluster, quindi $d^* = d(p_5,p_6) \approx 2{,}2$. La separazione è più grande: $\operatorname{sep}(\mathcal{C}^*) = d(p_7,p_8) \approx 2{,}8$.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{clustering}[k=3]
+%% GEN:cl-kruskal
+\begin{tikzpicture}[mst]
+  % (a) gli archi esaminati, con il loro numero d'ordine
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_1$}] (u1) at (0,2.838) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_2$}] (u2) at (0.627,3.201) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]below:$p_3$}] (u3) at (0.495,2.145) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_4$}] (u4) at (3.168,3.432) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_5$}] (u5) at (4.092,4.092) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]right:$p_6$}] (u6) at (4.026,2.64) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]below:$p_7$}] (u7) at (2.64,0.792) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]below:$p_8$}] (u8) at (4.29,0) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_9$}] (u9) at (6.138,0.66) {};
+  \draw[gb] (u1) -- node[gw, text=MstBlu] {$1$} (u2);
+  \draw[gb] (u1) -- node[gw, text=MstBlu] {$2$} (u3);
+  \draw[gr] (u2) -- node[gw, text=MstRosso] {$3$} (u3);
+  \draw[gb] (u4) -- node[gw, text=MstBlu] {$4$} (u5);
+  \draw[gb] (u4) -- node[gw, text=MstBlu] {$5$} (u6);
+  \draw[gr] (u5) -- node[gw, text=MstRosso] {$6$} (u6);
+  \draw[gb] (u7) -- node[gw, text=MstBlu] {$7$} (u8);
+  \draw[gb] (u8) -- node[gw, text=MstBlu] {$8$} (u9);
+  \node[lab] at (3.2,-1.1) {(a)};
+  % (b) i cluster e la separazione
+  \draw[Accent, thick, fill=Accent!6] (7.199,3.271) arc[start angle=-239.931, end angle=-144.462, radius=0.5] -- (7.538,1.854) arc[start angle=-144.462, end angle=-7.125, radius=0.5] -- (8.573,3.139) arc[start angle=-7.125, end angle=120.069, radius=0.5] -- cycle;
+  \draw[Accent, thick, fill=Accent!6] (10.327,3.839) arc[start angle=-234.462, end angle=-132.709, radius=0.5] -- (11.137,2.273) arc[start angle=-132.709, end angle=-2.603, radius=0.5] -- (12.041,4.069) arc[start angle=-2.603, end angle=125.538, radius=0.5] -- cycle;
+  \draw[Accent, thick, fill=Accent!6] (10.109,1.292) arc[start angle=87.839, end angle=244.359, radius=0.5] -- (11.524,-0.451) arc[start angle=-115.641, end angle=-70.346, radius=0.5] -- (13.756,0.189) arc[start angle=-70.346, end angle=87.839, radius=0.5] -- cycle;
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_1$}] (v1) at (7.45,2.838) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_2$}] (v2) at (8.077,3.201) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]below:$p_3$}] (v3) at (7.945,2.145) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_4$}] (v4) at (10.618,3.432) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_5$}] (v5) at (11.542,4.092) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]right:$p_6$}] (v6) at (11.476,2.64) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]below:$p_7$}] (v7) at (10.09,0.792) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]below:$p_8$}] (v8) at (11.74,0) {};
+  \node[pt, label={[font=\scriptsize, inner sep=1.5pt]above:$p_9$}] (v9) at (13.588,0.66) {};
+  \draw[gb] (v1) -- (v2);
+  \draw[gb] (v1) -- (v3);
+  \draw[gb] (v4) -- (v5);
+  \draw[gb] (v4) -- (v6);
+  \draw[gb] (v7) -- (v8);
+  \draw[gb] (v8) -- (v9);
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, shorten <=0.5mm, shorten >=0.5mm, FigColor, line width=1.6pt] (v6) -- node[left=2pt, font=\small, text=FigColor] {$\operatorname{sep}(\mathcal{C}^*)$} (v7);
+  \node[lab] at (10.65,-1.1) {(b)};
+\end{tikzpicture}
+%% END:cl-kruskal
+\end{widget}
+\caption{Un $3$-clustering a separazione massima. (a) Gli archi esaminati dall'algoritmo, numerati nell'ordine: quelli blu uniscono due cluster, quelli rossi tratteggiati vengono scartati. (b) I tre cluster ottenuti, e la separazione $d(p_6,p_7) = 3{,}5$.}
+\label{fig:mst-cl-kruskal}
+\end{figure}
+
+\subsection{Correttezza}\label{sec:mst-cl-correttezza}
+Sia $\mathcal{C}^* = \{C_1, C_2, \ldots, C_k\}$ il $k$-clustering costruito dall'algoritmo, e sia $\mathcal{C}' = \{C_1', C_2', \ldots, C_k'\}$ un qualunque altro $k$-clustering di $U$, distinto da $\mathcal{C}^*$. Occorre verificare che $\operatorname{sep}(\mathcal{C}') \le \operatorname{sep}(\mathcal{C}^*)$. Per la disuguaglianza~\eqref{eq:mst-cl-sep} sappiamo già che $d^* \le \operatorname{sep}(\mathcal{C}^*)$, quindi basta dimostrare che $\operatorname{sep}(\mathcal{C}') \le d^*$.
+
+L'idea è di trovare due oggetti che stanno in cluster diversi di $\mathcal{C}'$, ma a distanza al più $d^*$ (figura~\ref{fig:mst-cl-correttezza}).
+
+\paragraph{Dimostrazione.}
+\begin{enumerate}
+    \item \textbf{Un cluster spezzato}: poiché $\mathcal{C}^* \ne \mathcal{C}'$, almeno un cluster $C_r$ di $\mathcal{C}^*$ interseca due cluster distinti di $\mathcal{C}'$. Se così non fosse, ogni cluster di $\mathcal{C}^*$ sarebbe contenuto in un cluster di $\mathcal{C}'$. I cluster di $\mathcal{C}'$ sono $k$ e non sono vuoti, quindi ognuno ne conterrebbe esattamente uno di $\mathcal{C}^*$, e i due clustering sarebbero uguali.
+    \item \textbf{Due oggetti separati}: sia $p \in C_r$, e sia $C_s' \in \mathcal{C}'$ il cluster tale che $p \in C_s'$. Poiché $C_r$ interseca anche un altro cluster di $\mathcal{C}'$, esiste $q \in C_r$ tale che $q \notin C_s'$.
+    \item \textbf{Un cammino di archi corti}: $p$ e $q$ stanno nello stesso cluster $C_r$, quindi sono collegati in $G$ da un cammino $\pi$ di archi scelti dall'algoritmo. Questi archi sono stati esaminati prima di quello di peso $d^*$, e hanno tutti peso al più $d^*$.
+    \item \textbf{Il punto in cui il cammino esce da $C_s'$}: $\pi$ parte da $p \in C_s'$ e arriva a $q \notin C_s'$. Su $\pi$ ci sono quindi due vertici contigui $p'$ e $p''$ tali che $p' \in C_s'$ e $p'' \notin C_s'$.
+\end{enumerate}
+Gli oggetti $p'$ e $p''$ stanno in cluster diversi di $\mathcal{C}'$, e la loro distanza è al più $d^*$. Ne consegue che:
+\[
+\operatorname{sep}(\mathcal{C}') \le d(p',p'') \le d^* \le \operatorname{sep}(\mathcal{C}^*)
+\]
+da cui la tesi. \hfill $\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % il cluster C_r di C* e il cluster C'_s di C', che lo interseca
+  \draw[Accent, thick, fill=Accent!6, rotate around={12:(4.1,1.6)}] (4.1,1.6) ellipse (3.1 and 1.35);
+  \draw[FigColor, thick, fill=FigColor!12, fill opacity=0.6] (1.95,1.15) ellipse (1.5 and 1.85);
+  \node[text=Accent, font=\small] at (6.6,3.4) {$C_r$};
+  \node[text=FigColor, font=\small] at (0.25,2.75) {$C_s'$};
+  % il cammino da p a q, con gli archi scelti dall'algoritmo
+  \node[pt, label={below:$p$}] (p) at (1.75,0.8) {};
+  \node[pt] (a) at (2.05,1.5) {};
+  \node[pt] (b) at (2.5,1.05) {};
+  \node[pt, label={above:$p'$}] (p1) at (2.95,1.6) {};
+  \node[pt, label={below:$p''$}] (p2) at (4.1,1.2) {};
+  \node[pt] (c) at (4.45,1.9) {};
+  \node[pt] (e) at (5.2,1.5) {};
+  \node[pt] (f) at (5.75,2.1) {};
+  \node[pt, label={right:$q$}] (q) at (6.15,2.65) {};
+  \draw[gb] (p) -- (a) -- (b) -- (p1);
+  \draw[gb] (p2) -- (c) -- (e) -- (f) -- (q);
+  \draw[ObsColor, line width=2pt] (p1) -- (p2);
+  \node[text=ObsColor, font=\small] at (3.8,1.95) {$\le d^*$};
+  \node[lab] at (5.75,1.5) {$\pi$};
+\end{tikzpicture}
+\caption{La correttezza dell'algoritmo. Il cluster $C_r$ di $\mathcal{C}^*$ contiene $p$ e $q$, ma soltanto $p$ sta nel cluster $C_s'$ di $\mathcal{C}'$. Il cammino $\pi$ da $p$ a $q$ esce da $C_s'$ con l'arco $(p',p'')$, di peso al più $d^*$: i due estremi stanno in cluster diversi di $\mathcal{C}'$, quindi $\operatorname{sep}(\mathcal{C}') \le d^*$.}
+\label{fig:mst-cl-correttezza}
+\end{figure}
+
+\section{Minimum spanning tree e loro segnatura}\label{sec:mst-segnatura}
+Un minimum spanning tree è definito dal suo peso totale, ovvero dalla somma dei pesi dei suoi archi. L'albero restituito dall'algoritmo di Kruskal, però, non ha soltanto la somma più piccola. Ordiniamo in modo non decrescente i pesi dei suoi archi, e facciamo lo stesso con un qualunque altro spanning tree. Si ha che \textbf{il primo peso dell'albero di Kruskal è minore o uguale al primo dell'altro, il secondo è minore o uguale al secondo}, e così via.
+
+Forniamo il seguente esempio. Nel grafo $G$ della figura~\ref{fig:mst-sg-soglia}, gli archi scelti dall'algoritmo di Kruskal hanno pesi $1, 2, 3, 6, 8$. Lo spanning tree $\{(a,b), (d,e), (b,c), (b,d), (a,f)\}$ ha invece pesi $1, 2, 4, 6, 10$. Confrontiamo le due sequenze posizione per posizione:
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Posizione & $1$ & $2$ & $3$ & $4$ & $5$ & Somma \\
+\midrule
+Albero di Kruskal & $1$ & $2$ & $3$ & $6$ & $8$ & $20$ \\
+Altro spanning tree & $1$ & $2$ & $4$ & $6$ & $10$ & $23$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In ogni colonna il peso dell'albero di Kruskal è minore o uguale all'altro.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:sg-soglia
+\begin{tikzpicture}[mst]
+  % (a) il grafo G
+  \node[gv] (ua) at (0.8,2.4) {$a$};
+  \node[gv] (ub) at (2.7,2.4) {$b$};
+  \node[gv] (uc) at (1.75,1.35) {$c$};
+  \node[gv] (ud) at (3.5,0.5) {$d$};
+  \node[gv] (ue) at (1.75,0) {$e$};
+  \node[gv] (uf) at (0,0.5) {$f$};
+  \draw[ge] (ua) -- node[gw] {$1$} (ub);
+  \draw[ge] (ud) -- node[gw] {$2$} (ue);
+  \draw[ge] (ua) -- node[gw] {$3$} (uc);
+  \draw[ge] (ub) -- node[gw] {$4$} (uc);
+  \draw[ge] (ub) -- node[gw] {$6$} (ud);
+  \draw[ge] (ue) -- node[gw] {$8$} (uf);
+  \draw[ge] (ua) -- node[gw] {$10$} (uf);
+  \node[lab] at (1.75,-0.95) {(a) $G$};
+  % (b) gli archi di peso al più 4 e le componenti connesse
+  \draw[Accent!60, thick, fill=Accent!4] (7,2.82) arc[start angle=90, end angle=222.138, radius=0.42] -- (7.639,1.068) arc[start angle=-137.862, end angle=-42.138, radius=0.42] -- (9.211,2.118) arc[start angle=-42.138, end angle=90, radius=0.42] -- cycle;
+  \draw[Accent!60, thick, fill=Accent!4] (7.835,0.404) arc[start angle=-254.055, end angle=-74.055, radius=0.42] -- (9.815,0.096) arc[start angle=-74.055, end angle=105.945, radius=0.42] -- cycle;
+  \draw[Accent!60, thick, fill=Accent!4] (6.2,0.5) circle (0.42);
+  \node[gv] (va) at (7,2.4) {$a$};
+  \node[gv] (vb) at (8.9,2.4) {$b$};
+  \node[gv] (vc) at (7.95,1.35) {$c$};
+  \node[gv] (vd) at (9.7,0.5) {$d$};
+  \node[gv] (ve) at (7.95,0) {$e$};
+  \node[gv] (vf) at (6.2,0.5) {$f$};
+  \draw[gb] (va) -- node[gw] {$1$} (vb);
+  \draw[gb] (vd) -- node[gw] {$2$} (ve);
+  \draw[gb] (va) -- node[gw] {$3$} (vc);
+  \draw[gr] (vb) -- node[gw] {$4$} (vc);
+  \node[lab] at (7.95,-0.95) {(b) $G_4$};
+\end{tikzpicture}
+%% END:sg-soglia
+\caption{(a) Un grafo $G$ con sei vertici. (b) Il grafo $G_4$, che contiene soltanto gli archi di peso al più $4$, e le sue tre componenti connesse. L'algoritmo di Kruskal colora di blu $(a,b)$, $(d,e)$ e $(a,c)$, e di rosso $(b,c)$.}
+\label{fig:mst-sg-soglia}
+\end{figure}
+
+Si tratta di una proprietà più forte del peso minimo. Una sequenza può infatti avere la somma più piccola senza vincere in ogni posizione: $(1, 5, 5)$ ha somma $11$ e $(2, 3, 7)$ ha somma $12$, ma in seconda posizione $5 > 3$. Tra l'albero di Kruskal e un altro spanning tree questo non succede mai.
+
+In tutta la sezione, $G = (V,E)$ è un grafo non orientato e connesso, con una funzione peso $w : E \to \mathbb{R}$ e $n = |V| \ge 2$ vertici.
+
+\subsection{Archi sotto una soglia}\label{sec:mst-sg-soglia}
+Per confrontare i pesi di due alberi, fissiamo una \textbf{soglia} $\lambda \in \mathbb{R}$ e contiamo quanti archi di peso al più $\lambda$ contiene ciascuno. Chiamiamo \textbf{leggeri} questi archi, e \textbf{pesanti} quelli di peso maggiore di $\lambda$.
+
+Consideriamo ora soltanto gli archi leggeri di $G$:
+\[
+E_\lambda = \{e \in E : w(e) \le \lambda\}, \qquad G_\lambda = (V, E_\lambda)
+\]
+Il grafo $G_\lambda$ ha gli stessi vertici di $G$, ma può essere \textbf{sconnesso}. Siano $C_1, \ldots, C_{c(\lambda)}$ le sue componenti connesse, dove $c(\lambda)$ è il loro numero, e sia $n_i = |V[C_i]|$ il numero di vertici di $C_i$. Ogni vertice sta in una sola componente, quindi:
+\[
+\sum_{i=1}^{c(\lambda)} n_i = n
+\]
+Nella figura~\ref{fig:mst-sg-soglia} la soglia è $\lambda = 4$, e $G_4$ ha $c(4) = 3$ componenti connesse.
+
+Eseguiamo ora l'algoritmo di Kruskal su $G$, esaminando gli archi di uguale peso in un ordine arbitrario. Sia $B_\lambda$ l'insieme degli archi blu \emph{dopo} che sono stati esaminati tutti gli archi di peso al più $\lambda$, e sia $F_\lambda = (V, B_\lambda)$ la foresta che formano.
+
+\begin{lemma}\label{lem:mst-sg-componenti}
+I grafi $F_\lambda$ e $G_\lambda$ hanno esattamente le stesse componenti connesse, come insiemi di vertici.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Scriviamo $u \sim_{F_\lambda} v$ se $u$ e $v$ sono collegati da un cammino in $F_\lambda$, e $u \sim_{G_\lambda} v$ se sono collegati da un cammino in $G_\lambda$. Le componenti connesse dei due grafi sono le classi di equivalenza di queste due relazioni (definizione~\ref{def:uf-componenti}), quindi basta dimostrare che le relazioni sono uguali.
+
+Gli archi di $B_\lambda$ hanno peso al più $\lambda$, ovvero $B_\lambda \subseteq E_\lambda$. Un cammino in $F_\lambda$ è quindi anche un cammino in $G_\lambda$, e si ha la prima inclusione:
+\[
+{\sim_{F_\lambda}} \subseteq {\sim_{G_\lambda}}
+\]
+Per l'inclusione inversa è sufficiente verificare che gli estremi di ogni arco $(x,y) \in E_\lambda$ siano collegati da un cammino in $F_\lambda$. In un cammino di $G_\lambda$, infatti, possiamo sostituire ogni arco con il cammino di $F_\lambda$ che ne collega gli estremi. Distinguiamo due casi:
+\begin{itemize}
+    \item \textbf{L'arco $(x,y)$ è blu}: allora $(x,y) \in B_\lambda$, e $x \sim_{F_\lambda} y$.
+    \item \textbf{L'arco $(x,y)$ è rosso}: quando è stato esaminato, $x$ e $y$ stavano già nello stesso albero blu. Gli archi di quell'albero erano stati esaminati prima, quindi stanno in $B_\lambda$, e il cammino da $x$ a $y$ nell'albero è un cammino in $F_\lambda$. Anche in questo caso $x \sim_{F_\lambda} y$.
+\end{itemize}
+Ne consegue che ${\sim_{G_\lambda}} \subseteq {\sim_{F_\lambda}}$, e le due relazioni sono uguali. \hfill $\square$
+
+\begin{lemma}\label{lem:mst-sg-blu}
+$|B_\lambda| = n - c(\lambda)$.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Per il lemma~\ref{lem:mst-sg-componenti}, le componenti connesse di $F_\lambda$ sono le stesse di $G_\lambda$. Inoltre $F_\lambda$ è una foresta. Per ogni $i = 1, \ldots, c(\lambda)$, gli archi blu di $C_i$ formano quindi un albero sugli $n_i$ vertici di $C_i$ (figura~\ref{fig:mst-sg-componenti}(a)), che ha $n_i - 1$ archi:
+\[
+|B_\lambda| = \sum_{i=1}^{c(\lambda)} |B_\lambda \cap E[C_i]| = \sum_{i=1}^{c(\lambda)} (n_i - 1) = n - c(\lambda) \tag*{$\square$}
+\]
+
+\begin{figure}[htbp]
+\centering
+%% GEN:sg-componenti
+\begin{tikzpicture}[mst]
+  % (a)
+  \node[lab] at (-1.2,0.5) {(a)};
+  \draw[Accent!60, thick, fill=Accent!4] (-0.35,0) arc[start angle=-180, end angle=-98.973, radius=0.35] -- (0.895,-0.496) arc[start angle=-98.973, end angle=-28.072, radius=0.35] -- (1.659,0.435) arc[start angle=-28.072, end angle=52.431, radius=0.35] -- (0.913,1.377) arc[start angle=52.431, end angle=109.654, radius=0.35] -- (-0.118,1.18) arc[start angle=-250.346, end angle=-180, radius=0.35] -- cycle;
+  \draw[RuleGray, line width=0.7pt] (1.35,0.6) -- (0.7,1.1);
+  \draw[RuleGray, line width=0.7pt] (0,0) -- (0,0.85);
+  \draw[gb] (0,0) -- (0.95,-0.15);
+  \draw[gb] (0.95,-0.15) -- (1.35,0.6);
+  \draw[gb] (0.95,-0.15) -- (0.7,1.1);
+  \draw[gb] (0.7,1.1) -- (0,0.85);
+  \node[pt] at (0,0) {};
+  \node[pt] at (0.95,-0.15) {};
+  \node[pt] at (1.35,0.6) {};
+  \node[pt] at (0.7,1.1) {};
+  \node[pt] at (0,0.85) {};
+  \node[lab] at (0.65,-0.8) {$C_1$};
+  \node[lab] at (2.5,0.5) {$\cdots$};
+  \draw[Accent!60, thick, fill=Accent!4] (3.254,0.049) arc[start angle=-188.13, end angle=-87.397, radius=0.35] -- (4.716,-0.3) arc[start angle=-87.397, end angle=-6.009, radius=0.35] -- (5.148,0.963) arc[start angle=-6.009, end angle=87.274, radius=0.35] -- (3.767,1.4) arc[start angle=87.274, end angle=171.87, radius=0.35] -- cycle;
+  \draw[RuleGray, line width=0.7pt] (4.7,0.05) -- (4.8,1);
+  \draw[RuleGray, line width=0.7pt] (4.8,1) -- (3.75,1.05);
+  \draw[gb] (3.6,0) -- (4.7,0.05);
+  \draw[gb] (3.6,0) -- (4.8,1);
+  \draw[gb] (3.6,0) -- (3.75,1.05);
+  \node[pt] at (3.6,0) {};
+  \node[pt] at (4.7,0.05) {};
+  \node[pt] at (4.8,1) {};
+  \node[pt] at (3.75,1.05) {};
+  \node[lab] at (4.25,-0.8) {$C_i$};
+  \node[lab] at (6.1,0.5) {$\cdots$};
+  \draw[Accent!60, thick, fill=Accent!4] (6.868,0.211) arc[start angle=-198.435, end angle=-108.435, radius=0.35] -- (7.839,-0.482) arc[start angle=-108.435, end angle=-55.305, radius=0.35] -- (8.799,0.012) arc[start angle=-55.305, end angle=18.435, radius=0.35] -- (8.682,1.161) arc[start angle=18.435, end angle=93.366, radius=0.35] -- (7.479,1.349) arc[start angle=-266.634, end angle=-198.435, radius=0.35] -- cycle;
+  \draw[RuleGray, line width=0.7pt] (7.95,-0.15) -- (8.6,0.3);
+  \draw[RuleGray, line width=0.7pt] (8.35,1.05) -- (7.5,1);
+  \draw[RuleGray, line width=0.7pt] (7.2,0.1) -- (7.5,1);
+  \draw[gb] (7.2,0.1) -- (7.95,-0.15);
+  \draw[gb] (7.95,-0.15) -- (7.5,1);
+  \draw[gb] (7.95,-0.15) -- (8.35,1.05);
+  \draw[gb] (8.6,0.3) -- (8.35,1.05);
+  \node[pt] at (7.2,0.1) {};
+  \node[pt] at (7.95,-0.15) {};
+  \node[pt] at (8.6,0.3) {};
+  \node[pt] at (8.35,1.05) {};
+  \node[pt] at (7.5,1) {};
+  \node[lab] at (7.85,-0.8) {$C_{c(\lambda)}$};
+  % (b)
+  \node[lab] at (-1.2,-2.2) {(b)};
+  \draw[Accent!60, thick, fill=Accent!4] (-0.35,-2.7) arc[start angle=-180, end angle=-98.973, radius=0.35] -- (0.895,-3.196) arc[start angle=-98.973, end angle=-28.072, radius=0.35] -- (1.659,-2.265) arc[start angle=-28.072, end angle=52.431, radius=0.35] -- (0.913,-1.323) arc[start angle=52.431, end angle=109.654, radius=0.35] -- (-0.118,-1.52) arc[start angle=-250.346, end angle=-180, radius=0.35] -- cycle;
+  \draw[RuleGray, line width=0.7pt] (0,-2.7) -- (0.95,-2.85);
+  \draw[RuleGray, line width=0.7pt] (1.35,-2.1) -- (0.7,-1.6);
+  \draw[RuleGray, line width=0.7pt] (0.95,-2.85) -- (0.7,-1.6);
+  \draw[gs] (0,-2.7) -- (0,-1.85);
+  \draw[gs] (0.7,-1.6) -- (0,-1.85);
+  \draw[gs] (0.95,-2.85) -- (1.35,-2.1);
+  \node[pt] at (0,-2.7) {};
+  \node[pt] at (0.95,-2.85) {};
+  \node[pt] at (1.35,-2.1) {};
+  \node[pt] at (0.7,-1.6) {};
+  \node[pt] at (0,-1.85) {};
+  \node[lab] at (0.65,-3.5) {$C_1$};
+  \node[lab] at (2.5,-2.2) {$\cdots$};
+  \draw[Accent!60, thick, fill=Accent!4] (3.254,-2.651) arc[start angle=-188.13, end angle=-87.397, radius=0.35] -- (4.716,-3) arc[start angle=-87.397, end angle=-6.009, radius=0.35] -- (5.148,-1.737) arc[start angle=-6.009, end angle=87.274, radius=0.35] -- (3.767,-1.3) arc[start angle=87.274, end angle=171.87, radius=0.35] -- cycle;
+  \draw[RuleGray, line width=0.7pt] (3.6,-2.7) -- (3.75,-1.65);
+  \draw[RuleGray, line width=0.7pt] (3.6,-2.7) -- (4.8,-1.7);
+  \draw[gs] (3.6,-2.7) -- (4.7,-2.65);
+  \draw[gs] (4.7,-2.65) -- (4.8,-1.7);
+  \draw[gs] (4.8,-1.7) -- (3.75,-1.65);
+  \node[pt] at (3.6,-2.7) {};
+  \node[pt] at (4.7,-2.65) {};
+  \node[pt] at (4.8,-1.7) {};
+  \node[pt] at (3.75,-1.65) {};
+  \node[lab] at (4.25,-3.5) {$C_i$};
+  \node[lab] at (6.1,-2.2) {$\cdots$};
+  \draw[Accent!60, thick, fill=Accent!4] (6.868,-2.489) arc[start angle=-198.435, end angle=-108.435, radius=0.35] -- (7.839,-3.182) arc[start angle=-108.435, end angle=-55.305, radius=0.35] -- (8.799,-2.688) arc[start angle=-55.305, end angle=18.435, radius=0.35] -- (8.682,-1.539) arc[start angle=18.435, end angle=93.366, radius=0.35] -- (7.479,-1.351) arc[start angle=-266.634, end angle=-198.435, radius=0.35] -- cycle;
+  \draw[RuleGray, line width=0.7pt] (7.95,-2.85) -- (8.6,-2.4);
+  \draw[RuleGray, line width=0.7pt] (8.35,-1.65) -- (7.5,-1.7);
+  \draw[RuleGray, line width=0.7pt] (7.95,-2.85) -- (7.5,-1.7);
+  \draw[RuleGray, line width=0.7pt] (7.95,-2.85) -- (8.35,-1.65);
+  \draw[gs] (7.2,-2.6) -- (7.95,-2.85);
+  \draw[gs] (7.2,-2.6) -- (7.5,-1.7);
+  \draw[gs] (8.6,-2.4) -- (8.35,-1.65);
+  \node[pt] at (7.2,-2.6) {};
+  \node[pt] at (7.95,-2.85) {};
+  \node[pt] at (8.6,-2.4) {};
+  \node[pt] at (8.35,-1.65) {};
+  \node[pt] at (7.5,-1.7) {};
+  \node[lab] at (7.85,-3.5) {$C_{c(\lambda)}$};
+\end{tikzpicture}
+%% END:sg-componenti
+\caption{Le componenti connesse di $G_\lambda$, con gli archi di peso al più $\lambda$ in grigio. (a) Gli archi blu dell'algoritmo di Kruskal formano un solo albero in ogni componente, che ne tocca tutti i vertici. (b) Gli archi di un qualunque spanning tree $S$ con peso al più $\lambda$, in viola: in ogni componente formano una foresta, che può avere più di un albero.}
+\label{fig:mst-sg-componenti}
+\end{figure}
+
+Vediamo ora cosa succede in un qualunque altro spanning tree.
+
+\begin{lemma}\label{lem:mst-sg-altri}
+Per ogni spanning tree $S$ di $G$ si ha:
+\[
+|\{e \in E[S] : w(e) \le \lambda\}| \le n - c(\lambda)
+\]
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Sia $S_\lambda = \{e \in E[S] : w(e) \le \lambda\}$. L'insieme $S_\lambda$ non contiene cicli, in quanto $S$ è un albero. Inoltre ogni suo arco sta in una delle componenti di $G_\lambda$:
+\[
+S_\lambda \subseteq E_\lambda = E[C_1] \cup \cdots \cup E[C_{c(\lambda)}]
+\]
+Per ogni $i = 1, \ldots, c(\lambda)$, il grafo $(V[C_i], S_\lambda \cap E[C_i])$ è quindi una foresta con \textbf{almeno un albero} (figura~\ref{fig:mst-sg-componenti}(b)). Di conseguenza $(V, S_\lambda)$ è una foresta con almeno $c(\lambda)$ alberi.
+
+Una foresta con $n$ vertici e $h$ alberi ha $n - h$ archi, uno in meno dei vertici per ogni albero. In questo caso $h \ge c(\lambda)$, e si ha $|S_\lambda| \le n - c(\lambda)$. \hfill $\square$
+
+Indichiamo con $T_K$ lo spanning tree restituito dall'algoritmo di Kruskal. Per $T_K$ la disuguaglianza diventa un'uguaglianza.
+
+\begin{lemma}\label{lem:mst-sg-kruskal}
+Per ogni $\lambda \in \mathbb{R}$ si ha:
+\[
+|\{e \in E[T_K] : w(e) \le \lambda\}| = n - c(\lambda)
+\]
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+L'algoritmo di Kruskal non rimuove mai un arco già scelto, e gli archi scelti dopo quelli di $B_\lambda$ hanno peso maggiore di $\lambda$. Quindi $\{e \in E[T_K] : w(e) \le \lambda\} = B_\lambda$, e per il lemma~\ref{lem:mst-sg-blu} questo insieme ha $n - c(\lambda)$ elementi. \hfill $\square$
+
+Mettendo insieme gli ultimi due lemmi si ottiene il risultato principale: per qualunque soglia, nessuno spanning tree ha più archi leggeri di $T_K$, né meno archi pesanti.
+
+\begin{teorema}\label{teo:mst-sg-soglia}
+Sia $T_K$ lo spanning tree restituito dall'algoritmo di Kruskal, e sia $S$ uno spanning tree di $G$. Per ogni $\lambda \in \mathbb{R}$ si ha:
+\begin{itemize}
+    \item[(a)] $|\{e \in E[S] : w(e) \le \lambda\}| \le |\{e \in E[T_K] : w(e) \le \lambda\}| = n - c(\lambda)$.
+    \item[(b)] $|\{e \in E[S] : w(e) > \lambda\}| \ge c(\lambda) - 1$. In particolare, $|\{e \in E[T_K] : w(e) > \lambda\}| = c(\lambda) - 1$.
+\end{itemize}
+\end{teorema}
+
+\paragraph{Dimostrazione.}
+La (a) segue direttamente dai lemmi~\ref{lem:mst-sg-altri} e~\ref{lem:mst-sg-kruskal}. Per la (b), ricordiamo che $S$ ha $n - 1$ archi:
+\[
+\begin{aligned}
+|\{e \in E[S] : w(e) > \lambda\}| &= |E[S]| - |\{e \in E[S] : w(e) \le \lambda\}| \\
+&= n - 1 - |\{e \in E[S] : w(e) \le \lambda\}| \\
+&\ge n - 1 - (n - c(\lambda)) = c(\lambda) - 1
+\end{aligned}
+\]
+Per $S = T_K$ vale l'uguaglianza, per il lemma~\ref{lem:mst-sg-kruskal}. \hfill $\square$
+
+\paragraph{Esempio.}
+Torniamo al grafo della figura~\ref{fig:mst-sg-soglia}, con $\lambda = 4$. Le componenti connesse di $G_4$ sono $\{a,b,c\}$, $\{d,e\}$ e $\{f\}$, quindi $n = 6$, $c(4) = 3$ e $n - c(4) = 3$. Entro la soglia $4$ l'algoritmo di Kruskal sceglie proprio tre archi, $(a,b)$, $(d,e)$ e $(a,c)$, e scarta $(b,c)$.
+
+Un qualunque altro spanning tree di $G$ non può averne di più, in quanto contiene:
+\begin{itemize}
+    \item al massimo due archi di peso al più $4$ nella componente $\{a,b,c\}$, altrimenti ci sarebbe un ciclo.
+    \item al massimo uno nella componente $\{d,e\}$.
+    \item nessuno nella componente $\{f\}$.
+\end{itemize}
+Il totale non può superare $2 + 1 + 0 = 3$.
+
+\subsection{Segnatura}\label{sec:mst-sg-segnatura}
+Possiamo ora dare un nome alla sequenza dei pesi di uno spanning tree.
+
+\begin{definizione}[Segnatura]\label{def:mst-segnatura}
+Sia $S$ uno spanning tree di $G$. La \textbf{segnatura} di $S$ è la sequenza ordinata dei pesi dei suoi archi:
+\[
+\sigma(S) = (s_1, \ldots, s_{n-1}), \qquad \text{con } s_1 \le \cdots \le s_{n-1}
+\]
+\end{definizione}
+
+Nell'esempio iniziale si ha $\sigma(T_K) = (1, 2, 3, 6, 8)$, mentre l'altro spanning tree ha segnatura $(1, 2, 4, 6, 10)$. Dal teorema~\ref{teo:mst-sg-soglia} segue che il confronto posizione per posizione è sempre a favore di $T_K$.
+
+\begin{corollario}[Minimalità componente per componente]\label{cor:mst-sg-componente}
+Sia $\sigma(T_K) = (t_1, \ldots, t_{n-1})$. Per ogni spanning tree $S$ di $G$, con segnatura $\sigma(S) = (s_1, \ldots, s_{n-1})$, si ha $t_i \le s_i$ per ogni $i = 1, \ldots, n-1$.
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Per assurdo, sia $t_i > s_i$ per un certo $i$, e scegliamo come soglia $\lambda = s_i$. I due alberi hanno un numero diverso di archi entro la soglia:
+\begin{itemize}
+    \item $S$ ne ha almeno $i$, in quanto $s_1 \le \cdots \le s_i = \lambda$.
+    \item $T_K$ ne ha al massimo $i - 1$, in quanto $\lambda < t_i \le t_{i+1} \le \cdots \le t_{n-1}$.
+\end{itemize}
+Per il teorema~\ref{teo:mst-sg-soglia}, tuttavia, $S$ non può averne più di $T_K$:
+\[
+i \le |\{e \in E[S] : w(e) \le \lambda\}| \le |\{e \in E[T_K] : w(e) \le \lambda\}| \le i - 1
+\]
+il che è assurdo. \hfill $\square$
+
+\paragraph{Molteplicità dei pesi.}
+La segnatura di $T_K$ si può ricavare anche senza eseguire l'algoritmo di Kruskal. Basta sapere come cambia il numero di componenti connesse di $G_\lambda$ al crescere della soglia.
+
+\begin{corollario}[Molteplicità dei pesi nella segnatura]\label{cor:mst-sg-molteplicita}
+Siano $\lambda_1 < \cdots < \lambda_q$ i pesi distinti degli archi di $G$, e poniamo $c_0 = n$ e $c_j = c(\lambda_j)$ per $j = 1, \ldots, q$. Per ogni $j = 1, \ldots, q$, il numero di archi di peso $\lambda_j$ in $T_K$ è:
+\[
+c_{j-1} - c_j
+\]
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Per il teorema~\ref{teo:mst-sg-soglia}, $T_K$ ha $n - c_j$ archi di peso al più $\lambda_j$. Per $j > 1$, quelli di peso esattamente $\lambda_j$ si ottengono togliendo quelli di peso al più $\lambda_{j-1}$, e sono:
+\[
+(n - c_j) - (n - c_{j-1}) = c_{j-1} - c_j
+\]
+Per $j = 1$ non esistono archi di peso inferiore a $\lambda_1$, quindi gli archi di peso $\lambda_1$ sono $n - c_1$. La formula vale anche in questo caso, in quanto $c_0 = n$. \hfill $\square$
+
+Di conseguenza, la segnatura di $T_K$ dipende soltanto dai grafi $G_{\lambda_j}$, e non dall'ordine in cui l'algoritmo di Kruskal esamina gli archi di uguale peso.
+
+\paragraph{Esempio.}
+Ricostruiamo la segnatura di $T_K$ per il grafo dell'esempio. I pesi distinti dei suoi archi sono $1, 2, 3, 4, 6, 8, 10$, e all'inizio ci sono $6$ componenti connesse, una per vertice. La figura~\ref{fig:mst-sg-ricostruzione} mostra quante ne restano a ogni soglia. Ogni volta che il numero diminuisce di $1$, il peso corrispondente compare una volta nella segnatura:
+\[
+\sigma(T_K) = (1, 2, 3, 6, 8)
+\]
+I pesi $4$ e $10$ non compaiono, perché alle rispettive soglie nessuna componente si fonde con un'altra. L'arco $(b,c)$, di peso $4$, collega infatti due vertici che stanno già nella stessa componente, e lo stesso vale per $(a,f)$, di peso $10$.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{segnatura}
+%% GEN:sg-ricostruzione
+\begin{tikzpicture}[mst]
+  \node[gv] (ra) at (0.8,2.4) {$a$};
+  \node[gv] (rb) at (2.7,2.4) {$b$};
+  \node[gv] (rc) at (1.75,1.35) {$c$};
+  \node[gv] (rd) at (3.5,0.5) {$d$};
+  \node[gv] (re) at (1.75,0) {$e$};
+  \node[gv] (rf) at (0,0.5) {$f$};
+  \draw[gb] (ra) -- node[gw] {$1$} (rb);
+  \draw[gb] (rd) -- node[gw] {$2$} (re);
+  \draw[gb] (ra) -- node[gw] {$3$} (rc);
+  \draw[gr] (rb) -- node[gw] {$4$} (rc);
+  \draw[gb] (rb) -- node[gw] {$6$} (rd);
+  \draw[gb] (re) -- node[gw] {$8$} (rf);
+  \draw[gr] (ra) -- node[gw] {$10$} (rf);
+  \node[anchor=west, font=\small] at (4.2,1.2) {\begin{tabular}{cccc}
+    \toprule
+    soglia $\lambda$ & componenti $c(\lambda)$ & decremento & nella segnatura \\
+    \midrule
+    iniziale & $6$ & -- & -- \\
+    $1$ & $5$ & $1$ & $1$ \\
+    $2$ & $4$ & $1$ & $2$ \\
+    $3$ & $3$ & $1$ & $3$ \\
+    $4$ & $3$ & $0$ & -- \\
+    $6$ & $2$ & $1$ & $6$ \\
+    $8$ & $1$ & $1$ & $8$ \\
+    $10$ & $1$ & $0$ & -- \\
+    \bottomrule
+  \end{tabular}};
+\end{tikzpicture}
+%% END:sg-ricostruzione
+\end{widget}
+\caption{La ricostruzione della segnatura di $T_K$. A sinistra il grafo $G$, con i colori dati dall'algoritmo di Kruskal. A destra, per ogni soglia, il numero di componenti connesse di $G_\lambda$, di quanto è diminuito, e quindi quante volte il peso compare nella segnatura.}
+\label{fig:mst-sg-ricostruzione}
+\end{figure}
+
+\subsection{Minimalità lessicografica}\label{sec:mst-sg-lex}
+Due segnature si possono confrontare anche come si confrontano due parole in un dizionario, guardando la prima posizione in cui sono diverse.
+
+\begin{definizione}[Ordine lessicografico]\label{def:mst-sg-lex}
+Siano $a = (a_1, \ldots, a_r)$ e $b = (b_1, \ldots, b_r)$ due sequenze della stessa lunghezza. Diciamo che $a$ è \textbf{lessicograficamente minore} di $b$, e scriviamo $a <_{\mathrm{lex}} b$, se esiste un indice $i$ tale che:
+\begin{itemize}
+    \item $a_j = b_j$ per ogni $1 \le j < i$.
+    \item $a_i < b_i$.
+\end{itemize}
+Scriviamo $a \le_{\mathrm{lex}} b$ se $a = b$ oppure $a <_{\mathrm{lex}} b$.
+\end{definizione}
+
+Ad esempio, $(1, 2, 3, 6, 8) <_{\mathrm{lex}} (1, 2, 4, 6, 8)$: le prime due posizioni sono uguali, e nella terza $3 < 4$. Il \textbf{problema lessicografico degli spanning tree} chiede di determinare uno spanning tree $T$ di $G$ la cui segnatura sia lessicograficamente minima tra quelle di tutti gli spanning tree di $G$.
+
+\begin{corollario}\label{cor:mst-sg-lex}
+Per ogni spanning tree $S$ di $G$ si ha $\sigma(T_K) \le_{\mathrm{lex}} \sigma(S)$.
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Siano $\sigma(T_K) = (t_1, \ldots, t_{n-1})$ e $\sigma(S) = (s_1, \ldots, s_{n-1})$. Per il corollario~\ref{cor:mst-sg-componente} si ha $t_i \le s_i$ per ogni $i = 1, \ldots, n-1$. Se le due segnature non coincidono, nel primo indice $i$ in cui sono diverse si ha quindi $t_i < s_i$, ovvero $\sigma(T_K) <_{\mathrm{lex}} \sigma(S)$. \hfill $\square$
+
+L'algoritmo di Kruskal risolve quindi il problema lessicografico degli spanning tree.
+
+\paragraph{Ordine non crescente.}
+Lo stesso risultato vale se si parte dagli archi più pesanti. Per ogni spanning tree $S$ con segnatura $\sigma(S) = (s_1, \ldots, s_{n-1})$, poniamo:
+\[
+\sigma^{\downarrow}(S) = (s_{n-1}, \ldots, s_1)
+\]
+dove $\sigma^{\downarrow}(S)$ è la sequenza dei pesi degli archi di $S$ in ordine non crescente.
+
+\begin{corollario}\label{cor:mst-sg-lex-giu}
+Per ogni spanning tree $S$ di $G$ si ha $\sigma^{\downarrow}(T_K) \le_{\mathrm{lex}} \sigma^{\downarrow}(S)$.
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Per il corollario~\ref{cor:mst-sg-componente} si ha $t_i \le s_i$ per ogni $i = 1, \ldots, n-1$. Le stesse disuguaglianze valgono se si leggono le due sequenze al contrario, e si conclude come nella dimostrazione del corollario~\ref{cor:mst-sg-lex}. \hfill $\square$
+
+In altre parole, l'algoritmo di Kruskal minimizza \emph{simultaneamente} il peso dell'arco più pesante, del secondo arco più pesante, del terzo, e così via. Nell'esempio, $T_K$ ha $\sigma^{\downarrow}(T_K) = (8, 6, 3, 2, 1)$, e ogni altro spanning tree ha un arco di peso almeno $8$.
+
+\subsection{Unicità e caratterizzazione della segnatura ottima}\label{sec:mst-sg-unicita}
+Abbiamo visto diversi modi in cui la segnatura di $T_K$ è la migliore possibile. In realtà sono tutti equivalenti: uno spanning tree che ne soddisfa uno li soddisfa tutti.
+
+\begin{corollario}[Caratterizzazione della segnatura ottima]\label{cor:mst-sg-equivalenza}
+Sia $S$ uno spanning tree di $G$. Le seguenti condizioni sono equivalenti:
+\begin{itemize}
+    \item[(a)] $\sigma(S) = \sigma(T_K)$.
+    \item[(b)] $\sigma(S)$ è lessicograficamente minima.
+    \item[(c)] $\sigma^{\downarrow}(S)$ è lessicograficamente minima.
+    \item[(d)] $\sigma(S)$ è, componente per componente, non superiore alla segnatura di ogni spanning tree di $G$.
+    \item[(e)] $|\{e \in E[S] : w(e) \le \lambda\}| = n - c(\lambda)$, per ogni $\lambda \in \mathbb{R}$.
+\end{itemize}
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Dimostriamo che la (a) è equivalente a ciascuna delle altre (figura~\ref{fig:mst-sg-implicazioni}):
+\begin{itemize}
+    \item \textbf{(a) implica (b), (c) e (d)}: la segnatura di $T_K$ ha queste tre proprietà per i corollari~\ref{cor:mst-sg-lex}, \ref{cor:mst-sg-lex-giu} e~\ref{cor:mst-sg-componente}, e $S$ ha la stessa segnatura.
+    \item \textbf{(b) implica (a)}: l'ordine lessicografico è totale, quindi la sequenza minima è unica. Anche $\sigma(T_K)$ è minima, per il corollario~\ref{cor:mst-sg-lex}, e le due segnature coincidono.
+    \item \textbf{(c) implica (a)}: per lo stesso motivo $\sigma^{\downarrow}(S) = \sigma^{\downarrow}(T_K)$, e leggendo le due sequenze al contrario si ottiene la (a).
+    \item \textbf{(d) implica (a)}: ogni componente di $\sigma(S)$ è minore o uguale di quella di $\sigma(T_K)$. Per il corollario~\ref{cor:mst-sg-componente} vale anche il contrario, quindi sono uguali.
+    \item \textbf{(a) implica (e)}: il numero di archi di peso al più $\lambda$ dipende soltanto dalla segnatura, e per $T_K$ è $n - c(\lambda)$, per il lemma~\ref{lem:mst-sg-kruskal}.
+    \item \textbf{(e) implica (a)}: per ogni soglia, $S$ e $T_K$ hanno lo stesso numero di archi di peso al più $\lambda$. Ragionando come nel corollario~\ref{cor:mst-sg-molteplicita}, hanno anche lo stesso numero di archi di ciascun peso (per il peso minimo si parte da zero), e le segnature coincidono. \hfill $\square$
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst, cond/.style={draw=Accent, fill=Accent!6, rounded corners=2pt, font=\small, inner sep=5pt},
+    imp/.style={-{Stealth[length=1.8mm]}, TextGray, line width=0.7pt}]
+  \node[cond, thick] (a) at (0,0) {(a) $\sigma(S) = \sigma(T_K)$};
+  \node[cond, anchor=west] (b) at (3.6,1.5) {(b) $\sigma(S)$ minima};
+  \node[cond, anchor=west] (c) at (3.6,0) {(c) $\sigma^{\downarrow}(S)$ minima};
+  \node[cond, anchor=west] (d) at (3.6,-1.5) {(d) minima per componenti};
+  \node[cond, anchor=east] (e) at (-3.1,0) {(e) $n - c(\lambda)$ archi};
+  \draw[imp] ([yshift=2mm]a.east) to[bend left=8] ([yshift=1mm]b.west);
+  \draw[imp] ([yshift=-1mm]b.west) to[bend left=8] ([yshift=1mm]a.east);
+  \draw[imp] ([yshift=0.6mm]a.east) -- ([yshift=0.6mm]c.west);
+  \draw[imp] ([yshift=-0.6mm]c.west) -- ([yshift=-0.6mm]a.east);
+  \draw[imp] ([yshift=-1mm]a.east) to[bend left=8] ([yshift=1mm]d.west);
+  \draw[imp] ([yshift=-1mm]d.west) to[bend left=8] ([yshift=-2mm]a.east);
+  \draw[imp] ([yshift=0.6mm]a.west) -- ([yshift=0.6mm]e.east);
+  \draw[imp] ([yshift=-0.6mm]e.east) -- ([yshift=-0.6mm]a.west);
+\end{tikzpicture}
+\caption{Le implicazioni dimostrate nel corollario~\ref{cor:mst-sg-equivalenza}: ogni condizione è equivalente alla (a), quindi sono tutte equivalenti tra loro.}
+\label{fig:mst-sg-implicazioni}
+\end{figure}
+
+Di conseguenza, lo spanning tree ottimo può non essere unico, ma \textbf{la sua segnatura è unica}. In particolare, tutti gli alberi restituiti dall'algoritmo di Kruskal hanno la stessa segnatura, qualunque sia l'ordine scelto tra gli archi di uguale peso. Il grafo dell'esercizio~\ref{es:mst-2022-01}, ad esempio, ha due minimum spanning tree diversi, uno con $(b,e)$ e l'altro con $(b,f)$, ma entrambi hanno segnatura $(1, 1, 2, 3, 3, 4, 5)$.
+
+\paragraph{Segnatura dei minimum spanning tree.}
+Finora abbiamo parlato di segnature minime, e non di peso minimo. Le due cose coincidono.
+
+\begin{corollario}[Segnatura dei minimum spanning tree]\label{cor:mst-sg-mst}
+Tutti i minimum spanning tree di $G$ hanno la stessa segnatura. In particolare, uno spanning tree di $G$ è un minimum spanning tree se e solo se la sua segnatura è lessicograficamente minima.
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Per la correttezza dell'algoritmo di Kruskal, $T_K$ è un minimum spanning tree. Sia $T$ un altro minimum spanning tree, con segnatura $\sigma(T) = (u_1, \ldots, u_{n-1})$. Per il corollario~\ref{cor:mst-sg-componente} si ha $t_i \le u_i$ per ogni $i = 1, \ldots, n-1$. I due alberi hanno però lo stesso peso:
+\[
+\sum_{i=1}^{n-1} t_i = \sum_{i=1}^{n-1} u_i
+\]
+quindi nessuna delle disuguaglianze può essere stretta, e $(u_1, \ldots, u_{n-1}) = (t_1, \ldots, t_{n-1})$. Per il corollario~\ref{cor:mst-sg-equivalenza}, $\sigma(T)$ è lessicograficamente minima.
+
+Viceversa, sia $S$ uno spanning tree con segnatura lessicograficamente minima. Ancora per il corollario~\ref{cor:mst-sg-equivalenza} si ha $\sigma(S) = \sigma(T_K)$. Il peso di uno spanning tree è la somma delle componenti della sua segnatura, quindi $w(S) = w(T_K)$, e anche $S$ è un minimum spanning tree. \hfill $\square$
+
+Ne consegue che nel teorema~\ref{teo:mst-sg-soglia} possiamo sostituire $T_K$ con un qualunque minimum spanning tree $T$. Per ogni spanning tree $S$ e per ogni $\lambda \in \mathbb{R}$ si ha infatti:
+\[
+|\{e \in E[S] : w(e) \le \lambda\}| \le |\{e \in E[T] : w(e) \le \lambda\}|
+\]
+
+\begin{osservazione}[Generalizzazione]
+Con l'eccezione del corollario~\ref{cor:mst-sg-mst}, che somma i pesi, in questa sezione non abbiamo mai fatto operazioni aritmetiche sui pesi: abbiamo usato soltanto la relazione d'ordine tra di essi. Al posto dei numeri reali possiamo quindi considerare un qualunque insieme \textbf{totalmente ordinato} $(W, \le)$, con una funzione peso $w : E \to W$.
+
+I risultati sulle soglie e sulla minimalità della segnatura restano validi senza modifiche sostanziali: basta intendere $\lambda \in W$ ogni volta che compare una soglia. Non occorre che $W$ sia finito, né che abbia un minimo o un massimo, in quanto il grafo è finito e utilizza soltanto un numero finito di pesi.
+\end{osservazione}
+
+\section{Minimum spanning tree in grafi molto sparsi}\label{sec:mst-sparsi}
+Un grafo è \textbf{sparso} quando ha pochi archi rispetto al numero dei suoi vertici. Forniamo il seguente esempio: in una rete stradale i vertici sono gli incroci, e ogni incrocio è collegato al massimo ad altri quattro. Con $n$ incroci ci sono al più $2n$ strade, mentre un grafo completo avrebbe $n(n-1)/2$ archi.
+
+Sia $G = (V,E)$ un grafo finito, non orientato, connesso e privo di cappi\footnote{Un cappio è un arco che collega un vertice a sé stesso.}, con una funzione peso $w : E \to \mathbb{R}$, e poniamo $n = |V| \ge 2$ e $m = |E|$. Si potrebbe pensare di usare direttamente l'algoritmo di Prim con un heap di Fibonacci, che richiede tempo $O(m + n \lg n)$. Se però $m = O(n \lg n)$, il limite diventa $O(n \lg n)$: a dominare è il termine che dipende dai vertici, e avere pochi archi non aiuta più. Con $n = 2^{16}$ incroci, ad esempio, $m$ vale al più $2n$, mentre $n \lg n = 16n$.
+
+Possiamo risolvere il problema riducendo il numero di vertici \emph{prima} di applicare l'algoritmo di Prim, senza perdere la possibilità di ricostruire un minimum spanning tree. Una fase di questa \textbf{pre-elaborazione} dovrà:
+\begin{itemize}
+    \item Individuare alcuni archi di un minimum spanning tree.
+    \item Contrarli\footnote{Contrarre un arco significa fondere i suoi due estremi in un solo vertice. Ad esempio, contraendo $(a,b)$ i vertici $a$ e $b$ diventano un vertice unico, a cui restano collegati tutti i loro vicini.}, lasciando al più la metà dei vertici.
+    \item Richiedere tempo $O(m)$.
+\end{itemize}
+Ripetendo la fase più volte, otterremo un algoritmo di complessità $O(m \lg\lg n)$. Il nuovo limite è migliore di quello di Prim per i grafi in cui:
+\[
+m = o\left(\frac{n \lg n}{\lg\lg n}\right)
+\]
+In particolare, se $m = \Theta(n)$ si passa da $O(n \lg n)$ a $O(n \lg\lg n)$.
+
+\subsection{Contrazione di una foresta}\label{sec:mst-sp-contrazione}
+Vediamo come contrarre più archi insieme.
+
+\begin{definizione}[Grafo contratto]\label{def:mst-sp-contratto}
+Sia $F \subseteq E$ un insieme \textbf{aciclico} di archi, e siano $C_1, C_2, \ldots, C_q$ gli insiemi di vertici delle componenti connesse di $(V,F)$. Il \textbf{grafo contratto} $G' = G/F$ si costruisce come segue:
+\begin{itemize}
+    \item Ogni componente $C_i$ diventa un vertice di $G'$.
+    \item Ogni arco con entrambi gli estremi nella stessa componente viene eliminato.
+    \item Ogni arco tra due componenti distinte diventa un arco tra i due nuovi vertici, e conserva il suo \textbf{peso} e la sua \textbf{identità}.
+\end{itemize}
+\end{definizione}
+
+Conservare l'identità di un arco significa ricordare da quale arco di $G$ proviene. Nella figura~\ref{fig:mst-sp-contrazione}, contraendo $F = \{(a,b), (c,d)\}$ restano due vertici, $C_1$ e $C_2$, collegati da tre archi. Quello di peso $5$ proviene da $(a,c)$, quello di peso $8$ da $(a,d)$ e quello di peso $12$ da $(b,d)$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  % (a) il grafo G, le componenti di (V,F) e un cammino da b a d
+  \draw[Accent!60, thick, fill=Accent!4, rounded corners=4mm] (-0.45,-0.45) rectangle (0.45,2.05);
+  \draw[Accent!60, thick, fill=Accent!4, rounded corners=4mm] (2.35,-0.45) rectangle (3.25,2.05);
+  \draw[gh] (0,0) -- (0,1.6) -- (2.8,1.6) -- (2.8,0);
+  \node[gv] (a) at (0,1.6) {$a$};
+  \node[gv] (b) at (0,0) {$b$};
+  \node[gv] (c) at (2.8,1.6) {$c$};
+  \node[gv] (d) at (2.8,0) {$d$};
+  \draw[gb] (a) -- node[gw] {$1$} (b);
+  \draw[gb] (c) -- node[gw] {$2$} (d);
+  \draw[ge] (a) -- node[gw] {$5$} (c);
+  \draw[ge] (a) -- node[gw] {$8$} (d);
+  \draw[ge] (b) -- node[gw] {$12$} (d);
+  \node[lab] at (0,-0.8) {$C_1$};
+  \node[lab] at (2.8,-0.8) {$C_2$};
+  \node[lab] at (1.4,-1.4) {(a) $G$};
+  % (b) il grafo contratto
+  \draw[-{Stealth[length=2mm]}, TextGray, line width=0.8pt] (4,0.8) -- (5,0.8);
+  \node[gv, minimum size=8mm] (x) at (6.2,0.8) {$C_1$};
+  \node[gv, minimum size=8mm] (y) at (9.2,0.8) {$C_2$};
+  \draw[gh] (x) to[bend left=35] (y);
+  \draw[ge] (x) to[bend left=35] node[gw] {$5$} (y);
+  \draw[ge] (x) -- node[gw] {$8$} (y);
+  \draw[ge] (x) to[bend right=35] node[gw] {$12$} (y);
+  \node[lab] at (7.7,-1.4) {(b) $G/F$};
+\end{tikzpicture}
+\caption{La contrazione di una foresta. (a) Il grafo $G$, con gli archi di $F$ in blu e le due componenti connesse di $(V,F)$. (b) Il grafo contratto $G/F$, con tre archi paralleli. In ocra il cammino $\langle b, a, c, d \rangle$ di $G$, e il cammino $\langle C_1, C_2 \rangle$ che induce in $G/F$.}
+\label{fig:mst-sp-contrazione}
+\end{figure}
+
+Il grafo contratto può quindi avere \textbf{archi paralleli}, ovvero più archi tra gli stessi due vertici: si tratta di un \textbf{multigrafo}, privo di cappi. Da qui in poi gli archi paralleli sono ammessi anche in $G$, in modo da poter contrarre più volte. Si noti che:
+\begin{itemize}
+    \item $|E[G']| \le |E|$, in quanto la contrazione non aggiunge archi.
+    \item $G'$ è connesso. Ogni cammino di $G$ tra vertici di componenti distinte induce infatti un cammino in $G'$ tra le componenti corrispondenti: basta omettere i passi interni alle componenti. Nella figura, $\langle b, a, c, d \rangle$ diventa $\langle C_1, C_2 \rangle$.
+\end{itemize}
+
+L'algoritmo di Prim continua a funzionare anche su un multigrafo. Scandisce gli archi incidenti, e per ogni vertice conserva l'\emph{arco} che realizza la chiave minima, e non soltanto il suo altro estremo. Con più archi tra gli stessi due vertici, infatti, $\mathit{pred}[v]$ non basta a stabilire quale arco è stato scelto.
+
+\subsection{Una fase di Borůvka}\label{sec:mst-sp-fase}
+Resta da decidere quali archi contrarre. La regola è quella dell'algoritmo di Borůvka (sezione~\ref{sec:mst-boruvka}), nella prima fase, quando ogni vertice è un albero blu a sé. Per ogni vertice $u$, scegliamo un arco $e_u$ incidente a $u$ di peso minimo, e poniamo:
+\[
+F = \{e_u : u \in V\}
+\]
+Un arco scelto da entrambi i suoi estremi compare una volta sola in $F$.
+
+\paragraph{A parità di peso.}
+Come abbiamo visto con il triangolo della figura~\ref{fig:mst-triangolo}, scegliendo liberamente tra archi di uguale peso si potrebbe formare un ciclo. Per evitarlo, assegniamo inizialmente a ogni arco $e$ un \textbf{identificatore} intero distinto $\mathit{id}(e)$, che viene conservato durante tutte le contrazioni. Confrontiamo poi gli archi secondo l'ordine lessicografico delle coppie:
+\[
+(w(e), \mathit{id}(e))
+\]
+In questo modo due archi distinti non sono mai a pari merito, e $e_u$ è unico per ogni vertice $u$.
+
+\paragraph{Correttezza della selezione.}
+Dobbiamo verificare che gli archi scelti appartengano tutti a uno stesso minimum spanning tree.
+
+\begin{lemma}\label{lem:mst-sp-selezione}
+Sia $T_K$ il minimum spanning tree che l'algoritmo di Kruskal restituirebbe sul grafo corrente, esaminando gli archi nell'ordine appena stabilito. Allora $F \subseteq E[T_K]$.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Sia $e \in F$, e sia $u$ un vertice che ha scelto $e$, ovvero $e = e_u$. L'arco $e$ è il primo, nell'ordine stabilito, tra quelli incidenti a $u$. Quando l'algoritmo di Kruskal lo esamina, quindi, nessun altro arco incidente a $u$ è stato ancora esaminato, e $u$ è isolato nella foresta corrente.
+
+Aggiungere $e$ non può creare un ciclo, in quanto uno dei suoi estremi è isolato. L'algoritmo di Kruskal accetta perciò $e$, e questo vale per ogni $e \in F$. \hfill $\square$
+
+Ne consegue che gli archi di $F$ appartengono tutti a un medesimo minimum spanning tree, e che $(V,F)$ è una foresta. Possiamo quindi contrarre $F$.
+
+\begin{osservazione}[Il ruolo di Kruskal]
+L'algoritmo di Kruskal è usato esclusivamente nella dimostrazione, e non nella pre-elaborazione. Eseguirlo davvero richiederebbe di ordinare tutti gli archi, mentre per trovare $e_u$ basta scandire quelli incidenti a $u$.
+\end{osservazione}
+
+\paragraph{Dimezzamento del numero di vertici.}
+La contrazione di $F$ riduce i vertici almeno della metà.
+
+\begin{lemma}\label{lem:mst-sp-dimezzamento}
+Se $G' = G/F$ è il grafo contratto, allora:
+\[
+|V[G']| \le \left\lfloor \frac{|V|}{2} \right\rfloor
+\]
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Ogni vertice di $G$ ha scelto un arco incidente, pertanto nessun vertice è isolato in $(V,F)$, e ciascuna componente contiene almeno $2$ vertici. Se $q$ è il numero delle componenti, si ha:
+\[
+n = \sum_{i=1}^{q} |C_i| \ge 2q
+\]
+da cui $|V[G']| = q \le \lfloor n/2 \rfloor$, in quanto $q$ è un intero. \hfill $\square$
+
+Con sette vertici, ad esempio, le componenti sono al massimo tre (figura~\ref{fig:mst-sp-dimezzamento}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst]
+  \foreach \x/\k in {0/3, 3/2, 5.4/2} {
+    \draw[Accent!60, thick, fill=Accent!4, rounded corners=3mm] (\x-0.45,-0.42) rectangle (\x+0.8*\k-0.35,0.42);
+    \foreach \i in {1,...,\k} \node[pt, minimum size=2.4mm] (p\i) at (\x+0.8*\i-0.8,0) {};
+    \foreach \i [evaluate=\i as \j using int(\i-1)] in {2,...,\k} \draw[gb] (p\j) -- (p\i);
+    \draw[-{Stealth[length=2mm]}, TextGray, line width=0.8pt] (\x+0.4*\k-0.4,-0.6) -- (\x+0.4*\k-0.4,-1.2);
+    \node[gv, minimum size=5mm] at (\x+0.4*\k-0.4,-1.6) {};
+  }
+  \node[lab, anchor=west] at (7.2,0) {$7$ vertici};
+  \node[lab, anchor=west] at (7.2,-1.6) {$3$ componenti};
+\end{tikzpicture}
+\caption{Ogni componente di $(V,F)$ contiene almeno due vertici, quindi da sette vertici ne restano al massimo tre.}
+\label{fig:mst-sp-dimezzamento}
+\end{figure}
+
+\paragraph{Esempio.}
+Torniamo al grafo con sette vertici usato per i tre algoritmi (figura~\ref{fig:mst-sp-esempio}). Gli archi scelti sono:
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$u$ & $a$ & $b$ & $c$ & $d$ & $e$ & $f$ & $g$ \\
+\midrule
+$e_u$ & $(a,c)$ & $(b,d)$ & $(c,d)$ & $(b,d)$ & $(e,g)$ & $(c,f)$ & $(e,g)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Si ha quindi $F = \{(a,c), (b,d), (c,d), (c,f), (e,g)\}$, e le componenti di $(V,F)$ sono $A = \{a,b,c,d,f\}$ e $B = \{e,g\}$. Contraendole restano due vertici e quattro archi paralleli. L'algoritmo di Prim sceglie quello di peso $12$, che proviene da $(d,e)$. Il minimum spanning tree del grafo iniziale è allora:
+\[
+F \cup \{(d,e)\}
+\]
+Si tratta dello stesso albero di peso $42$ trovato con l'algoritmo di Borůvka.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{contrazione}[graph=sette, k=1]
+%% GEN:sp-esempio
+\begin{tikzpicture}[mst]
+  % (a) la selezione degli archi e le componenti di (V,F)
+  \draw[Accent!60, line width=8.75mm, line cap=round, line join=round] (0,2.2) -- (2,1.2) (4,2.2) -- (2,1.2) (0.3,0) -- (2,-0.9) (2,3) -- (4,2.2) (4,2.2) -- (3.7,0);
+  \draw[Accent!5, line width=8.2mm, line cap=round, line join=round] (0,2.2) -- (2,1.2) (4,2.2) -- (2,1.2) (0.3,0) -- (2,-0.9) (2,3) -- (4,2.2) (4,2.2) -- (3.7,0);
+  \node[gv] (pa) at (2,3) {$a$};
+  \node[gv] (pb) at (0,2.2) {$b$};
+  \node[gv] (pc) at (4,2.2) {$c$};
+  \node[gv] (pd) at (2,1.2) {$d$};
+  \node[gv] (pe) at (0.3,0) {$e$};
+  \node[gv] (pf) at (3.7,0) {$f$};
+  \node[gv] (pg) at (2,-0.9) {$g$};
+  \draw[ge] (pa) -- node[gw] {$8$} (pb);
+  \draw[gb] (pa) -- node[gw] {$5$} (pc);
+  \draw[ge] (pb) -- node[gw] {$10$} (pc);
+  \draw[gb] (pb) -- node[gw] {$2$} (pd);
+  \draw[gb] (pc) -- node[gw] {$3$} (pd);
+  \draw[ge] (pb) -- node[gw] {$18$} (pe);
+  \draw[gb] (pc) -- node[gw] {$16$} (pf);
+  \draw[ge] (pd) -- node[gw] {$12$} (pe);
+  \draw[ge] (pd) -- node[gw] {$30$} (pf);
+  \draw[ge] (pd) -- node[gw] {$14$} (pg);
+  \draw[gb] (pe) -- node[gw] {$4$} (pg);
+  \draw[ge] (pf) -- node[gw] {$26$} (pg);
+  \node[gd] at (2.38,2.848) {};
+  \node[gd] at (0.36,2.02) {};
+  \node[gd] at (3.64,2.02) {};
+  \node[gd] at (1.64,1.38) {};
+  \node[gd] at (0.657,-0.189) {};
+  \node[gd] at (3.756,0.407) {};
+  \node[gd] at (1.643,-0.711) {};
+  \node[lab] at (2,-1.75) {(a) $G$ e $(V,F)$};
+  % (b) il grafo contratto
+  \draw[-{Stealth[length=2mm]}, TextGray, line width=0.8pt] (4.75,1.05) -- (5.55,1.05);
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (qA) at (6.45,1.05) {$A$};
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (qB) at (9.75,1.05) {$B$};
+  \draw[ge] (qA) to[bend right=18] node[gw] {$18$: $(b,e)$} (qB);
+  \draw[gs] (qA) to[bend left=68] node[gw] {$12$: $(d,e)$} (qB);
+  \draw[ge] (qA) to[bend left=18] node[gw] {$14$: $(d,g)$} (qB);
+  \draw[ge] (qA) to[bend right=68] node[gw] {$26$: $(f,g)$} (qB);
+  \node[lab] at (8.1,-1.75) {(b) $G/F$};
+\end{tikzpicture}
+%% END:sp-esempio
+\end{widget}
+\caption{Una fase di pre-elaborazione. (a) Ogni vertice sceglie il suo arco incidente minimo, indicato da un pallino vicino al vertice. Gli archi scelti, in blu, formano due componenti. (b) Il grafo contratto: ogni arco conserva il peso e l'identità. In prugna l'arco scelto dall'algoritmo di Prim.}
+\label{fig:mst-sp-esempio}
+\end{figure}
+
+\subsection{Ricostruzione del minimum spanning tree}\label{sec:mst-sp-ricostruzione}
+Nell'esempio abbiamo aggiunto a $F$ l'arco trovato nel grafo contratto, e il risultato era un minimum spanning tree di $G$. Verifichiamo che questo succede sempre.
+
+Sia $F \subseteq E$ un insieme aciclico di archi, e sia $G' = G/F$. Indichiamo con $\operatorname{orig}(e')$ l'arco di $G$ da cui proviene l'arco $e'$ di $G'$, e per un insieme $A$ di archi di $G'$ scriviamo:
+\[
+\operatorname{orig}[A] = \{\operatorname{orig}(e') : e' \in A\}
+\]
+La contrazione conserva i pesi e distingue gli archi paralleli, quindi $\operatorname{orig}$ associa ad archi diversi archi diversi, con lo stesso peso.
+
+\begin{lemma}\label{lem:mst-sp-ricostruzione}
+Se $F$ è contenuto nell'insieme degli archi di un minimum spanning tree di $G$ allora, per ogni minimum spanning tree $T'$ di $G'$, l'insieme
+\[
+F \cup \operatorname{orig}[E[T']]
+\]
+è l'insieme degli archi di un minimum spanning tree di $G$.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Sia $q$ il numero di componenti connesse di $(V,F)$. Ogni componente $C_i$ è un albero con $|C_i| - 1$ archi, quindi $|F| = n - q$. Stabiliamo prima una corrispondenza biunivoca tra gli spanning tree di $G'$ e quelli di $G$ che contengono tutti gli archi di $F$:
+\begin{itemize}
+    \item \textbf{Da $G'$ a $G$}: sia $S'$ uno spanning tree di $G'$. Il grafo su $V$ con insieme di archi $F \cup \operatorname{orig}[E[S']]$ è connesso, in quanto gli archi di $F$ collegano i vertici di una stessa componente, e quelli di $S'$ collegano le componenti tra loro. Ha inoltre $(n - q) + (q - 1) = n - 1$ archi, quindi è un albero.
+    \item \textbf{Da $G$ a $G'$}: sia $S$ uno spanning tree di $G$ che contiene $F$. Nessun arco di $E[S] \setminus F$ può avere entrambi gli estremi in una stessa componente di $(V,F)$, perché formerebbe un ciclo con gli archi di $F$. Contraendo le componenti di $(V,F)$ in $S$ si ottiene perciò un grafo connesso con $q$ vertici e $(n - 1) - (n - q) = q - 1$ archi, ovvero uno spanning tree di $G'$.
+\end{itemize}
+Le due costruzioni sono inverse, poiché ogni arco contratto conserva la sua identità.
+
+Sia adesso $T^*$ un minimum spanning tree di $G$ tale che $F \subseteq E[T^*]$, e sia $U'$ lo spanning tree di $G'$ ottenuto contraendo le componenti di $(V,F)$ in $T^*$. Sia poi $T'$ un arbitrario minimum spanning tree di $G'$, e sia $T$ lo spanning tree di $G$ a esso corrispondente, cioè $E[T] = F \cup \operatorname{orig}[E[T']]$ (figura~\ref{fig:mst-sp-ricostruzione}).
+
+Poiché $T'$ è un minimum spanning tree di $G'$ e $U'$ è un suo spanning tree, si ha $w(T') \le w(U')$. Pertanto:
+\[
+w(T) = w(F) + w(T') \le w(F) + w(U') = w(T^*)
+\]
+Essendo $T^*$ un minimum spanning tree di $G$, anche $T$ lo è. \hfill $\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst, arr/.style={-{Stealth[length=2mm]}, TextGray, line width=0.8pt}]
+  \node[lab] at (0,2.7) {spanning tree di $G$};
+  \node[lab] at (5.4,2.7) {spanning tree di $G'$};
+  \node[font=\normalsize] (ts) at (0,1.8) {$T^*$};
+  \node[font=\normalsize] (u) at (5.4,1.8) {$U'$};
+  \node[font=\normalsize] (t) at (0,0) {$T$};
+  \node[font=\normalsize] (tp) at (5.4,0) {$T'$};
+  \draw[arr] (ts) -- node[above, font=\small] {contrazione} (u);
+  \draw[arr] (u) -- node[right, font=\small] {$w(T') \le w(U')$} (tp);
+  \draw[arr] (tp) -- node[below, font=\small] {ricostruzione} (t);
+  \draw[arr, dashed] (ts) -- node[left, font=\small] {$w(T) \le w(T^*)$} (t);
+\end{tikzpicture}
+\caption{Lo schema della dimostrazione del lemma~\ref{lem:mst-sp-ricostruzione}. Contraendo $T^*$ si ottiene $U'$, che non può pesare meno di $T'$. Aggiungendo il peso di $F$ a entrambi, $T$ non pesa più di $T^*$.}
+\label{fig:mst-sp-ricostruzione}
+\end{figure}
+
+Il lemma~\ref{lem:mst-sp-selezione} garantisce che gli archi scelti dalla fase di Borůvka soddisfano l'ipotesi. Dopo una fase di pre-elaborazione possiamo quindi sempre risalire a un minimum spanning tree del grafo di partenza.
+
+\subsection{La procedura \MstReduce}\label{sec:mst-sp-procedura}
+La procedura \MstReduce{} esegue una fase di pre-elaborazione: riceve un grafo $G$, e restituisce il grafo contratto $G'$ e l'insieme $F$ degli archi selezionati. Per ottenere un costo di $O(m)$ bastano strutture dati semplici.
+
+\paragraph{Rappresentazione del grafo.}
+I vertici sono numerati da $1$ a $n$. Ogni arco è rappresentato da un record che contiene:
+\begin{itemize}
+    \item I due estremi.
+    \item Il peso.
+    \item L'ID dell'arco del grafo iniziale.
+    \item Un campo booleano $\mathit{selected}$, che indica se l'arco è già stato inserito in $F$ durante la fase corrente (inizialmente posto a \textsc{false}).
+\end{itemize}
+I record degli archi sono raccolti in una lista $L_E$. Le liste di adiacenza dei due estremi di un arco contengono riferimenti allo stesso record, e non due copie (figura~\ref{fig:mst-sp-liste}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst,
+    rec/.style={draw=Accent, fill=Accent!6, line width=0.6pt, minimum width=1.45cm, minimum height=1.6cm, align=center, font=\scriptsize},
+    cel/.style={draw=Accent!70, line width=0.5pt, minimum width=8.5mm, minimum height=5mm, inner sep=0pt, font=\scriptsize},
+    arr/.style={-{Stealth[length=1.6mm]}, TextGray, line width=0.6pt}]
+  % (a) il grafo
+  \node[gv] (g1) at (0,1.7) {$1$};
+  \node[gv] (g2) at (2.6,1.7) {$2$};
+  \node[gv] (g3) at (0,0) {$3$};
+  \node[gv] (g4) at (2.6,0) {$4$};
+  \draw[ge] (g1) -- node[gw] {$e_1{:}\,2$} (g2);
+  \draw[ge] (g1) -- node[gw] {$e_2{:}\,7$} (g3);
+  \draw[ge] (g3) -- node[gw] {$e_3{:}\,3$} (g4);
+  \draw[ge] (g2) -- node[gw] {$e_4{:}\,5$} (g4);
+  \draw[ge] (g1) -- node[gw] {$e_5{:}\,6$} (g4);
+  \node[lab] at (1.3,-0.8) {(a)};
+  % (b) le liste di adiacenza, con i riferimenti ai record
+  \begin{scope}[xshift=5.2cm, yshift=1.85cm]
+    \foreach \u/\list in {1/{1,2,5}, 2/{1,4}, 3/{2,3}, 4/{3,4,5}} {
+      \node[cel, fill=Accent!12] (h) at (0,{-0.66*(\u-1)}) {$\u$};
+      \foreach \e [count=\i] in \list {
+        \node[cel] (c) at (1.3*\i,{-0.66*(\u-1)}) {$\nearrow e_{\e}$};
+        \draw[arr] ($(c.west)+(-0.45,0)$) -- (c.west);
+      }
+    }
+    \node[lab, anchor=east] at (-0.6,0) {$\mathit{Adj}$};
+    \node[lab] at (1.95,-2.65) {(b)};
+  \end{scope}
+  % (c) la lista dei record
+  \begin{scope}[yshift=-2.4cm]
+    \node[lab, anchor=east] at (0.4,0) {$L_E$};
+    \foreach \e/\x/\w [count=\i] in {1/{(1,2)}/2, 2/{(1,3)}/7, 3/{(3,4)}/3, 4/{(2,4)}/5, 5/{(1,4)}/6}
+      \node[rec] (r\i) at (1.95*\i-0.7,0) {$e_{\e}$\\$\x$\\$\w$\\\textsc{false}};
+    \foreach \i/\j in {1/2, 2/3, 3/4, 4/5} \draw[arr] (r\i) -- (r\j);
+    \node[lab] at (5.15,-1.25) {(c)};
+  \end{scope}
+\end{tikzpicture}
+\caption{La rappresentazione di un grafo con quattro vertici. (a) Il grafo: su ogni arco ci sono l'ID e il peso. (b) Le liste di adiacenza, in cui ogni elemento è un riferimento a un record. (c) La lista $L_E$ dei record, con ID, estremi, peso e campo $\mathit{selected}$. All'inizio di ogni fase $\mathit{selected}$ vale \textsc{false} per tutti gli archi.}
+\label{fig:mst-sp-liste}
+\end{figure}
+
+\paragraph{Rappresentazione della foresta.}
+La foresta $(V,F)$ è rappresentata da una lista $L_F$ di riferimenti agli archi selezionati, e da un array $\mathit{Adj}_F$ di liste di adiacenza, una per ciascun vertice di $V$. Queste liste sono inizialmente vuote.
+
+Quando un vertice sceglie un arco $e = (u,v)$, si controlla il suo campo $\mathit{selected}$. Se vale \textsc{false}, l'arco non è ancora in $F$: si inserisce un riferimento a $e$ in ciascuna delle tre liste $L_F$, $\mathit{Adj}_F[u]$ e $\mathit{Adj}_F[v]$, e si pone il campo a \textsc{true}. Gli inserimenti avvengono in testa, quindi il loro costo complessivo è $\Theta(1)$.
+
+Nell'esempio della figura~\ref{fig:mst-sp-foresta}, il vertice $1$ sceglie $e_1$, che viene inserito. Anche il vertice $2$ sceglie $e_1$, ma il campo $\mathit{selected}$ vale già \textsc{true}, e non si inserisce niente. Il vertice $3$ sceglie $e_3$, che viene inserito in testa a $L_F$. Infine il vertice $4$ sceglie ancora $e_3$, senza effetto.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{mst-reduce}
+\begin{tikzpicture}[mst,
+    cel/.style={draw=Accent!70, line width=0.5pt, minimum width=8.5mm, minimum height=5mm, inner sep=0pt, font=\scriptsize},
+    nil/.style={cel, draw=RuleGray, text=TextGray},
+    arr/.style={-{Stealth[length=1.6mm]}, TextGray, line width=0.6pt}]
+  \foreach \p/\ox/\lab in {0/0/{(a) inizio}, 1/4.7/{(b) dopo i vertici $1$ e $2$}, 2/9.4/{(c) dopo i vertici $3$ e $4$}} {
+    \node[lab, anchor=east, font=\scriptsize] at (\ox-0.5,0) {$L_F$};
+    \foreach \u in {1,...,4} \node[lab, anchor=east, font=\scriptsize] at (\ox-0.5,{-0.2-0.62*\u}) {$\mathit{Adj}_F[\u]$};
+    \node[lab] at (\ox+0.4,-4.4) {\lab};
+    \foreach \u/\x/\y in {1/-0.2/-3.4, 2/0.8/-3.4, 3/-0.2/0, 4/0.8/0} \coordinate (o\p\u) at (\ox+\x,\y);
+  }
+  % (a) tutte le liste sono vuote
+  \node[nil] at (0,0) {\textsc{nil}};
+  \foreach \u in {1,...,4} \node[nil] at (0,{-0.2-0.62*\u}) {\textsc{nil}};
+  % (b) l'arco e_1 in tre liste
+  \node[cel] at (4.7,0) {$\nearrow e_1$};
+  \foreach \u in {1,2} \node[cel] at (4.7,{-0.2-0.62*\u}) {$\nearrow e_1$};
+  \foreach \u in {3,4} \node[nil] at (4.7,{-0.2-0.62*\u}) {\textsc{nil}};
+  % (c) l'arco e_3 in testa a L_F
+  \node[cel] (h3) at (9.4,0) {$\nearrow e_3$};
+  \node[cel] (h1) at (10.7,0) {$\nearrow e_1$};
+  \draw[arr] (h3) -- (h1);
+  \foreach \u/\e in {1/1, 2/1, 3/3, 4/3} \node[cel] at (9.4,{-0.2-0.62*\u}) {$\nearrow e_{\e}$};
+  % la foresta corrispondente
+  \foreach \ox/\s/\t in {0/0/0, 4.7/1/0, 9.4/1/1} {
+    \foreach \u in {1,...,4} \node[gv, minimum size=4.6mm, font=\scriptsize] (v\u) at (\ox-1.6+0.8*\u,-3.6) {$\u$};
+    \ifnum\s=1 \draw[gb] (v1) -- (v2); \fi
+    \ifnum\t=1 \draw[gb] (v3) -- (v4); \fi
+  }
+\end{tikzpicture}
+\end{widget}
+\caption{Le liste $L_F$ e $\mathit{Adj}_F$ durante la selezione degli archi nel grafo della figura~\ref{fig:mst-sp-liste}, e la foresta $(V,F)$ corrispondente. (a) All'inizio le liste sono vuote. (b) Il vertice $1$ inserisce $e_1$, e il vertice $2$ non inserisce niente. (c) Il vertice $3$ inserisce $e_3$, e il vertice $4$ non inserisce niente.}
+\label{fig:mst-sp-foresta}
+\end{figure}
+
+\paragraph{Componenti connesse.}
+La procedura:
+\[
+(\mathit{comp}, q) \gets \ConnectedComponents(V,F)
+\]
+restituisce il numero $q$ di componenti e un array $\mathit{comp}$ indicizzato dai vertici di $G$. In particolare, $\mathit{comp}[u]$ è l'identificatore, compreso tra $1$ e $q$, della componente di $(V,F)$ che contiene $u$. A differenza della procedura vista con le strutture union-find (algoritmo~\ref{alg:uf-componenti}), qui il grafo è già tutto noto. Basta quindi una visita DFS o BFS, che numera progressivamente le componenti.
+
+Nell'esempio le componenti sono due, $\{1,2\}$ e $\{3,4\}$. Per costruire il grafo contratto si scandisce $L_E$, e per ogni arco si confrontano i valori di $\mathit{comp}$ dei suoi estremi. Se sono uguali l'arco viene eliminato, altrimenti se ne inserisce una copia in $G'$ (figura~\ref{fig:mst-sp-comp}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[mst, ar/.style={draw=TextGray, line width=0.5pt, minimum width=9mm, minimum height=7mm, inner sep=0pt, font=\small}]
+  % l'array comp
+  \node[lab, anchor=east] at (-0.6,0) {$\mathit{comp}$};
+  \foreach \u/\c/\col in {1/1/MstBlu, 2/1/MstBlu, 3/2/LemmaColor, 4/2/LemmaColor} {
+    \node[ar, fill=\col!18] at (0.9*\u-0.9,0) {$\c$};
+    \node[lab, font=\scriptsize] at (0.9*\u-0.9,0.58) {$\u$};
+  }
+  \node[lab] at (1.35,-1.4) {(a)};
+  % il grafo contratto
+  \node[gv, minimum size=8mm, fill=MstBlu!18] (x) at (5.6,0) {$1$};
+  \node[gv, minimum size=8mm, fill=LemmaColor!18] (y) at (9,0) {$2$};
+  \draw[ge] (x) to[bend left=32] node[gw] {$e_2{:}\,7$} (y);
+  \draw[ge] (x) -- node[gw] {$e_4{:}\,5$} (y);
+  \draw[ge] (x) to[bend right=32] node[gw] {$e_5{:}\,6$} (y);
+  \node[lab] at (7.3,-1.4) {(b)};
+\end{tikzpicture}
+\caption{(a) L'array $\mathit{comp}$ per la foresta della figura~\ref{fig:mst-sp-foresta}(c). (b) Il grafo contratto: $e_1$ ed $e_3$ sono stati eliminati, gli altri tre archi collegano le due componenti.}
+\label{fig:mst-sp-comp}
+\end{figure}
+
+\begin{algorithm}[htbp]
+\caption{Una fase di pre-elaborazione. La procedura riceve un grafo $G = (V,E)$, e restituisce il grafo contratto $G' = (V',E')$ e l'insieme $F$ degli archi selezionati.}\label{alg:mst-reduce}
+\begin{algorithmic}[1]
+\Procedure{Mst-Reduce}{$G$}
+  \State $F \gets \emptyset$, e inizializza le liste di $(V,F)$
+  \ForAll{$e \in E$}
+    \State $e.\mathit{selected} \gets$ \textsc{false}
+  \EndFor
+  \ForAll{$u \in V$} \Comment{selezione}
+    \State $e \gets$ arco minimo incidente a $u$
+    \If{\textbf{not} $e.\mathit{selected}$}
+      \State inserisci $e$ in $F$ e nelle liste di $(V,F)$
+      \State $e.\mathit{selected} \gets$ \textsc{true}
+    \EndIf
+  \EndFor
+  \State $(\mathit{comp}, q) \gets$ \Call{Connected-Components}{$V,F$}
+  \State $V' \gets \{1, \ldots, q\}$ \Comment{contrazione}
+  \State $E' \gets \emptyset$, e inizializza le liste di $G'$
+  \ForAll{$e = (u,v) \in E$}
+    \State $x \gets \mathit{comp}[u]$
+    \State $y \gets \mathit{comp}[v]$
+    \If{$x \ne y$}
+      \State inserisci una copia di $e$ tra $x$ e $y$ in $E'$ e nelle liste di $G'$, conservando peso e ID
+    \EndIf
+  \EndFor
+  \State \Return $(V',E'), F$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Complessità.}
+La tabella~\ref{tab:mst-reduce} mostra il costo di ogni parte della procedura (algoritmo~\ref{alg:mst-reduce}). Per trovare l'arco minimo incidente a $u$ si scandisce la lista $\mathit{Adj}[u]$, e ogni arco compare in due liste, quindi la selezione esamina in tutto $2m$ elementi. La visita di $(V,F)$ costa $O(n + |F|) = O(n)$, in quanto una foresta ha meno di $n$ archi.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lc}
+\toprule
+Parte della procedura & Costo \\
+\midrule
+Inizializzazione di $F$, delle liste e dei campi $\mathit{selected}$ & $O(n + m)$ \\
+Selezione degli archi & $O(n + m)$ \\
+Componenti connesse di $(V,F)$ & $O(n + |F|) = O(n)$ \\
+Inizializzazione di $G'$ & $O(q) = O(n)$ \\
+Costruzione degli archi di $G'$ & $\Theta(m)$ \\
+Restituzione del risultato & $O(1)$ \\
+\midrule
+Totale & $\Theta(n + m) = \Theta(m)$ \\
+\bottomrule
+\end{tabular}
+\caption{Il costo di \MstReduce{} su un grafo con $n$ vertici e $m$ archi, dove $q$ è il numero di componenti connesse di $(V,F)$.}
+\label{tab:mst-reduce}
+\end{table}
+
+L'ultima uguaglianza vale perché $G$ è connesso: si ha $n \le m + 1$, e quindi $n = O(m)$.
+
+\subsection{Algoritmo di Prim con pre-elaborazione}\label{sec:mst-sp-prim}
+Possiamo ora ripetere la riduzione $k$ volte, e applicare l'algoritmo di Prim al grafo rimasto. Se dopo qualche fase resta un solo vertice, non c'è più niente da ridurre, e ci si ferma prima.
+
+\begin{algorithm}[htbp]
+\caption{L'algoritmo di Prim con al più $k$ fasi di pre-elaborazione. Con $\operatorname{orig}_0[A]$ si indicano gli archi del grafo iniziale da cui provengono gli archi di $A$, che si ricavano dagli ID.}\label{alg:mst-prim-reduce}
+\begin{algorithmic}[1]
+\Procedure{Prim-Reduce}{$G,k$}
+  \State $H \gets G$
+  \State $T \gets \emptyset$
+  \For{$i \gets 1$ \textbf{to} $k$}
+    \If{$|V[H]| = 1$}
+      \State \textbf{break}
+    \EndIf
+    \State $(H',F) \gets$ \Call{Mst-Reduce}{$H$}
+    \State $T \gets T \cup \operatorname{orig}_0[F]$
+    \State $H \gets H'$
+  \EndFor
+  \State $A \gets$ \Call{Prim}{$H$}
+  \State \Return $T \cup \operatorname{orig}_0[A]$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+L'algoritmo~\ref{alg:mst-prim-reduce} restituisce un minimum spanning tree di $G$. L'insieme $A$ contiene infatti gli archi di un minimum spanning tree dell'ultimo grafo. Per il lemma~\ref{lem:mst-sp-ricostruzione}, aggiungendo gli archi $F$ dell'ultima riduzione si ottiene un minimum spanning tree del penultimo grafo. Ripetendo il ragionamento all'indietro, una riduzione alla volta, si arriva al grafo iniziale.
+
+\paragraph{Esempio.}
+Il grafo della figura~\ref{fig:mst-sp-fasi} ha $n = 16$ vertici e $m = 22$ archi, e applichiamo $k = 2$ riduzioni. La prima seleziona $10$ archi, e lascia $6$ vertici e $10$ archi. La seconda seleziona altri $4$ archi, e lascia $2$ vertici e $3$ archi paralleli. L'algoritmo di Prim sceglie quello di peso $16$, che nel grafo iniziale è $(h,l)$. In tutto gli archi sono $10 + 4 + 1 = 15 = n - 1$.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{contrazione}[graph=sedici, k=2]
+%% GEN:sp-fasi
+\begin{tikzpicture}[mst]
+  % (a) il grafo iniziale e la prima riduzione
+  \draw[Accent!60, line width=8.75mm, line cap=round, line join=round] (4.941,4.32) -- (5.087,2.768) (1.769,2.7) -- (3.294,2.835) (1.525,1.485) -- (1.647,-0.135) (0.061,1.418) -- (0,0) (1.525,1.485) -- (3.416,1.35) (1.708,4.415) -- (1.769,2.7) (1.647,-0.135) -- (3.233,0.068) (4.941,1.525) -- (5.002,-0.068) (0,4.253) -- (-0.122,2.902) (3.233,4.32) -- (3.294,2.835);
+  \draw[Accent!5, line width=8.2mm, line cap=round, line join=round] (4.941,4.32) -- (5.087,2.768) (1.769,2.7) -- (3.294,2.835) (1.525,1.485) -- (1.647,-0.135) (0.061,1.418) -- (0,0) (1.525,1.485) -- (3.416,1.35) (1.708,4.415) -- (1.769,2.7) (1.647,-0.135) -- (3.233,0.068) (4.941,1.525) -- (5.002,-0.068) (0,4.253) -- (-0.122,2.902) (3.233,4.32) -- (3.294,2.835);
+  \node[gv] (pa) at (0,4.253) {$a$};
+  \node[gv] (pb) at (1.708,4.415) {$b$};
+  \node[gv] (pc) at (3.233,4.32) {$c$};
+  \node[gv] (pd) at (4.941,4.32) {$d$};
+  \node[gv] (pe) at (-0.122,2.902) {$e$};
+  \node[gv] (pf) at (1.769,2.7) {$f$};
+  \node[gv] (pg) at (3.294,2.835) {$g$};
+  \node[gv] (ph) at (5.087,2.768) {$h$};
+  \node[gv] (pi) at (0.061,1.418) {$i$};
+  \node[gv] (pj) at (1.525,1.485) {$j$};
+  \node[gv] (pk) at (3.416,1.35) {$k$};
+  \node[gv] (pl) at (4.941,1.525) {$l$};
+  \node[gv] (pm) at (0,0) {$m$};
+  \node[gv] (pn) at (1.647,-0.135) {$n$};
+  \node[gv] (po) at (3.233,0.068) {$o$};
+  \node[gv] (pp) at (5.002,-0.068) {$p$};
+  \draw[ge] (pa) -- node[gw] {$22$} (pb);
+  \draw[gb] (pa) -- node[gw] {$12$} (pe);
+  \draw[ge] (pb) -- node[gw] {$19$} (pc);
+  \draw[gb] (pb) -- node[gw] {$6$} (pf);
+  \draw[ge] (pc) -- node[gw] {$20$} (pd);
+  \draw[gb] (pc) -- node[gw] {$15$} (pg);
+  \draw[gb] (pd) -- node[gw] {$1$} (ph);
+  \draw[ge] (pe) -- node[gw] {$17$} (pi);
+  \draw[gb] (pf) -- node[gw] {$2$} (pg);
+  \draw[ge] (pf) -- node[gw] {$18$} (pj);
+  \draw[ge] (pg) -- node[gw] {$11$} (ph);
+  \draw[ge] (ph) -- node[gw] {$16$} (pl);
+  \draw[ge] (pi) -- node[gw] {$8$} (pj);
+  \draw[gb] (pi) -- node[gw] {$4$} (pm);
+  \draw[gb] (pj) -- node[gw] {$5$} (pk);
+  \draw[gb] (pj) -- node[gw] {$3$} (pn);
+  \draw[ge] (pk) -- node[gw] {$21$} (pl);
+  \draw[ge] (pk) -- node[gw] {$14$} (po);
+  \draw[gb] (pl) -- node[gw] {$10$} (pp);
+  \draw[ge] (pm) -- node[gw] {$7$} (pn);
+  \draw[gb] (pn) -- node[gw] {$9$} (po);
+  \draw[ge] (po) -- node[gw] {$13$} (pp);
+  \node[gd] at (-0.037,3.848) {};
+  \node[gd] at (1.722,4.012) {};
+  \node[gd] at (3.249,3.919) {};
+  \node[gd] at (4.979,3.916) {};
+  \node[gd] at (-0.085,3.308) {};
+  \node[gd] at (2.173,2.736) {};
+  \node[gd] at (2.89,2.799) {};
+  \node[gd] at (5.049,3.171) {};
+  \node[gd] at (0.044,1.014) {};
+  \node[gd] at (1.556,1.08) {};
+  \node[gd] at (3.009,1.379) {};
+  \node[gd] at (4.957,1.119) {};
+  \node[gd] at (0.017,0.404) {};
+  \node[gd] at (1.617,0.27) {};
+  \node[gd] at (2.829,0.016) {};
+  \node[gd] at (4.986,0.339) {};
+  \node[lab] at (2.5,-1.05) {(a) $16$ vertici, prima riduzione};
+  % (b) il primo grafo contratto e la seconda riduzione
+  \draw[Accent!60, line width=9.95mm, line cap=round, line join=round] (6.931,0.709) to[bend left=16] (9.355,0.692) (9.401,3.567) to[bend left=16] (11.914,3.544) (9.355,0.692) to[bend left=16] (11.871,0.729) (6.839,3.578) -- (6.931,0.709);
+  \draw[Accent!5, line width=9.4mm, line cap=round, line join=round] (6.931,0.709) to[bend left=16] (9.355,0.692) (9.401,3.567) to[bend left=16] (11.914,3.544) (9.355,0.692) to[bend left=16] (11.871,0.729) (6.839,3.578) -- (6.931,0.709);
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (q1) at (6.839,3.578) {$1$};
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (q2) at (9.401,3.567) {$2$};
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (q3) at (11.914,3.544) {$3$};
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (q4) at (6.931,0.709) {$4$};
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (q5) at (9.355,0.692) {$5$};
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (q6) at (11.871,0.729) {$6$};
+  \draw[ge] (q1) -- node[gw] {$22$} (q2);
+  \draw[ge] (q2) to[bend right=16] node[gw] {$20$} (q3);
+  \draw[gb] (q1) -- node[gw] {$17$} (q4);
+  \draw[ge] (q2) -- node[gw] {$18$} (q5);
+  \draw[gb] (q2) to[bend left=16] node[gw] {$11$} (q3);
+  \draw[ge] (q3) -- node[gw] {$16$} (q6);
+  \draw[ge] (q4) to[bend right=16] node[gw] {$8$} (q5);
+  \draw[ge] (q5) to[bend right=16] node[gw] {$21$} (q6);
+  \draw[gb] (q4) to[bend left=16] node[gw] {$7$} (q5);
+  \draw[gb] (q5) to[bend left=16] node[gw] {$13$} (q6);
+  \node[gd] at (6.855,3.075) {};
+  \node[gd] at (9.892,3.688) {};
+  \node[gd] at (11.425,3.674) {};
+  \node[gd] at (7.416,0.833) {};
+  \node[gd] at (8.871,0.823) {};
+  \node[gd] at (11.379,0.847) {};
+  \node[lab] at (9.4,-1.05) {(b) $6$ vertici, seconda riduzione};
+  % (c) il secondo grafo contratto e l'arco scelto da Prim
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (s1) at (0.671,-4.19) {$1$};
+  \node[gv, minimum size=6.5mm, fill=Accent!18] (s2) at (4.331,-4.19) {$2$};
+  \draw[ge] (s1) to[bend right=31] node[gw] {$22$} (s2);
+  \draw[ge] (s2) -- node[gw] {$18$} (s1);
+  \draw[gs] (s2) to[bend right=31] node[gw] {$16$} (s1);
+  \node[lab] at (2.5,-7.4) {(c) $2$ vertici, algoritmo di Prim};
+  % (d) il minimum spanning tree
+  \node[gv] (ta) at (6.9,-2.097) {$a$};
+  \node[gv] (tb) at (8.608,-1.935) {$b$};
+  \node[gv] (tc) at (10.133,-2.03) {$c$};
+  \node[gv] (td) at (11.841,-2.03) {$d$};
+  \node[gv] (te) at (6.778,-3.447) {$e$};
+  \node[gv] (tf) at (8.669,-3.65) {$f$};
+  \node[gv] (tg) at (10.194,-3.515) {$g$};
+  \node[gv] (th) at (11.987,-3.582) {$h$};
+  \node[gv] (ti) at (6.961,-4.932) {$i$};
+  \node[gv] (tj) at (8.425,-4.865) {$j$};
+  \node[gv] (tk) at (10.316,-5) {$k$};
+  \node[gv] (tl) at (11.841,-4.824) {$l$};
+  \node[gv] (tm) at (6.9,-6.35) {$m$};
+  \node[gv] (tn) at (8.547,-6.485) {$n$};
+  \node[gv] (to) at (10.133,-6.282) {$o$};
+  \node[gv] (tp) at (11.902,-6.417) {$p$};
+  \draw[ge] (ta) -- node[gw] {$22$} (tb);
+  \draw[gb] (ta) -- node[gw] {$12$} (te);
+  \draw[ge] (tb) -- node[gw] {$19$} (tc);
+  \draw[gb] (tb) -- node[gw] {$6$} (tf);
+  \draw[ge] (tc) -- node[gw] {$20$} (td);
+  \draw[gb] (tc) -- node[gw] {$15$} (tg);
+  \draw[gb] (td) -- node[gw] {$1$} (th);
+  \draw[gb] (te) -- node[gw] {$17$} (ti);
+  \draw[gb] (tf) -- node[gw] {$2$} (tg);
+  \draw[ge] (tf) -- node[gw] {$18$} (tj);
+  \draw[gb] (tg) -- node[gw] {$11$} (th);
+  \draw[gb] (th) -- node[gw] {$16$} (tl);
+  \draw[ge] (ti) -- node[gw] {$8$} (tj);
+  \draw[gb] (ti) -- node[gw] {$4$} (tm);
+  \draw[gb] (tj) -- node[gw] {$5$} (tk);
+  \draw[gb] (tj) -- node[gw] {$3$} (tn);
+  \draw[ge] (tk) -- node[gw] {$21$} (tl);
+  \draw[ge] (tk) -- node[gw] {$14$} (to);
+  \draw[gb] (tl) -- node[gw] {$10$} (tp);
+  \draw[gb] (tm) -- node[gw] {$7$} (tn);
+  \draw[gb] (tn) -- node[gw] {$9$} (to);
+  \draw[gb] (to) -- node[gw] {$13$} (tp);
+  \node[lab] at (9.4,-7.4) {(d) ricostruzione};
+\end{tikzpicture}
+%% END:sp-fasi
+\end{widget}
+\caption{L'algoritmo di Prim con due fasi di pre-elaborazione. (a) Il grafo iniziale, con gli archi selezionati dalla prima riduzione e le componenti che formano. (b) Il primo grafo contratto e la seconda riduzione. (c) Il secondo grafo contratto, con l'arco scelto dall'algoritmo di Prim in prugna. (d) Il minimum spanning tree ricostruito nel grafo iniziale.}
+\label{fig:mst-sp-fasi}
+\end{figure}
+
+\paragraph{Scelta del numero di fasi.}
+Quante riduzioni conviene fare? Con poche riduzioni restano troppi vertici per l'algoritmo di Prim, mentre con troppe si paga più volte il costo di $O(m)$. Indichiamo con $n_r$ il numero di vertici e con $m_r$ il numero di archi dopo $r$ riduzioni effettive. Per il lemma~\ref{lem:mst-sp-dimezzamento}, e poiché una contrazione non aggiunge archi, si ha:
+\[
+n_r \le \frac{n}{2^r} \qquad \text{e} \qquad m_r \le m
+\]
+La pre-elaborazione con $k$ riduzioni effettive costa quindi $O(km)$.
+
+Sul grafo finale l'algoritmo di Prim, con un heap di Fibonacci, richiede tempo:
+\[
+O\left(m + \frac{n}{2^k} \lg n\right)
+\]
+Il costo complessivo, comprendente la ricostruzione finale, è la somma dei due:
+\[
+O\left(km + m + \frac{n}{2^k} \lg n\right)
+\]
+Per $n \ge 2$ scegliamo:\footnote{Se l'algoritmo si ferma prima, perché resta un solo vertice, le riduzioni effettive sono meno di $k$. Il limite vale a maggior ragione, in quanto Prim su un solo vertice costa $O(1)$.}
+\[
+k = \lceil \lg\lg n \rceil
+\]
+Questo è il primo valore di $k$ per cui $2^k \ge \lg n$, e quindi:
+\[
+\frac{n}{2^k} \lg n \le n
+\]
+In altre parole, dopo $k$ riduzioni i vertici rimasti sono così pochi che il fattore logaritmico scompare. Essendo $n = O(m)$, otteniamo:
+\[
+km + m + \frac{n}{2^k} \lg n = O(m(1 + \lg\lg n)) = O(m \lg\lg n)
+\]
+
+Torniamo alla rete stradale con $n = 2^{16}$ incroci e $m = 2n$ strade. In questo caso $k = \lg 16 = 4$, e dopo quattro riduzioni restano al più $2^{16}/2^4 = 4096$ vertici. Trascurando le costanti, il costo passa da $m + n \lg n = 18n$ a:
+\[
+km + m + \frac{n}{2^k} \lg n = 8n + 2n + n = 11n
+\]
+
+\paragraph{Quando conviene la pre-elaborazione.}
+L'algoritmo di Prim costa $O(m + n \lg n)$, e con la pre-elaborazione $O(m \lg\lg n)$. Per quali valori di $m$, in funzione di $n$, il secondo limite è asintoticamente minore del primo? Dobbiamo stabilire quando $m \lg\lg n = o(m + n \lg n)$, ovvero quando il rapporto tra i due limiti tende a infinito:
+\[
+\frac{m + n \lg n}{m \lg\lg n} = \frac{1}{\lg\lg n} + \frac{n \lg n}{m \lg\lg n} \longrightarrow +\infty
+\]
+
+Il primo addendo tende a $0$, quindi conta soltanto il secondo, che tende a infinito se e solo se:
+\[
+m = o\left(\frac{n \lg n}{\lg\lg n}\right)
+\]
+In particolare, se $m = \Theta(n)$, i due limiti sono rispettivamente $O(n \lg n)$ e $O(n \lg\lg n)$. In un grafo denso, invece, la pre-elaborazione non conviene: con $m = \Theta(n^2)$ l'algoritmo di Prim costa già $O(m)$, e le riduzioni aggiungerebbero un fattore $\lg\lg n$.
+
 \section{Esercizi}\label{sec:mst-esercizi}
 \begin{esercizio}[Kruskal su un grafo assegnato]\label{es:mst-2022-01}
 \begin{itemize}
@@ -1215,8 +2624,9 @@ il che è assurdo, in quanto $T$ è un minimum spanning tree. \hfill $\square$
 Il materiale visto in questo capitolo comprende:
 \begin{itemize}
     \item Materiale visto a lezione.
-    \item Capitolo 21 (\emph{Minimum Spanning Trees}) della quarta edizione del libro \citetitle{Cormen-et-al-2022} \cite{Cormen-et-al-2022}, per gli algoritmi di Kruskal e di Prim.
+    \item Capitolo 21 (\emph{Minimum Spanning Trees}) della quarta edizione del libro \citetitle{Cormen-et-al-2022} \cite{Cormen-et-al-2022}, per gli algoritmi di Kruskal e di Prim, e per la pre-elaborazione nei grafi molto sparsi (problema 21-2).
     \item Capitolo 6 (\emph{Minimum Spanning Trees}) del libro \citetitle{Tarjan1983} \cite{Tarjan1983}, per il processo di colorazione con i passi blu e rossi.
+    \item Sezione 4.7 (\emph{Clustering}) del libro \citetitle{Kleinberg-Tardos-2005} \cite{Kleinberg-Tardos-2005}, per il $k$-clustering a separazione massima.
     \item \citetitle{Boruvka1926} \cite{Boruvka1926}, \citetitle{Kruskal1956} \cite{Kruskal1956} e \citetitle{Prim1957} \cite{Prim1957}, gli articoli originali dei tre algoritmi.
     \item \citetitle{Cayley1889} \cite{Cayley1889}, per il numero di spanning tree del grafo completo.
     \item Esercizio~\ref{es:mst-2022-01}: seconda prova in itinere del 25 gennaio 2022.

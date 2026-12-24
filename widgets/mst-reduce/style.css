@@ -1,0 +1,44 @@
+/* strutture dati di Mst-Reduce: in blu gli archi di F, in ocra l'arco e il vertice del passo corrente; le due
+   componenti si distinguono per colore e per numero */
+.w-mst-reduce .mr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0.8rem 1.2rem; align-items: start; }
+.w-mst-reduce .mr-box { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.w-mst-reduce .mr-title { font-family: var(--font-sans); font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 0.35rem; text-align: center; }
+.w-mst-reduce svg.fig-svg { max-width: 250px; }
+.w-mst-reduce .mr-e { fill: none; stroke: var(--ink-soft); stroke-width: 1.3; stroke-linecap: round; transition: stroke calc(0.3s / var(--speed, 1)), stroke-width calc(0.3s / var(--speed, 1)); }
+.w-mst-reduce .mr-e.is-blu { stroke: var(--blue); stroke-width: 4.2; }
+.w-mst-reduce .mr-e.cur:not(.is-blu) { stroke: var(--obs); stroke-width: 3; }
+.w-mst-reduce .mr-w {
+  font-family: var(--font-sans); font-size: 13px; fill: var(--ink); text-anchor: middle; dominant-baseline: central;
+}
+.w-mst-reduce .mr-bg { fill: var(--surface); }
+.w-mst-reduce .mr-w .nm { font-family: var(--font-serif); font-style: italic; font-size: 14px; }
+.w-mst-reduce .mr-w .ix { font-size: 9.5px; }
+.w-mst-reduce .mr-v circle { fill: color-mix(in oklab, var(--accent) 8%, var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.w-mst-reduce .mr-v text { text-anchor: middle; dominant-baseline: central; font-family: var(--font-serif); font-size: 15px; fill: var(--ink); }
+.w-mst-reduce .mr-v.c1 circle { fill: color-mix(in oklab, var(--blue) 22%, var(--surface)); }
+.w-mst-reduce .mr-v.c2 circle { fill: color-mix(in oklab, var(--lemma, var(--obs)) 26%, var(--surface)); }
+.w-mst-reduce .mr-v.cur circle { fill: color-mix(in oklab, var(--obs) 30%, var(--surface)); stroke: var(--obs); stroke-width: 2.4; }
+.w-mst-reduce .mr-empty { font-family: var(--font-sans); font-size: 12px; fill: var(--ink-soft); text-anchor: middle; }
+
+.w-mst-reduce table { border-collapse: collapse; font-size: 0.88rem; }
+.w-mst-reduce .mr-records, .w-mst-reduce .mr-lists { max-width: 100%; overflow-x: auto; }
+.w-mst-reduce .mr-records th, .w-mst-reduce .mr-records td { padding: 0.16rem 0.45rem; text-align: center; white-space: nowrap; }
+.w-mst-reduce .mr-records th { border-bottom: 1px solid var(--rule); font-family: var(--font-sans); font-size: 0.76rem; font-weight: 600; color: var(--accent); }
+.w-mst-reduce .mr-records tr.cur { background: color-mix(in oklab, var(--obs) 16%, transparent); }
+.w-mst-reduce .mr-records td.yes { color: var(--blue); font-weight: 600; font-size: 0.78rem; }
+.w-mst-reduce .mr-records td.no { color: var(--ink-soft); font-size: 0.78rem; }
+.w-mst-reduce .mr-records td.out { min-width: 4.4rem; font-size: 0.8rem; }
+.w-mst-reduce sub { font-size: 0.7em; line-height: 0; }
+
+.w-mst-reduce .mr-lists th { padding: 0.18rem 0.6rem 0.18rem 0; text-align: right; font-weight: 400; white-space: nowrap; }
+.w-mst-reduce .mr-lists td { white-space: nowrap; min-width: 8.4rem; }
+.w-mst-reduce .mr-cell { display: inline-block; padding: 0.02rem 0.5rem 0.08rem; border: 1px solid var(--accent-soft); border-radius: 3px; }
+.w-mst-reduce .mr-cell.nil { border-color: var(--rule); color: var(--ink-soft); font-size: 0.75rem; }
+.w-mst-reduce .mr-cell.new { border-color: var(--obs); background: color-mix(in oklab, var(--obs) 16%, transparent); }
+.w-mst-reduce .arrow { padding: 0 0.3rem; color: var(--ink-soft); }
+
+.w-mst-reduce .mr-comp { display: flex; justify-content: center; }
+.w-mst-reduce .mr-comp th { font-weight: 400; font-size: 0.76rem; color: var(--ink-soft); }
+.w-mst-reduce .mr-comp td { width: 2.4rem; height: 1.6rem; text-align: center; border: 1px solid var(--ink-soft); }
+.w-mst-reduce .mr-comp td.c1 { background: color-mix(in oklab, var(--blue) 22%, transparent); }
+.w-mst-reduce .mr-comp td.c2 { background: color-mix(in oklab, var(--lemma, var(--obs)) 26%, transparent); }

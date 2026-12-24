@@ -28,6 +28,11 @@ export const GRAPHS = {
       ['c', 'f', 16], ['d', 'e', 12], ['d', 'f', 30], ['d', 'g', 14], ['e', 'g', 4], ['f', 'g', 26],
     ],
   },
+  // il grafo degli esempi sulla segnatura (widget segnatura)
+  sei: {
+    nodes: { a: [0.8, 2.4], b: [2.7, 2.4], c: [1.75, 1.35], d: [3.5, 0.5], e: [1.75, 0], f: [0, 0.5] },
+    edges: [['a', 'b', 1], ['d', 'e', 2], ['a', 'c', 3], ['b', 'c', 4], ['b', 'd', 6], ['e', 'f', 8], ['a', 'f', 10]],
+  },
 };
 
 // un arco ha gli estremi in ordine alfabetico: la chiave 'a-b' e il nome '(a,b)' non dipendono dal verso
