@@ -23,6 +23,7 @@ const operations = {
   FibHeapDecreaseKey: 'Fib-Heap-Decrease-Key', Cut: 'Cut', CascadingCut: 'Cascading-Cut', FibHeapDelete: 'Fib-Heap-Delete',
   MakeSet: 'Make-Set', FindSet: 'Find-Set', Link: 'Link', ConnectedComponents: 'Connected-Components', SameComponent: 'Same-Component',
   BuildHeap: 'Build-Heap', MstReduce: 'Mst-Reduce',
+  Paths: 'Paths', SimplePaths: 'Simple\\_Paths', MinPaths: 'Min\\_Paths',
 };
 
 export default {

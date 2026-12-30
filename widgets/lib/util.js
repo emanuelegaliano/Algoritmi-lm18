@@ -7,3 +7,14 @@ export const sc = (word) => `\\text{${word.replace(/([A-Za-z])([A-Za-z]*)/g,
 
 // un numero per le formule: interi così come sono, gli altri con al più due decimali
 export const num = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/, ''));
+
+// una spiegazione in cui i nomi scritti tra trattini bassi, come _v_, vanno in corsivo: senza, un elenco
+// di vertici come «d e e» si legge male
+export function setNote(el, text) {
+  el.replaceChildren(...text.split(/(_[^_]+_)/).filter(Boolean).map((part) => {
+    if (!part.startsWith('_')) return document.createTextNode(part);
+    const i = document.createElement('i');
+    i.textContent = part.slice(1, -1);
+    return i;
+  }));
+}

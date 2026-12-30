@@ -1,0 +1,33 @@
+/* il minimum spanning tree ha il blu del widget mst, l'albero dei cammini minimi il colore degli alberi (--fig) */
+.w-cmst .cs-ctl { display: flex; align-items: center; }
+.w-cmst .cs-src .seg-btn { padding: 0.35rem 0.65rem; font-family: var(--font-serif); font-style: italic; }
+.w-cmst .cs-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 215px)); justify-content: center; gap: 0.6rem clamp(0.8rem, 5%, 2.4rem); }
+.w-cmst .cs-col { display: flex; flex-direction: column; justify-content: flex-end; }
+.w-cmst .cs-cap { margin-top: 0.3rem; text-align: center; font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600; }
+.w-cmst .cs-cap.mst { color: var(--blue); }
+.w-cmst .cs-cap.spt { color: var(--fig); }
+.w-cmst .cs-e { stroke: var(--ink-soft); stroke-width: 1.3; stroke-linecap: round; }
+.w-cmst .cs-e.mst { stroke: var(--blue); stroke-width: 4.2; }
+.w-cmst .cs-e.spt { stroke: var(--fig); stroke-width: 4.2; }
+.w-cmst .cs-w {
+  font-family: var(--font-sans); font-size: 13px; fill: var(--ink); text-anchor: middle; dominant-baseline: central;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; pointer-events: none;
+}
+.w-cmst .cs-v { cursor: pointer; }
+.w-cmst .cs-v circle { fill: color-mix(in oklab, var(--accent) 8%, var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.w-cmst .cs-v:hover circle { stroke-width: 2.8; }
+.w-cmst .cs-v.is-src circle { fill: color-mix(in oklab, var(--obs) 30%, var(--surface)); stroke: var(--obs); stroke-width: 2.2; }
+.w-cmst .cs-v text {
+  text-anchor: middle; dominant-baseline: central; font-family: var(--font-serif); font-style: italic; font-size: 16px;
+  fill: var(--ink); pointer-events: none;
+}
+.w-cmst .cs-sig { display: flex; justify-content: center; margin-top: 0.7rem; overflow-x: auto; }
+.w-cmst .cs-sig table { border-collapse: collapse; font-size: 0.95rem; }
+.w-cmst .cs-sig th { padding-right: 0.9rem; text-align: right; font-weight: 400; }
+.w-cmst .cs-sig td { min-width: 2rem; padding: 0.12rem 0.3rem; text-align: center; }
+.w-cmst .cs-sig tr:first-child td { font-family: var(--font-sans); font-size: 0.78rem; color: var(--ink-soft); border-bottom: 1px solid var(--rule); }
+.w-cmst .cs-sig tr.mst :is(td, th) { color: var(--blue); }
+.w-cmst .cs-sig tr.spt :is(td, th) { color: var(--fig); }
+.w-cmst .cs-sig td.diff { font-weight: 700; background: color-mix(in oklab, var(--obs) 16%, transparent); }
+.w-cmst .cs-sig td.tot { border-left: 1px solid var(--rule); font-weight: 600; }
+.w-cmst .hint { font-size: 0.8rem; margin-top: 0.3rem; }

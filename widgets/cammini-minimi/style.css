@@ -1,0 +1,13 @@
+.w-cammini .controls > div { display: flex; align-items: center; }
+.w-cammini .cm-src .seg-btn { padding: 0.35rem 0.6rem; font-family: var(--font-serif); font-style: italic; }
+.w-cammini .cm-cols { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem 1.6rem; }
+.w-cammini .cm-cols > svg.fig-svg { flex: 1 1 260px; width: auto; max-width: 420px; min-width: 0; margin: 0; }
+.w-cammini .cm-table table { border-collapse: collapse; font-size: 0.92rem; }
+.w-cammini .cm-table th, .w-cammini .cm-table td { padding: 0.14rem 0.75rem; text-align: center; min-width: 2.6rem; }
+.w-cammini .cm-table tr:first-child th { border-bottom: 1px solid var(--rule); font-weight: 400; }
+.w-cammini .cm-table tr:not(:first-child) th { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+.w-cammini .cm-table td:last-child { font-family: var(--font-serif); font-style: italic; }
+.w-cammini .cm-table tr.cur { background: color-mix(in oklab, var(--fig) 14%, transparent); }
+.w-cammini .cm-table tr.path { background: color-mix(in oklab, var(--obs) 16%, transparent); }
+.w-cammini .sc { font-variant: small-caps; font-style: normal; letter-spacing: 0.03em; }
+.w-cammini .hint { font-size: 0.8rem; margin-top: 0.3rem; }

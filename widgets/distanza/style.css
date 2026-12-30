@@ -1,0 +1,8 @@
+.w-distanza [hidden] { display: none; }
+.w-distanza .ds-table { display: flex; justify-content: center; margin-top: 0.4rem; }
+.w-distanza .ds-table table { border-collapse: collapse; font-size: 0.95rem; }
+.w-distanza .ds-table th { padding: 0.1rem 0.8rem 0.1rem 0; font-weight: 400; text-align: right; }
+.w-distanza .ds-table td { min-width: 2.3rem; height: 1.6rem; text-align: center; border-left: 1px solid var(--rule); }
+.w-distanza .ds-table tr:first-child :is(th, td) { border-bottom: 1px solid var(--rule); }
+.w-distanza .ds-table td.cur { background: color-mix(in oklab, var(--obs) 16%, transparent); font-weight: 600; }
+.w-distanza .hint { font-size: 0.8rem; margin-top: 0.3rem; }

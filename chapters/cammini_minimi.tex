@@ -1,0 +1,678 @@
+\chapter{Cammini minimi}\label{ch:cammini-minimi}
+Un \textbf{cammino minimo} (shortest path) tra due vertici di un grafo pesato è un percorso che va dal primo al secondo con il peso più piccolo possibile, dove il peso di un percorso è la somma dei pesi dei suoi archi. Il problema compare nelle reti di telecomunicazione e di trasporto, nella pianificazione del traffico urbano, e anche come sottoproblema di altri problemi.
+
+Forniamo il seguente esempio: un navigatore deve trovare la strada più veloce da Catania a Milano. Gli incroci sono i vertici di un grafo, e i tratti di strada sono gli archi. Ogni arco ha un verso, perché alcune strade sono a senso unico, e un peso, ovvero il tempo necessario a percorrerlo.
+
+Si potrebbe pensare di elencare tutti i percorsi da Catania a Milano e di scegliere il migliore. Il problema principale di questo approccio è che i percorsi sono troppi: il loro numero cresce in maniera esponenziale con il numero degli incroci, anche senza passare mai due volte dallo stesso.
+
+Possiamo risolvere il problema con un'osservazione. Se la strada più veloce per Milano passa da Roma, il suo primo tratto è la strada più veloce per Roma. I percorsi migliori che partono da Catania hanno quindi molti tratti in comune, e si possono raccogliere in un unico albero.
+
+C'è però un caso in cui un percorso migliore di tutti non esiste. Un peso può anche essere negativo: per un'auto elettrica potrebbe essere l'energia consumata, che in discesa è minore di zero perché la batteria si ricarica. Se un giro chiuso avesse peso negativo, ripetendolo il totale scenderebbe ogni volta, senza fermarsi mai.
+
+\section{Richiami sui grafi orientati}\label{sec:cm-richiami}
+Nel capitolo~\ref{ch:mst} gli archi si potevano percorrere in entrambi i versi. Nei cammini minimi il verso conta, e ci servono i grafi orientati.
+
+\begin{definizione}[Grafo orientato pesato]\label{def:cm-grafo}
+Sia $V$ un insieme finito di vertici (o nodi), e sia $E \subseteq V \times V$ un insieme di coppie ordinate, dette \textbf{archi}, tale che $(v,v) \notin E$ per ogni $v \in V$. La coppia $G = (V,E)$ è un \textbf{grafo orientato}. Data una \textbf{funzione peso} (o costo) $w : E \to \mathbb{R}$, la coppia $(G,w)$ è un \textbf{grafo pesato}.
+\end{definizione}
+
+In altre parole, l'arco $(u,v)$ si percorre soltanto da $u$ a $v$. Per tornare indietro serve un secondo arco $(v,u)$, che può avere un peso diverso. La figura~\ref{fig:cm-grafo} mostra il grafo che useremo negli esempi: l'arco $(a,b)$ ha peso $w(a,b) = 5$, mentre $(d,b)$ ha peso negativo, $w(d,b) = -4$.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:grafo
+\begin{tikzpicture}[cammini]
+  \node[gv] (a) at (0,2.6) {$a$};
+  \node[gv] (b) at (2.3,2.6) {$b$};
+  \node[gv] (c) at (4.2,2.6) {$c$};
+  \node[gv] (m) at (2,1.4) {$m$};
+  \node[gv] (d) at (4.2,1.3) {$d$};
+  \node[gv] (e) at (6,1.3) {$e$};
+  \node[gv] (h) at (0,0) {$h$};
+  \node[gv] (f) at (1.5,0) {$f$};
+  \node[gv] (g) at (3,0) {$g$};
+  \node[gv] (i) at (4.5,0) {$i$};
+  \node[gv] (l) at (6,0) {$l$};
+  \draw[ar] (a) -- node[gw] {$5$} (b);
+  \draw[ar] (a) -- node[gw] {$4$} (f);
+  \draw[ar] (a) -- node[gw] {$1$} (h);
+  \draw[ar] (a) -- node[gw] {$2$} (m);
+  \draw[ar] (b) -- node[gw] {$1$} (c);
+  \draw[ar] (c) -- node[gw] {$2$} (d);
+  \draw[ar] (d) -- node[gw] {$-4$} (b);
+  \draw[ar] (d) -- node[gw] {$3$} (e);
+  \draw[ar] (f) -- node[gw] {$2$} (g);
+  \draw[ar] (g) .. controls (2.4,-1) and (0.6,-1) .. node[gw] {$-1$} (h);
+  \draw[ar] (h) -- node[gw] {$2$} (f);
+  \draw[ar] (i) -- node[gw] {$4$} (l);
+  \draw[ar] (m) -- node[gw] {$3$} (g);
+  \node[anchor=west, font=\small] at (7.2,1.1) {\begin{tabular}{cl}
+    \toprule
+    $x$ & $\mathit{Adj}(x)$ \\
+    \midrule
+    $a$ & $\{b,f,h,m\}$ \\
+    $b$ & $\{c\}$ \\
+    $c$ & $\{d\}$ \\
+    $d$ & $\{b,e\}$ \\
+    $e$ & $\emptyset$ \\
+    $f$ & $\{g\}$ \\
+    $g$ & $\{h\}$ \\
+    $h$ & $\{f\}$ \\
+    $i$ & $\{l\}$ \\
+    $l$ & $\emptyset$ \\
+    $m$ & $\{g\}$ \\
+    \bottomrule
+  \end{tabular}};
+\end{tikzpicture}
+%% END:grafo
+\caption{Il grafo pesato degli esempi, con $11$ vertici e $13$ archi, e le sue liste di adiacenza.}
+\label{fig:cm-grafo}
+\end{figure}
+
+\subsection{Matrice e liste di adiacenza}\label{sec:cm-adiacenza}
+Ci sono due modi di memorizzare un grafo. Il primo è una tabella, con una riga e una colonna per ogni vertice. Se $V = \{1, 2, \ldots, n\}$, la \textbf{matrice di adiacenza} di $G$ è la matrice $A$ di dimensioni $n \times n$ tale che:
+\[
+A_{ij} = \begin{cases}
+1 & \text{se } (i,j) \in E \\
+0 & \text{altrimenti}
+\end{cases}
+\]
+Lo spazio richiesto è $O(V^2)$, anche quando gli archi sono pochi. Per il grafo della figura~\ref{fig:cm-grafo} servono $121$ celle, e soltanto $13$ contengono un $1$.
+
+Il secondo modo evita questo spreco: per ogni vertice $u$ si memorizzano soltanto i vertici che si raggiungono da $u$ con un arco. Si ottengono così le \textbf{liste di adiacenza}, riportate nella figura~\ref{fig:cm-grafo} accanto al grafo:
+\[
+\mathit{Adj}(u) = \{v \in V : (u,v) \in E\} \qquad \text{per ogni } u \in V
+\]
+Ogni arco compare in una sola lista, quindi lo spazio richiesto è $O(V + E)$.
+
+Se il grafo è pesato, si memorizzano anche i pesi. Nella matrice $w(i,j)$ prende il posto di $1$, e $+\infty$ quello di $0$. Nelle liste, il peso $w(u,v)$ si scrive accanto a $v$.
+
+\subsection{Cammini}\label{sec:cm-cammini}
+\begin{definizione}[Cammino]\label{def:cm-cammino}
+Sia $(G,w)$ un grafo pesato, con $G = (V,E)$, e siano $u, v \in V$. Un \textbf{cammino} da $u$ a $v$ è una sequenza di vertici $\pi = (v_0, v_1, \ldots, v_k)$, con $v_0 = u$ e $v_k = v$, in cui ogni vertice è collegato al successivo da un arco, ovvero $(v_{i-1}, v_i) \in E$ per ogni $i = 1, \ldots, k$. Si scrive anche $v_0 \to v_1 \to \cdots \to v_k$. Poniamo:
+\[
+w(\pi) = \sum_{i=1}^{k} w(v_{i-1}, v_i), \qquad \mathrm{length}(\pi) = k, \qquad \mathrm{head}(\pi) = v_0, \qquad \mathrm{tail}(\pi) = v_k
+\]
+dove $w(\pi)$ è il \textbf{peso} (o costo) di $\pi$, e $\mathrm{length}(\pi)$ è la sua \textbf{lunghezza}, ovvero il numero dei suoi archi.
+\end{definizione}
+
+Nel grafo della figura~\ref{fig:cm-grafo}, ad esempio, il cammino $\pi = (a, m, g)$ parte da $\mathrm{head}(\pi) = a$ e arriva in $\mathrm{tail}(\pi) = g$. La sua lunghezza è $2$, e il suo peso è $2 + 3 = 5$. Anche un solo vertice, come $(a)$, è un cammino: non ha archi, e il suo peso è $0$.
+
+Un cammino è \textbf{semplice} se non passa mai due volte dallo stesso vertice. È invece un \textbf{ciclo} se ha almeno un arco e torna al vertice di partenza, come $(h, f, g, h)$.
+
+A causa dei cicli, i cammini tra due vertici possono essere infiniti. Da $a$ a $h$ ci sono soltanto tre cammini semplici: $(a, h)$ di peso $1$, $(a, m, g, h)$ di peso $4$ e $(a, f, g, h)$ di peso $5$. Una volta arrivati in $h$, però, possiamo percorrere il ciclo $(h, f, g, h)$ quante volte vogliamo, e ogni volta otteniamo un cammino diverso. Da $a$ a $l$, invece, non c'è nessun cammino: si dice che $l$ non è \textbf{raggiungibile} da $a$.
+
+Indichiamo l'insieme di tutti i cammini in $G$, quello dei cammini che partono da $u$, e quello dei cammini da $u$ a $v$, nel modo seguente:
+\[
+\begin{aligned}
+\Paths(G) &= \{\pi : \pi \text{ è un cammino in } G\} \\
+\Paths(G; u) &= \{\pi \in \Paths(G) : \mathrm{head}(\pi) = u\} \\
+\Paths(G; u, v) &= \{\pi \in \Paths(G; u) : \mathrm{tail}(\pi) = v\}
+\end{aligned}
+\]
+Per i soli cammini semplici si definiscono allo stesso modo $\SimplePaths(G)$, $\SimplePaths(G; u)$ e $\SimplePaths(G; u, v)$. Nell'esempio, $\Paths(G; a, l) = \emptyset$, l'insieme $\Paths(G; a, h)$ è infinito, mentre $\SimplePaths(G; a, h)$ ha soltanto tre elementi.
+
+\paragraph{Concatenazione di cammini.}
+Due cammini si possono unire se il secondo parte dal vertice in cui arriva il primo. Siano $\pi_1 = (v_0, \ldots, v_k)$ e $\pi_2 = (v_k, v_{k+1}, \ldots, v_\ell)$, con $\mathrm{head}(\pi_2) = \mathrm{tail}(\pi_1)$. La loro \textbf{concatenazione} è il cammino:
+\[
+\pi_1 ; \pi_2 = (v_0, \ldots, v_{k-1}, v_k, v_{k+1}, \ldots, v_\ell)
+\]
+Contiene gli archi di entrambi, quindi $w(\pi_1 ; \pi_2) = w(\pi_1) + w(\pi_2)$. Se $\gamma$ è un ciclo, $(\gamma)^k$ indica $\gamma$ percorso $k$ volte, e il suo peso è $k \cdot w(\gamma)$.
+
+\section{Distanze e cammini minimi}\label{sec:cm-distanza}
+Si potrebbe pensare di definire la distanza da $u$ a $v$ come il minimo dei pesi dei cammini da $u$ a $v$. Il problema principale di questo approccio è che i cammini possono essere infiniti, e il minimo potrebbe non esistere. Possiamo risolvere il problema usando l'\textbf{estremo inferiore} ($\inf$), che coincide con il minimo quando il minimo esiste, e vale $-\infty$ quando i pesi scendono senza limite.
+
+\begin{definizione}[Distanza]\label{def:cm-distanza}
+Sia $(G,w)$ un grafo pesato, con $G = (V,E)$, e siano $u, v \in V$. La \textbf{distanza} di $v$ da $u$ in $(G,w)$ è\footnote{Quando serve indicare il grafo pesato, si scrive $\delta_{(G,w)}(u,v)$.}:
+\[
+\delta(u,v) = \inf \{w(\pi) : \pi \in \Paths(G; u, v)\}
+\]
+dove $\inf \emptyset = +\infty$, ovvero la distanza è $+\infty$ se $v$ non è raggiungibile da $u$.
+\end{definizione}
+
+Una distanza può quindi essere di tre tipi. La figura~\ref{fig:cm-distanze}, che riporta le distanze da $a$, li contiene tutti:
+\begin{itemize}
+    \item \textbf{Un numero reale}: ad esempio $\delta(a,h) = 1$ e $\delta(a,g) = 5$.
+    \item \textbf{$+\infty$}: il vertice non è raggiungibile, come $i$ e $l$.
+    \item \textbf{$-\infty$}: i pesi dei cammini scendono senza limite, come per $b$, $c$, $d$ ed $e$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{distanza}[source=a]
+%% GEN:distanze
+\begin{tikzpicture}[cammini]
+  \node[gs] (a) at (0,2.6) {$a$};
+  \node[gv] (b) at (2.3,2.6) {$b$};
+  \node[gv] (c) at (4.2,2.6) {$c$};
+  \node[gv] (m) at (2,1.4) {$m$};
+  \node[gv] (d) at (4.2,1.3) {$d$};
+  \node[gv] (e) at (6,1.3) {$e$};
+  \node[gv] (h) at (0,0) {$h$};
+  \node[gv] (f) at (1.5,0) {$f$};
+  \node[gv] (g) at (3,0) {$g$};
+  \node[gv] (i) at (4.5,0) {$i$};
+  \node[gv] (l) at (6,0) {$l$};
+  \draw[ar] (a) -- node[gw] {$5$} (b);
+  \draw[ar] (a) -- node[gw] {$4$} (f);
+  \draw[ar] (a) -- node[gw] {$1$} (h);
+  \draw[ar] (a) -- node[gw] {$2$} (m);
+  \draw[an] (b) -- node[gw] {$1$} (c);
+  \draw[an] (c) -- node[gw] {$2$} (d);
+  \draw[an] (d) -- node[gw] {$-4$} (b);
+  \draw[ar] (d) -- node[gw] {$3$} (e);
+  \draw[ar] (f) -- node[gw] {$2$} (g);
+  \draw[ar] (g) .. controls (2.4,-1) and (0.6,-1) .. node[gw] {$-1$} (h);
+  \draw[ar] (h) -- node[gw] {$2$} (f);
+  \draw[ar] (i) -- node[gw] {$4$} (l);
+  \draw[ar] (m) -- node[gw] {$3$} (g);
+  \node[dl] at (0,3.06) {$0$};
+  \node[dn] at (2.3,3.06) {$-\infty$};
+  \node[dn] at (4.2,3.06) {$-\infty$};
+  \node[dl] at (2.45,1.4) {$2$};
+  \node[dn] at (4.2,0.84) {$-\infty$};
+  \node[dn] at (6,1.76) {$-\infty$};
+  \node[dl] at (-0.45,0) {$1$};
+  \node[dl] at (1.758,0.369) {$3$};
+  \node[dl] at (3.45,0) {$5$};
+  \node[dl] at (4.5,-0.46) {$+\infty$};
+  \node[dl] at (6,-0.46) {$+\infty$};
+\end{tikzpicture}
+%% END:distanze
+\end{widget}
+\caption{Le distanze da $a$, scritte accanto ai vertici. In rosso il ciclo $(b, c, d, b)$, di peso $-1$.}
+\label{fig:cm-distanze}
+\end{figure}
+
+\paragraph{Un esempio di distanza infinita.}
+Vediamo perché $\delta(a,e) = -\infty$. Il cammino $(a, b, c, d, e)$ pesa $5 + 1 + 2 + 3 = 11$. Una volta arrivati in $d$, però, invece di uscire verso $e$ possiamo tornare in $b$ con l'arco $(d,b)$, e ripetere il tratto $(b, c, d)$. Se lo percorriamo in tutto $k \ge 1$ volte, l'arco $(d,b)$ serve $k - 1$ volte, e il peso del cammino è:
+\[
+5 + (1 + 2) \cdot k - 4 \cdot (k - 1) + 3 = 12 - k
+\]
+Con $k = 1$ ritroviamo $11$, con $k = 2$ il peso scende a $10$, con $k = 3$ a $9$, e così via. Scegliendo $k$ abbastanza grande diventa piccolo quanto vogliamo, quindi $\delta(a,e) = -\infty$. Lo stesso vale per $b$, $c$ e $d$.
+
+\begin{definizione}[Cammino minimo]\label{def:cm-minimo}
+Un cammino $\pi \in \Paths(G; u, v)$ è \textbf{minimo} se $w(\pi) = \delta(u,v)$.
+\end{definizione}
+
+Nell'esempio sono minimi $(a, h)$, $(i, l)$ e $(a, m, g)$. Un cammino minimo può non essere unico: anche $(a, h, f, g)$ arriva in $g$ con peso $5$. Il cammino $(a, f, g, h)$ invece non è minimo, perché pesa $5$ mentre $\delta(a,h) = 1$. Non lo è neanche $(a, b, c, d)$, in quanto $\delta(a,d) = -\infty$ e nessun cammino può pesare $-\infty$.
+
+\subsection{I problemi sui cammini minimi}\label{sec:cm-problemi}
+Dato un grafo pesato $(G,w)$, con $G = (V,E)$ e $w : E \to \mathbb{R}$, si distinguono quattro problemi:
+\begin{itemize}
+    \item \textbf{Problema 1}: dati $u, v \in V$, calcolare $\delta(u,v)$.
+    \item \textbf{Problema 2} (single-source shortest paths problem): dato $s \in V$, detto \textbf{sorgente}, calcolare $\delta(s,v)$ per ogni $v \in V$.
+    \item \textbf{Problema 3}: dato $t \in V$, detto \textbf{destinazione}, calcolare $\delta(v,t)$ per ogni $v \in V$.
+    \item \textbf{Problema 4} (all-pairs shortest paths problem): calcolare $\delta(u,v)$ per ogni $u, v \in V$.
+\end{itemize}
+
+Il problema centrale è il secondo, perché gli altri si possono ricondurre a questo. Per il problema 1 si usa $u$ come sorgente: si calcolano anche distanze che non servono, ma non è noto alcun algoritmo che risolva il problema 1 senza risolvere, almeno in parte, il problema 2. Per il problema 3 si inverte il verso di tutti gli archi, e si usa $t$ come sorgente. Per il problema 4, infine, si risolve il problema 2 una volta per ogni vertice.
+
+\section{Cicli di peso negativo}\label{sec:cm-cicli}
+Nell'esempio, le distanze $-\infty$ sono dovute a un ciclo di peso negativo. In questa sezione dimostriamo che non ci sono altre cause: se dalla sorgente non si raggiungono cicli di questo tipo, tutte le distanze sono diverse da $-\infty$.
+
+\begin{definizione}[Grafo che ammette cammini minimi]\label{def:cm-ammette}
+Sia $(G,w)$ un grafo pesato, con $G = (V,E)$.
+\begin{itemize}
+    \item Fissata una sorgente $s \in V$, si dice che $(G,w)$ \textbf{ammette cammini minimi da $s$} se $\delta(s,v) \ne -\infty$ per ogni $v \in V$.
+    \item Senza fissare la sorgente, si dice che $(G,w)$ \textbf{ammette cammini minimi} se $\delta(u,v) \ne -\infty$ per ogni $u, v \in V$, ovvero qualunque sia il vertice $u$ da cui si parte.
+\end{itemize}
+\end{definizione}
+
+Uno stesso grafo può quindi andare bene per una sorgente e non per un'altra. Nella figura~\ref{fig:cm-distanze}, partendo da $h$ si raggiungono soltanto $f$ e $g$, con distanze $2$ e $4$. Gli altri vertici hanno distanza $+\infty$, che è permessa, quindi il grafo ammette cammini minimi da $h$. Partendo da $a$, invece, si ha $\delta(a,e) = -\infty$: il grafo non ammette cammini minimi da $a$. Basta questa sorgente per dire che non ammette cammini minimi.
+
+In generale vale il seguente lemma, che segue subito dalla definizione e ci permette di ragionare su una sorgente alla volta.
+
+\begin{lemma}\label{lem:cm-ammette}
+Un grafo pesato ammette cammini minimi se e solo se ammette cammini minimi da ciascuno dei suoi vertici.
+\end{lemma}
+
+Un ciclo si dice raggiungibile da $s$ se lo sono i suoi vertici. Possiamo ora enunciare il risultato principale di questa sezione.
+
+\begin{lemma}[Cicli di peso negativo]\label{lem:cm-cicli}
+Un grafo pesato $(G,w)$ ammette cammini minimi da una sorgente $s$ se e solo se da $s$ non si raggiunge alcun ciclo di peso negativo.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+\textbf{Necessità.} Supponiamo che da $s$ si raggiunga un ciclo $\gamma$ di peso negativo, da $v$ a $v$, e sia $\pi$ un cammino da $s$ a $v$ (figura~\ref{fig:cm-cicli}(a)). Dopo essere arrivati in $v$ con $\pi$, possiamo percorrere $\gamma$ quante volte vogliamo. Per ogni $k \ge 0$ si ha quindi un cammino $\pi ; (\gamma)^k$ da $s$ a $v$, di peso:
+\[
+w(\pi ; (\gamma)^k) = w(\pi) + k \cdot w(\gamma)
+\]
+Poiché $w(\gamma) < 0$, al crescere di $k$ questo peso scende senza limite:
+\[
+\delta(s,v) \le \inf \{w(\pi ; (\gamma)^k) : k \ge 0\} = -\infty
+\]
+e $(G,w)$ non ammette cammini minimi da $s$.
+
+\textbf{Sufficienza.} Supponiamo che da $s$ non si raggiunga alcun ciclo di peso negativo. L'idea è che da un cammino si possono togliere tutti i cicli senza farne aumentare il peso, e che i cammini senza cicli sono in numero finito.
+
+Sia $v$ un vertice raggiungibile da $s$ (per gli altri la distanza è $+\infty$). Mostriamo che per ogni $\pi \in \Paths(G; s, v)$ esiste $\pi' \in \SimplePaths(G; s, v)$ tale che $w(\pi') \le w(\pi)$. Se $\pi$ non è semplice contiene un ciclo $\gamma$, ovvero $\pi = \pi_1 ; \gamma ; \pi_2$. Il ciclo è raggiungibile da $s$, quindi $w(\gamma) \ge 0$. Togliendolo, si ottiene un cammino che va ancora da $s$ a $v$, con meno archi, e:
+\[
+w(\pi_1 ; \pi_2) = w(\pi) - w(\gamma) \le w(\pi)
+\]
+Ripetendo l'operazione finché ci sono cicli, si arriva a un cammino semplice $\pi'$ che non pesa più di $\pi$ (figura~\ref{fig:cm-cicli}(b)).
+
+Per calcolare $\delta(s,v)$ bastano quindi i cammini semplici. Questi usano ogni vertice al più una volta, quindi sono in numero finito, e uno di loro ha peso minimo:
+\[
+\delta(s,v) = \inf \{w(\pi') : \pi' \in \SimplePaths(G; s, v)\} \ne -\infty \tag*{$\square$}
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[cammini]
+  % (a) un ciclo di peso negativo raggiungibile da s
+  \node[gs] (s) at (0,0) {$s$};
+  \node[gv] (v) at (3,0) {$v$};
+  \draw[ar] (s) to[bend left=18] node[above, font=\small, text=black] {$\pi$} (v);
+  \draw[an] (v) to[out=-50, in=-130, looseness=11] node[below, font=\small, text=MstRosso] {$\gamma$} (v);
+  \node[lab] at (1.5,-2.1) {(a)};
+  % (b) i cicli di un cammino si possono togliere
+  \begin{scope}[xshift=5cm]
+    \node[gs] (s) at (0,0) {$s$};
+    \node[pt] (p1) at (1.5,0) {};
+    \node[pt] (p2) at (3,0) {};
+    \node[pt] (p3) at (4.5,0) {};
+    \node[gv] (v) at (6,0) {$v$};
+    \draw[aa] (s) to[bend left=22] (p1);
+    \draw[aa] (p1) to[bend left=22] (p2);
+    \draw[aa] (p2) to[bend left=22] node[above, font=\small, text=FigColor] {$\pi'$} (p3);
+    \draw[aa] (p3) to[bend left=22] (v);
+    \foreach \p in {p1, p2, p3}
+      \draw[ar, densely dashed] (\p) to[out=-55, in=-125, looseness=32] node[below, font=\scriptsize, text=TextGray] {$\ge 0$} (\p);
+    \node[lab] at (3,-2.1) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{La dimostrazione del lemma~\ref{lem:cm-cicli}. (a) Il ciclo $\gamma$ ha peso negativo, e ogni giro fa scendere il peso totale. (b) Se i cicli non hanno peso negativo, togliendo quelli tratteggiati resta un cammino semplice $\pi'$ che non è più pesante.}
+\label{fig:cm-cicli}
+\end{figure}
+
+\begin{osservazione}[Cammini minimi semplici]
+Se $(G,w)$ ammette cammini minimi da $s$, per ogni vertice raggiungibile da $s$ esiste un cammino minimo semplice, che ha al più $|V| - 1$ archi. Un cammino minimo può contenere dei cicli, ma soltanto di peso $0$, e togliendoli resta minimo.
+\end{osservazione}
+
+\begin{corollario}\label{cor:cm-cicli}
+Un grafo pesato $(G,w)$ ammette cammini minimi se e solo se non contiene alcun ciclo di peso negativo.
+\end{corollario}
+
+\begin{corollario}\label{cor:cm-non-negativi}
+Ogni grafo con funzione peso non negativa ammette sempre cammini minimi.
+\end{corollario}
+
+\begin{corollario}\label{cor:cm-aciclici}
+Ogni grafo aciclico ammette sempre cammini minimi.
+\end{corollario}
+
+\paragraph{Dimostrazione.}
+Per il lemma~\ref{lem:cm-ammette}, basta applicare il lemma~\ref{lem:cm-cicli} a ogni vertice del grafo: un ciclo di peso negativo, se c'è, è raggiungibile almeno dai vertici da cui passa. Gli altri due corollari seguono dal primo. Con pesi non negativi un ciclo non può avere peso negativo, e un grafo aciclico non ha cicli. \hfill $\square$
+
+Torniamo al navigatore. I tempi di percorrenza sono positivi, quindi la strada più veloce esiste per ogni città raggiungibile. Con l'energia di un'auto elettrica alcuni archi hanno peso negativo, ma i cicli no: un'auto non può tornare al punto di partenza con la batteria più carica di prima.
+
+\section{Sottostruttura ottima}\label{sec:cm-sottostruttura}
+Supponiamo che la strada più veloce da Catania a Milano passi da Roma. Se per Roma ci fosse una strada migliore, potremmo usarla anche per andare a Milano, e risparmieremmo tempo. Lo stesso ragionamento vale per qualunque tratto di un cammino minimo, e non soltanto per il primo. Questa proprietà si chiama \textbf{sottostruttura ottima}.
+
+\begin{lemma}[Sottostruttura ottima dei cammini minimi]\label{lem:cm-sottostruttura}
+Sia $\pi = (v_0, v_1, \ldots, v_k)$ un cammino minimo in $(G,w)$. Per ogni $0 \le i \le j \le k$, il sottocammino $\pi_{ij} = (v_i, v_{i+1}, \ldots, v_j)$ è minimo.
+\end{lemma}
+
+\paragraph{Dimostrazione.}
+Se $\pi_{ij}$ non fosse minimo, esisterebbe un cammino $\pi_{ij}'$ da $v_i$ a $v_j$ tale che $w(\pi_{ij}') < w(\pi_{ij})$. Mettiamolo al posto di $\pi_{ij}$, lasciando uguale il resto di $\pi$ (figura~\ref{fig:cm-sottostruttura}):
+\[
+\pi' = (v_0, \ldots, v_i) ; \pi_{ij}' ; (v_j, \ldots, v_k)
+\]
+Anche $\pi'$ è un cammino da $v_0$ a $v_k$, e si ha:
+\[
+\begin{aligned}
+w(\pi') &= w(v_0, \ldots, v_i) + w(\pi_{ij}') + w(v_j, \ldots, v_k) \\
+&< w(v_0, \ldots, v_i) + w(\pi_{ij}) + w(v_j, \ldots, v_k) = w(\pi)
+\end{aligned}
+\]
+il che è assurdo, in quanto $\pi$ è minimo. \hfill $\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[cammini]
+  \node[gv, minimum size=7mm] (v0) at (0,0) {$v_0$};
+  \node (d1) at (1.8,0) {$\cdots$};
+  \node[gv, minimum size=7mm] (vi) at (3.6,0) {$v_i$};
+  \node (d2) at (5.6,0) {$\cdots$};
+  \node[gv, minimum size=7mm] (vj) at (7.6,0) {$v_j$};
+  \node (d3) at (9.4,0) {$\cdots$};
+  \node[gv, minimum size=7mm] (vk) at (11.2,0) {$v_k$};
+  \draw[ar] (v0) -- (d1);
+  \draw[ar] (d1) -- (vi);
+  \draw[am] (vi) -- (d2);
+  \draw[am] (d2) -- node[below=1pt, font=\small, text=Accent] {$\pi_{ij}$} (vj);
+  \draw[ar] (vj) -- (d3);
+  \draw[ar] (d3) -- (vk);
+  \draw[aa, densely dashed] (vi) to[bend left=42] node[above, font=\small, text=FigColor] {$\pi_{ij}'$ con $w(\pi_{ij}') < w(\pi_{ij})$} (vj);
+  \draw[TextGray, decorate, decoration={brace, mirror, amplitude=5pt}] (-0.35,-0.65) -- node[below=6pt, font=\small, text=black] {$\pi$ minimo} (11.55,-0.65);
+\end{tikzpicture}
+\caption{La dimostrazione del lemma~\ref{lem:cm-sottostruttura}. Passando per $\pi_{ij}'$ si otterrebbe un cammino da $v_0$ a $v_k$ più leggero di $\pi$.}
+\label{fig:cm-sottostruttura}
+\end{figure}
+
+Il viceversa non vale: unendo due cammini minimi non si ottiene sempre un cammino minimo. Nella figura~\ref{fig:cm-distanze}, $(a, m, g)$ e $(g, h)$ sono minimi, ma insieme formano $(a, m, g, h)$, che pesa $4$, mentre $\delta(a,h) = 1$.
+
+\section{Cammini minimi da una singola sorgente}\label{sec:cm-sorgente}
+Finora abbiamo parlato di distanze. A un navigatore però non basta sapere quanto tempo serve: deve indicare anche la strada. Sia quindi $(G,w)$ un grafo pesato con $n$ vertici, che ammette cammini minimi da una sorgente $s$. Vogliamo memorizzare un cammino minimo da $s$ a ciascun vertice raggiungibile.
+
+Si potrebbe pensare di memorizzare una lista per ogni vertice, con tutto il suo cammino minimo. Le liste sono al più $n$, ognuna con al più $n$ vertici, quindi la complessità spaziale è $O(n^2)$. Il problema principale di questo approccio è che le liste si ripetono: quella per Milano contiene già quella per Roma.
+
+Possiamo risolvere il problema in due passi. Prima mettiamo insieme gli archi di tutti i cammini minimi da $s$, e otteniamo un grafo. Poi da questo grafo togliamo gli archi superflui, e otteniamo un albero.
+
+\subsection{Grafo dei cammini minimi}\label{sec:cm-grafo-minimi}
+
+\begin{definizione}[Grafo dei cammini minimi]\label{def:cm-grafo-minimi}
+Sia $\MinPaths(G; s)$ l'insieme di tutti i cammini minimi da $s$ in $G$, e sia $E_s'$ l'insieme degli archi contenuti in qualche cammino minimo da $s$, ovvero:
+\[
+E_s' = \{(u,v) \in \pi : \pi \in \MinPaths(G; s)\}
+\]
+Il grafo $G_s' = (V, E_s')$ si dice \textbf{grafo dei cammini minimi} da $s$ in $G$.
+\end{definizione}
+
+La figura~\ref{fig:cm-grafo-minimi} mostra un nuovo grafo $G$, senza cicli di peso negativo, e il suo grafo dei cammini minimi da $a$. L'arco $(a,f)$ resta fuori, perché porta in $f$ con peso $4$, mentre $\delta(a,f) = 3$: nessun cammino minimo può usarlo. Per lo stesso motivo restano fuori $(b,g)$, che porta in $g$ con peso $5 + 1 = 6$ mentre $\delta(a,g) = 5$, e $(g,h)$, che porta in $h$ con peso $5 - 1 = 4$ mentre $\delta(a,h) = 1$.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:grafo-minimi
+\begin{tikzpicture}[cammini]
+  \node[gs] (pa) at (0,3.5) {$a$};
+  \node[gv] (pb) at (3,3.5) {$b$};
+  \node[gv] (pm) at (2.3,2.6) {$m$};
+  \node[gv] (ph) at (0,1.5) {$h$};
+  \node[gv] (pf) at (1.6,1.5) {$f$};
+  \node[gv] (pg) at (3.5,1.5) {$g$};
+  \node[gv] (pi) at (0.5,0) {$i$};
+  \node[gv] (pl) at (2.7,0) {$l$};
+  \draw[ar] (pa) -- node[gw] {$5$} (pb);
+  \draw[ar] (pa) -- node[gw] {$1$} (ph);
+  \draw[ar] (pa) -- node[gw] {$2$} (pm);
+  \draw[ao] (pa) -- node[gw] {$4$} (pf);
+  \draw[ar] (ph) -- node[gw] {$3$} (pi);
+  \draw[ar] (ph) -- node[gw] {$2$} (pf);
+  \draw[ar] (pf) -- node[gw] {$2$} (pg);
+  \draw[ar] (pf) -- node[gw, pos=0.66] {$1$} (pi);
+  \draw[ar] (pf) -- node[gw, pos=0.66] {$5$} (pl);
+  \draw[ar] (pm) -- node[gw] {$1$} (pf);
+  \draw[ar] (pm) -- node[gw] {$3$} (pg);
+  \draw[ar] (pi) -- node[gw] {$4$} (pl);
+  \draw[ao] (pb) -- node[gw] {$1$} (pg);
+  \draw[ao] (pg) .. controls (2.8,0.633) and (0.7,0.633) .. node[gw] {$-1$} (ph);
+  \node[dl] at (-0.45,3.5) {$0$};
+  \node[dl] at (3.45,3.5) {$5$};
+  \node[dl] at (2.3,3.06) {$2$};
+  \node[dl] at (-0.45,1.5) {$1$};
+  \node[dl] at (1.6,1.96) {$3$};
+  \node[dl] at (3.95,1.5) {$5$};
+  \node[dl] at (0.05,0) {$4$};
+  \node[dl] at (3.15,0) {$8$};
+  \node[lab] at (1.7,-0.9) {(a) $G$};
+  \begin{scope}[xshift=6.6cm]
+    \node[gs] (qa) at (0,3.5) {$a$};
+    \node[gv] (qb) at (3,3.5) {$b$};
+    \node[gv] (qm) at (2.3,2.6) {$m$};
+    \node[gv] (qh) at (0,1.5) {$h$};
+    \node[gv] (qf) at (1.6,1.5) {$f$};
+    \node[gv] (qg) at (3.5,1.5) {$g$};
+    \node[gv] (qi) at (0.5,0) {$i$};
+    \node[gv] (ql) at (2.7,0) {$l$};
+    \draw[am] (qa) -- node[gw] {$5$} (qb);
+    \draw[am] (qa) -- node[gw] {$1$} (qh);
+    \draw[am] (qa) -- node[gw] {$2$} (qm);
+    \draw[am] (qh) -- node[gw] {$3$} (qi);
+    \draw[am] (qh) -- node[gw] {$2$} (qf);
+    \draw[am] (qf) -- node[gw] {$2$} (qg);
+    \draw[am] (qf) -- node[gw, pos=0.66] {$1$} (qi);
+    \draw[am] (qf) -- node[gw, pos=0.66] {$5$} (ql);
+    \draw[am] (qm) -- node[gw] {$1$} (qf);
+    \draw[am] (qm) -- node[gw] {$3$} (qg);
+    \draw[am] (qi) -- node[gw] {$4$} (ql);
+    \node[lab] at (1.7,-0.9) {(b) $G_a'$};
+  \end{scope}
+\end{tikzpicture}
+%% END:grafo-minimi
+\caption{(a) Un grafo pesato $G$, con le distanze da $a$ accanto ai vertici. Gli archi tratteggiati non stanno in nessun cammino minimo da $a$. (b) Il grafo $G_a'$ dei cammini minimi da $a$, con tutti gli altri archi.}
+\label{fig:cm-grafo-minimi}
+\end{figure}
+
+In $G_s'$ abbiamo mescolato archi di cammini diversi, e potremmo aver creato anche cammini nuovi, che in $G$ non erano minimi. La seguente proprietà garantisce che non succede: ogni cammino di $G_s'$ che parte da $s$ è minimo.
+
+\begin{lemma}[Proprietà del grafo dei cammini minimi]\label{lem:cm-grafo-minimi}
+Se $\MinPaths(G; s) \ne \emptyset$, allora $\Paths(G_s'; s) = \MinPaths(G; s)$.
+\end{lemma}
+
+L'ipotesi equivale a richiedere che $s$ non giaccia su alcun ciclo di peso negativo: in questo caso almeno $(s)$ è un cammino minimo, di peso $0$. Se $(G,w)$ ammette cammini minimi da $s$, è quindi sempre verificata.
+
+\paragraph{Dimostrazione.}
+L'inclusione $\MinPaths(G; s) \subseteq \Paths(G_s'; s)$ segue dalla definizione di $G_s'$. Per l'altra inclusione, supponiamo per assurdo che in $G_s'$ ci siano cammini da $s$ che non sono minimi. L'idea è di prendere il più corto, e di mostrare che in realtà è minimo.
+
+Sia quindi $\pi = (v_0, v_1, \ldots, v_k)$, con $v_0 = s$, uno di questi cammini, di lunghezza minima. Si ha $k \ge 1$, poiché $(s) \in \MinPaths(G; s)$. Il cammino $(v_0, \ldots, v_{k-1})$ è più corto di $\pi$, quindi è minimo, ovvero $w(v_0, \ldots, v_{k-1}) = \delta(s, v_{k-1})$.
+
+L'ultimo arco di $\pi$ sta in $E_s'$, quindi appartiene a un cammino minimo $\overline{\pi}$ da $s$ (figura~\ref{fig:cm-proprieta}). Siano $\overline{\pi}_0$ e $\overline{\pi}_1$ i tratti di $\overline{\pi}$ da $s$ a $v_{k-1}$ e da $s$ a $v_k$. Per la sottostruttura ottima sono minimi, ovvero $w(\overline{\pi}_0) = \delta(s, v_{k-1})$ e $w(\overline{\pi}_1) = \delta(s, v_k)$. Si ha quindi:
+\[
+\begin{aligned}
+\delta(s, v_k) = w(\overline{\pi}_1) &= w(\overline{\pi}_0) + w(v_{k-1}, v_k) \\
+&= w(v_0, \ldots, v_{k-1}) + w(v_{k-1}, v_k) = w(\pi)
+\end{aligned}
+\]
+in quanto $\overline{\pi}_0$ e $(v_0, \ldots, v_{k-1})$ hanno lo stesso peso. Quindi $\pi$ è minimo, il che è assurdo. \hfill $\square$
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[cammini]
+  \node[gs, minimum size=6.5mm] (s) at (0,0) {$s$};
+  \node[pt, label={below:$v_1$}] (v1) at (1.6,0) {};
+  \node[pt, label={below:$v_2$}] (v2) at (3.1,0) {};
+  \node (d) at (4.6,0) {$\cdots$};
+  \node[pt, label={below:$v_{k-1}$}] (a) at (6.2,0) {};
+  \node[pt, label={below:$v_k$}] (b) at (8,0) {};
+  \node[pt] (e) at (10.4,1.1) {};
+  \draw[ar] (s) -- (v1);
+  \draw[ar] (v1) -- (v2);
+  \draw[ar] (v2) -- (d);
+  \draw[ar] (d) -- (a);
+  \draw[am] (s) .. controls (1.6,2.1) and (4.6,2.1) .. node[above, font=\small, text=Accent] {$\overline{\pi}_0$} (a);
+  \draw[am] (a) -- node[above, font=\small, text=Accent] {$\in E_s'$} (b);
+  \draw[am, densely dashed] (b) .. controls (8.9,0) and (9.6,0.5) .. (e);
+  \draw[TextGray, decorate, decoration={brace, mirror, amplitude=5pt}] (-0.1,-0.75) -- node[below=6pt, font=\small, text=black] {minimo} (6.3,-0.75);
+\end{tikzpicture}
+\caption{La dimostrazione del lemma~\ref{lem:cm-grafo-minimi}. In basso il cammino $\pi$, da $s$ a $v_k$. Il suo ultimo arco sta anche nel cammino minimo $\overline{\pi}$, disegnato più spesso. I due modi di arrivare in $v_{k-1}$ hanno lo stesso peso, quindi è minimo anche $\pi$.}
+\label{fig:cm-proprieta}
+\end{figure}
+
+\subsection{Albero dei cammini minimi}\label{sec:cm-albero}
+In $G_s'$ possono esserci più cammini minimi per lo stesso vertice, come i tre che arrivano in $g$ nella figura~\ref{fig:cm-grafo-minimi}(b). A noi ne basta uno, e possiamo togliere archi finché non resta un albero.
+
+\begin{teorema}[Albero dei cammini minimi]\label{teo:cm-albero}
+Sia $(G,w)$ un grafo pesato che ammette cammini minimi da $s$. Sia $V'' \subseteq V$ l'insieme dei vertici raggiungibili da $s$. Esiste un albero $G_s'' = (V'', E_s'')$, con $E_s'' \subseteq E$, radicato in $s$, che contiene esattamente un cammino minimo da $s$ a ciascun vertice di $V''$. Si dice \textbf{albero dei cammini minimi} da $s$.
+\end{teorema}
+
+\paragraph{Dimostrazione.}
+Basta effettuare una visita di $G_s'$ a partire da $s$, ad esempio in ampiezza (BFS) o in profondità (DFS). La visita costruisce un albero radicato in $s$, con un solo cammino da $s$ a ogni vertice visitato, e per il lemma~\ref{lem:cm-grafo-minimi} questi cammini sono minimi.
+
+La visita, inoltre, non dimentica nessun vertice. Se $v$ è raggiungibile da $s$ in $G$, esiste un cammino minimo da $s$ a $v$. I suoi archi stanno in $E_s'$, quindi $v$ è raggiungibile anche in $G_s'$. \hfill $\square$
+
+Un albero con al più $n$ vertici ha al più $n - 1$ archi, quindi la complessità spaziale scende da $O(n^2)$ a $O(n)$.
+
+La figura~\ref{fig:cm-albero}(a) mostra un albero dei cammini minimi da $a$, ottenuto con una visita in profondità in cui da $h$ si passa prima in $i$ e poi in $f$. Non è l'unico: in $g$ si arriva con peso $5$ anche da $m$, e al posto di $(f,g)$ potremmo usare $(m,g)$.
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{cammini-minimi}[source=a, visit=dfs, target=g]
+%% GEN:albero
+\begin{tikzpicture}[cammini]
+  \node[gs] (pa) at (0,3.5) {$a$};
+  \node[gv] (pb) at (3,3.5) {$b$};
+  \node[gv] (pm) at (2.3,2.6) {$m$};
+  \node[gv] (ph) at (0,1.5) {$h$};
+  \node[gv] (pf) at (1.6,1.5) {$f$};
+  \node[gv] (pg) at (3.5,1.5) {$g$};
+  \node[gv] (pi) at (0.5,0) {$i$};
+  \node[gv] (pl) at (2.7,0) {$l$};
+  \draw[aa] (pa) -- node[gw] {$5$} (pb);
+  \draw[aa] (pa) -- node[gw] {$1$} (ph);
+  \draw[aa] (pa) -- node[gw] {$2$} (pm);
+  \draw[aa] (ph) -- node[gw] {$3$} (pi);
+  \draw[aa] (ph) -- node[gw] {$2$} (pf);
+  \draw[aa] (pf) -- node[gw] {$2$} (pg);
+  \draw[ar] (pf) -- node[gw, pos=0.66] {$1$} (pi);
+  \draw[ar] (pf) -- node[gw, pos=0.66] {$5$} (pl);
+  \draw[ar] (pm) -- node[gw] {$1$} (pf);
+  \draw[ar] (pm) -- node[gw] {$3$} (pg);
+  \draw[aa] (pi) -- node[gw] {$4$} (pl);
+  \node[lab] at (1.7,-0.9) {(a) $G_a'$};
+  \begin{scope}[xshift=5cm]
+    \node[gs] (qa) at (0,3.5) {$a$};
+    \node[gv] (qb) at (3,3.5) {$b$};
+    \node[gv] (qm) at (2.3,2.6) {$m$};
+    \node[gv] (qh) at (0,1.5) {$h$};
+    \node[gv] (qf) at (1.6,1.5) {$f$};
+    \node[gv] (qg) at (3.5,1.5) {$g$};
+    \node[gv] (qi) at (0.5,0) {$i$};
+    \node[gv] (ql) at (2.7,0) {$l$};
+    \draw[aa] (qb) -- node[gw] {$5$} (qa);
+    \draw[aa] (qh) -- node[gw] {$1$} (qa);
+    \draw[aa] (qm) -- node[gw] {$2$} (qa);
+    \draw[aa] (qi) -- node[gw] {$3$} (qh);
+    \draw[aa] (qf) -- node[gw] {$2$} (qh);
+    \draw[aa] (qg) -- node[gw] {$2$} (qf);
+    \draw[aa] (ql) -- node[gw] {$4$} (qi);
+    \node[lab] at (1.7,-0.9) {(b) $G_a''$};
+  \end{scope}
+  \node[anchor=west, font=\small] at (9.6,1.75) {\begin{tabular}{cc}
+    \toprule
+    $x$ & $\mathit{Pred}(x)$ \\
+    \midrule
+    $a$ & $\Nil$ \\
+    $b$ & $a$ \\
+    $f$ & $h$ \\
+    $g$ & $f$ \\
+    $h$ & $a$ \\
+    $i$ & $h$ \\
+    $l$ & $i$ \\
+    $m$ & $a$ \\
+    \bottomrule
+  \end{tabular}};
+  \node[lab] at (10.9,-0.9) {(c)};
+\end{tikzpicture}
+%% END:albero
+\end{widget}
+\caption{(a) Il grafo $G_a'$ dei cammini minimi da $a$. Gli archi evidenziati formano un albero dei cammini minimi $G_a''$. (b) L'albero $G_a''$ con gli archi rovesciati: ogni vertice punta al suo predecessore. (c) I valori di $\mathit{Pred}$.}
+\label{fig:cm-albero}
+\end{figure}
+
+\subsection{Rappresentazione con i predecessori}\label{sec:cm-pred}
+In un albero ogni vertice, tranne la radice, ha un solo padre. Per memorizzare tutto l'albero basta quindi ricordare il padre di ciascun vertice, detto \textbf{predecessore}, con una funzione:
+\[
+\mathit{Pred} : V'' \to V'' \cup \{\Nil\}
+\]
+dove $\mathit{Pred}(v)$ è il vertice che precede $v$ nel cammino da $s$ a $v$ dell'albero, e $\mathit{Pred}(s) = \Nil$. In pratica $\mathit{Pred}$ è un array.
+
+Questo cammino si ricostruisce a ritroso: si parte da $v$ e si passa ogni volta al predecessore, fino a $\Nil$. Scriviamo $\mathit{Pred}^{(i)}(v)$ per il vertice che si ottiene dopo $i$ passi. Partendo da $g$ nella figura~\ref{fig:cm-albero} si ha:
+\[
+\mathit{Pred}^{(0)}(g) = g, \quad \mathit{Pred}^{(1)}(g) = f, \quad \mathit{Pred}^{(2)}(g) = h, \quad \mathit{Pred}^{(3)}(g) = a, \quad \mathit{Pred}^{(4)}(g) = \Nil
+\]
+Leggendo i vertici al contrario si ottiene il cammino minimo $(a, h, f, g)$, di peso $1 + 2 + 2 = 5$. Il tempo richiesto è proporzionale al numero dei suoi vertici.
+
+\section{Alberi dei cammini minimi e minimum spanning tree}\label{sec:cm-mst}
+I cammini minimi hanno senso anche nei grafi non orientati, dove ogni arco si può percorrere in entrambi i versi\footnote{I pesi non devono però essere negativi: se $w(u,v) < 0$, basta andare avanti e indietro sull'arco $(u,v)$ per ottenere un ciclo di peso negativo, $(u, v, u)$.}. Se il grafo è connesso, un albero dei cammini minimi collega tutti i vertici, quindi è uno spanning tree (definizione~\ref{def:mst-albero}).
+
+Si potrebbe pensare che, tra gli alberi dei cammini minimi da $s$, ci sia sempre anche un minimum spanning tree. Non è così, perché i due alberi risolvono problemi diversi. Un minimum spanning tree rende minima la somma dei pesi dei suoi archi. Un albero dei cammini minimi rende minimo ogni singolo percorso dalla sorgente, anche se in totale usa archi più pesanti.
+
+\paragraph{Un controesempio.}
+Nel grafo della figura~\ref{fig:cm-triangolo}, il modo migliore di andare da $s$ ad $a$ è l'arco diretto, di peso $2$: passando da $b$ il peso sarebbe $2 + 1 = 3$. Lo stesso vale per andare da $s$ a $b$. C'è quindi un unico albero dei cammini minimi da $s$, $(V,T)$ con $T = \{(s,a), (s,b)\}$. Pesa $4$, e non è un minimum spanning tree: sostituendo $(s,b)$ con $(a,b)$ il peso scende a $3$.
+
+\begin{figure}[htbp]
+\centering
+%% GEN:triangolo
+\begin{tikzpicture}[cammini]
+  \node[gs] (ps) at (1.1,1.5) {$s$};
+  \node[gv] (pa) at (0,0) {$a$};
+  \node[gv] (pb) at (2.2,0) {$b$};
+  \draw[FigColor, line width=1.8pt] (pa) -- node[gw] {$2$} (ps);
+  \draw[FigColor, line width=1.8pt] (pb) -- node[gw] {$2$} (ps);
+  \draw[eb] (pa) -- node[gw] {$1$} (pb);
+  \node[lab] at (1.1,-0.75) {(a)};
+  \begin{scope}[xshift=4.6cm]
+    \node[gv] (qs) at (1.1,1.5) {$s$};
+    \node[gv] (qa) at (0,0) {$a$};
+    \node[gv] (qb) at (2.2,0) {$b$};
+    \draw[MstBlu, line width=2pt] (qa) -- node[gw] {$2$} (qs);
+    \draw[eb] (qb) -- node[gw] {$2$} (qs);
+    \draw[MstBlu, line width=2pt] (qa) -- node[gw] {$1$} (qb);
+    \node[lab] at (1.1,-0.75) {(b)};
+  \end{scope}
+\end{tikzpicture}
+%% END:triangolo
+\caption{Un grafo non orientato con tre vertici. (a) L'unico albero dei cammini minimi da $s$, di peso $4$. (b) Un minimum spanning tree, di peso $3$.}
+\label{fig:cm-triangolo}
+\end{figure}
+
+\paragraph{Un controesempio valido per ogni sorgente.}
+Il risultato precedente può essere rafforzato. Nel grafo della figura~\ref{fig:cm-triangolo} basta infatti cambiare sorgente: partendo da $a$, l'albero dei cammini minimi è $\{(a,b), (s,a)\}$, che è un minimum spanning tree. Nel grafo della figura~\ref{fig:cm-clessidra}, invece, nessun albero dei cammini minimi è un minimum spanning tree, qualunque sia la sorgente.
+
+Lo verifichiamo con le segnature, ovvero le sequenze ordinate dei pesi degli archi (definizione~\ref{def:mst-segnatura}). Un minimum spanning tree contiene i due archi di peso $1$ e altri due di peso $2$, quindi ha segnatura $(1, 1, 2, 2)$. Per gli alberi dei cammini minimi ci sono due casi:
+\begin{itemize}
+    \item \textbf{La sorgente è $a$}: $b$ e $c$ si raggiungono con un solo arco, di peso $1$ e $2$. Per andare in $d$ e in $e$ si passa da $c$ e si prosegue con un arco di peso $2$. L'arco $(d,e)$ resta fuori, perché farebbe salire il peso del percorso da $4$ a $5$. La segnatura è $(1, 2, 2, 2)$. Per simmetria, lo stesso vale con sorgente $b$, $d$ oppure $e$.
+    \item \textbf{La sorgente è $c$}: ogni altro vertice si raggiunge con un solo arco, di peso $2$. La segnatura è $(2, 2, 2, 2)$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{widget}{cammini-mst}[graph=clessidra, source=a]
+%% GEN:clessidra
+\begin{tikzpicture}[cammini]
+  \node[gv] (pa) at (0,0) {$a$};
+  \node[gv] (pb) at (2.2,0) {$b$};
+  \node[gv] (pc) at (1.1,1.3) {$c$};
+  \node[gv] (pd) at (0,2.6) {$d$};
+  \node[gv] (pe) at (2.2,2.6) {$e$};
+  \draw[MstBlu, line width=2pt] (pa) -- node[gw] {$1$} (pb);
+  \draw[MstBlu, line width=2pt] (pa) -- node[gw] {$2$} (pc);
+  \draw[eb] (pb) -- node[gw] {$2$} (pc);
+  \draw[MstBlu, line width=2pt] (pc) -- node[gw] {$2$} (pd);
+  \draw[eb] (pc) -- node[gw] {$2$} (pe);
+  \draw[MstBlu, line width=2pt] (pd) -- node[gw] {$1$} (pe);
+  \node[lab] at (1.1,-0.75) {(a)};
+  \begin{scope}[xshift=4.4cm]
+    \node[gs] (qa) at (0,0) {$a$};
+    \node[gv] (qb) at (2.2,0) {$b$};
+    \node[gv] (qc) at (1.1,1.3) {$c$};
+    \node[gv] (qd) at (0,2.6) {$d$};
+    \node[gv] (qe) at (2.2,2.6) {$e$};
+    \draw[FigColor, line width=1.8pt] (qa) -- node[gw] {$1$} (qb);
+    \draw[FigColor, line width=1.8pt] (qa) -- node[gw] {$2$} (qc);
+    \draw[eb] (qb) -- node[gw] {$2$} (qc);
+    \draw[FigColor, line width=1.8pt] (qc) -- node[gw] {$2$} (qd);
+    \draw[FigColor, line width=1.8pt] (qc) -- node[gw] {$2$} (qe);
+    \draw[eb] (qd) -- node[gw] {$1$} (qe);
+    \node[lab] at (1.1,-0.75) {(b)};
+  \end{scope}
+  \begin{scope}[xshift=8.8cm]
+    \node[gv] (ra) at (0,0) {$a$};
+    \node[gv] (rb) at (2.2,0) {$b$};
+    \node[gs] (rc) at (1.1,1.3) {$c$};
+    \node[gv] (rd) at (0,2.6) {$d$};
+    \node[gv] (re) at (2.2,2.6) {$e$};
+    \draw[eb] (ra) -- node[gw] {$1$} (rb);
+    \draw[FigColor, line width=1.8pt] (ra) -- node[gw] {$2$} (rc);
+    \draw[FigColor, line width=1.8pt] (rb) -- node[gw] {$2$} (rc);
+    \draw[FigColor, line width=1.8pt] (rc) -- node[gw] {$2$} (rd);
+    \draw[FigColor, line width=1.8pt] (rc) -- node[gw] {$2$} (re);
+    \draw[eb] (rd) -- node[gw] {$1$} (re);
+    \node[lab] at (1.1,-0.75) {(c)};
+  \end{scope}
+\end{tikzpicture}
+%% END:clessidra
+\end{widget}
+\caption{Un grafo in cui nessun albero dei cammini minimi è un minimum spanning tree. (a) Un minimum spanning tree, con segnatura $(1,1,2,2)$. (b) L'albero dei cammini minimi da $a$, con segnatura $(1,2,2,2)$. (c) L'albero dei cammini minimi da $c$, con segnatura $(2,2,2,2)$.}
+\label{fig:cm-clessidra}
+\end{figure}
+
+\section*{Riferimenti}
+Il materiale visto in questo capitolo comprende:
+\begin{itemize}
+    \item Materiale visto a lezione.
+    \item Capitolo 22 (\emph{Single-Source Shortest Paths}) della quarta edizione del libro \citetitle{Cormen-et-al-2022} \cite{Cormen-et-al-2022}, per la sottostruttura ottima, i cicli di peso negativo e gli alberi dei cammini minimi.
+    \item Sezione 20.1 (\emph{Representations of graphs}) dello stesso libro, per la matrice e le liste di adiacenza.
+\end{itemize}

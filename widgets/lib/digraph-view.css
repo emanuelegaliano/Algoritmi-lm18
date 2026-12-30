@@ -1,0 +1,36 @@
+/* grafi orientati pesati: linea e punta di un arco hanno lo stesso colore, dato da color */
+.dg .dg-arc { color: var(--ink-soft); transition: color calc(0.35s / var(--speed, 1)), opacity calc(0.35s / var(--speed, 1)); }
+.dg .dg-line { fill: none; stroke: currentColor; stroke-width: 1.4; transition: stroke-width calc(0.35s / var(--speed, 1)); }
+.dg .dg-head { fill: currentColor; stroke: currentColor; stroke-width: 0.6; stroke-linejoin: round; }
+.dg .dg-arc.is-min { color: var(--accent); }
+.dg .dg-arc.is-min .dg-line { stroke-width: 2.2; }
+.dg .dg-arc.is-tree { color: var(--fig); }
+.dg .dg-arc.is-tree .dg-line { stroke-width: 3.4; }
+.dg .dg-arc.is-neg { color: var(--hot); }
+.dg .dg-arc.is-neg .dg-line { stroke-width: 2.6; }
+.dg .dg-arc.is-out { opacity: 0.5; }
+.dg .dg-arc.is-out .dg-line { stroke-dasharray: 4 3.5; }
+.dg .dg-halo { fill: none; stroke: var(--obs); stroke-width: 14; stroke-linecap: round; opacity: 0; transition: opacity calc(0.3s / var(--speed, 1)); }
+.dg .dg-halo.on { opacity: 0.28; }
+.dg .dg-w {
+  font-family: var(--font-sans); font-size: 12.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 4.5px; stroke-linejoin: round; pointer-events: none;
+}
+.dg .dg-w.is-out { fill: var(--ink-soft); }
+.dg .dg-v circle {
+  fill: color-mix(in oklab, var(--accent) 8%, var(--surface)); stroke: var(--accent); stroke-width: 1.5;
+  transition: fill calc(0.3s / var(--speed, 1)), stroke calc(0.3s / var(--speed, 1));
+}
+.dg .dg-v text {
+  text-anchor: middle; dominant-baseline: central; font-family: var(--font-serif); font-style: italic; font-size: 16px;
+  fill: var(--ink); pointer-events: none;
+}
+.dg .dg-v.is-hl circle { fill: color-mix(in oklab, var(--fig) 28%, var(--surface)); stroke: var(--fig); stroke-width: 2.4; }
+.dg .dg-v.is-src circle { fill: color-mix(in oklab, var(--obs) 30%, var(--surface)); stroke: var(--obs); stroke-width: 2.2; }
+.dg .dg-v.is-target circle { stroke: var(--fig); stroke-width: 3; }
+.dg .dg-v.is-dim { opacity: 0.45; }
+.dg .dg-v.click { cursor: pointer; outline: none; }
+.dg .dg-v.click:hover circle, .dg .dg-v.click:focus-visible circle { stroke-width: 3; }
+.dg .dg-d { font-family: var(--font-sans); font-size: 13px; font-weight: 600; fill: var(--fig); dominant-baseline: central; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.dg .dg-d.neg { fill: var(--hot); }
+.dg .dg-d.inf { fill: var(--ink-soft); font-weight: 400; }

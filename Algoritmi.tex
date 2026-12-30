@@ -146,6 +146,26 @@
   pt/.style={circle, fill=TextGray, inner sep=0pt, minimum size=1.4mm},
   lab/.style={font=\small, color=TextGray}}}
 
+% cammini minimi: gv è un vertice, gs la sorgente e gw il peso scritto su un arco; ar è un arco del grafo, am un
+% arco del grafo dei cammini minimi, aa un arco dell'albero o del cammino in evidenza, an un arco di un ciclo di
+% peso negativo e ao un arco escluso; dl è la distanza scritta accanto a un vertice, dn una distanza -infinito,
+% eb un arco non orientato e pt un vertice senza nome delle figure schematiche; le coordinate dei grafi vengono
+% dal modello widgets/lib/digraph.js, lo stesso dei widget distanza e cammini-minimi
+\tikzset{cammini/.style={
+  gv/.style={circle, draw=Accent, fill=Accent!6, minimum size=5.5mm, inner sep=0pt, font=\small},
+  gs/.style={gv, draw=ObsColor, fill=ObsColor!25, thick},
+  gw/.style={font=\scriptsize, fill=white, text=TextGray, inner sep=1pt},
+  ar/.style={-{Stealth[length=1.8mm]}, TextGray, line width=0.6pt},
+  am/.style={-{Stealth[length=2mm]}, Accent, line width=1.1pt},
+  aa/.style={-{Stealth[length=2.3mm]}, FigColor, line width=1.7pt},
+  an/.style={-{Stealth[length=2.2mm]}, MstRosso, line width=1.4pt},
+  ao/.style={-{Stealth[length=1.6mm]}, black!45, line width=0.6pt, densely dashed},
+  eb/.style={TextGray, line width=0.6pt},
+  dl/.style={font=\scriptsize, text=FigColor, inner sep=0.5pt},
+  dn/.style={dl, text=MstRosso},
+  pt/.style={circle, fill=TextGray, inner sep=0pt, minimum size=1.4mm},
+  lab/.style={font=\small, color=TextGray}}}
+
 % figure interattive della versione web (texweb): nel PDF si stampa la figura statica
 \usepackage{texweb}
 
@@ -447,6 +467,10 @@
 % minimum spanning tree
 \newcommand{\BuildHeap}{\textsc{Build-Heap}}
 \newcommand{\MstReduce}{\textsc{Mst-Reduce}}
+% cammini minimi
+\newcommand{\Paths}{\textsc{Paths}}
+\newcommand{\SimplePaths}{\textsc{Simple\_Paths}}
+\newcommand{\MinPaths}{\textsc{Min\_Paths}}
 
 % =====================================================
 % METADATA
@@ -549,6 +573,7 @@ Versione: \today
 \input{chapters/heap_fibonacci}
 \input{chapters/union_find}
 \input{chapters/minimum_spanning_tree}
+\input{chapters/cammini_minimi}
 
 % =====================================================
 % BIBLIOGRAPHY
